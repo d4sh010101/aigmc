@@ -53,6 +53,17 @@
     .pc.w { color:#fbfbfb; -webkit-text-stroke:1.4px #1a1a1a; text-shadow:0 1px 1px rgba(0,0,0,.35); }
     .pc.b { color:#1b1b1b; -webkit-text-stroke:.6px rgba(255,255,255,.55); }
     .pc:empty { display:none !important; }
+    .sq.has { touch-action:none; }
+    .guide h3 { margin-top:0; scroll-margin-top:8px; } .guide p, .guide li { line-height:1.5; margin:8px 0; } .guide ul { padding-left:20px; margin:6px 0; }
+    .guide a { color:var(--accent); font-weight:700; overflow-wrap:anywhere; } .ugtoc { display:block; width:100%; text-align:left; margin:4px 0; }
+    .gmwheel { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; } .gmarrow { padding:4px; } .gmarrow:disabled { opacity:.35; } .gmpos { text-align:center; }
+    .gmscroll { height:280px; overflow-y:auto; scroll-snap-type:y mandatory; overscroll-behavior:contain; border:2px solid var(--accent); border-radius:14px; scrollbar-width:none; }
+    .gmscroll .gmcard { height:100%; box-sizing:border-box; margin:0; border:0; border-radius:0; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always; display:flex; flex-direction:column; justify-content:center; }
+    .gmcard p { margin:6px 0; font-size:.88rem; line-height:1.4; } .gmnote p { margin:0 0 6px; line-height:1.45; } .gmnote p:last-child { margin:0; }
+    .sq.lift .pc { opacity:.25; }
+    .dragghost { position:fixed; left:0; top:0; z-index:60; pointer-events:none; display:flex; align-items:center; justify-content:center; line-height:1; filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+    .board.f2f-w .pc.w, .board.f2f-b .pc.b { transform:rotate(180deg); }
+    .bar.upside { transform:rotate(180deg); }
     .pc.w { --pf:#ffffff; --ps:#262626; --pd:#262626; -webkit-text-stroke:0; text-shadow:none; }
     .pc.b { --pf:#1d1d1d; --ps:#1d1d1d; --pd:#ffffff; -webkit-text-stroke:0; text-shadow:none; }
     .pc .sp { display:block; width:1.2em; height:1.2em; background-size:600% 200%; background-repeat:no-repeat; }
@@ -167,6 +178,8 @@
     <section id="vAnalyze" class="view" hidden></section>
     <section id="vDaily" class="view" hidden></section>
     <section id="vPuzzles" class="view" hidden></section>
+    <section id="vMasters" class="view" hidden></section>
+    <section id="vGuide" class="view" hidden></section>
     <section id="vSettings" class="view" hidden></section>
   </div>
 
@@ -188,6 +201,9 @@
   <script src="extras.js"></script>
   <script src="puzzles-data.js"></script>
   <script src="puzzles.js"></script>
+  <script src="masters-data.js"></script>
+  <script src="masters.js"></script>
+  <script src="guide.js"></script>
   <script src="poscoach.js"></script>
   <script src="analyze.js"></script>
   <script src="daily.js"></script>

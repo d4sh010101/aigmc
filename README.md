@@ -1,11 +1,13 @@
 # AI Grandmaster Chess
 
 An offline chess game for Android: play the computer at five levels or against opponent characters, take back moves, get hints and a live
-coach, review finished games with engine analysis, keep an Elo rating and a game archive, export PGN.
+coach, review finished games with engine analysis, keep an Elo rating and a game archive, export PGN. Two players on one phone, puzzles, famous games to step through and guess, and your own PGN files.
 English and Spanish. No account, no ads, no analytics. The internet permission is used only by the optional "Play a friend" and Daily games modes.
 
 The app is a single-page web app (`offline_pwa/`) wrapped for Android with Capacitor
 (`google_play_capacitor_starter/`).
+
+[Privacy policy](PRIVACY.md) · [Política de privacidad](PRIVACIDAD.md) · [User guide](USER_GUIDE.md) · [Guía de usuario](GUIA_DE_USUARIO.md)
 
 ## Licence
 

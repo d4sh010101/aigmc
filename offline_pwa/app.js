@@ -246,8 +246,54 @@
     copyText(text);
   }
 
+  /* Drag and drop on top of tap-to-move. A drag is just "tap the piece, then tap where you let go", so every
+     board (play, puzzles, daily, analyze) follows its own rules. Some screens rebuild their board after a tap,
+     so the board is looked up again by id instead of keeping the old element. */
+  let lastDrag = 0;
+  function wireDrag(host, onTap, pick, sqOf) {
+    const live = () => (host.isConnected || !host.id ? host : document.getElementById(host.id));
+    host.addEventListener('pointerdown', (e) => {
+      const c = e.target.closest('.sq');
+      if (!c || !c.classList.contains('has') || !e.isPrimary || e.button > 0) return;
+      const i = +c.dataset.i, from = sqOf(i), x0 = e.clientX, y0 = e.clientY;
+      if (e.target.releasePointerCapture && e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+      let ghost = null, src = null, dead = false;
+      const cell = () => { const h = live(); return h && h.children[i]; };
+      const choose = () => {
+        if (pick) return pick(from);
+        const now = cell(); if (!now || now.classList.contains('tgt')) return false;      // dragging a capturable piece is not a move
+        if (!now.classList.contains('sel')) onTap(from);
+        const after = cell(); return !!(after && after.classList.contains('sel'));
+      };
+      const move = (ev) => {
+        if (ev.pointerId !== e.pointerId || dead) return;
+        if (!ghost) {
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+          if (!choose() || !cell()) { dead = true; return; }
+          src = cell(); const h = live(), size = src.getBoundingClientRect().width, pc = src.querySelector('.pc');
+          ghost = document.createElement('div'); ghost.className = 'dragghost';
+          ghost.style.width = ghost.style.height = size + 'px'; ghost.style.fontSize = h.style.fontSize;
+          ghost.appendChild(pc.cloneNode(true)); document.body.appendChild(ghost); src.classList.add('lift');
+        }
+        const s = parseFloat(ghost.style.width);
+        ghost.style.transform = `translate(${ev.clientX - s / 2}px, ${ev.clientY - s * 0.75}px)`;
+        ev.preventDefault();
+      };
+      const up = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (!ghost) return;
+        ghost.remove(); src.classList.remove('lift'); lastDrag = Date.now();
+        if (ev.type !== 'pointerup') return;
+        const at = document.elementFromPoint(ev.clientX, ev.clientY), to = at && at.closest('.sq');
+        if (to && to.parentElement === live() && +to.dataset.i !== i) onTap(sqOf(+to.dataset.i));
+      };
+      window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
+
   /* ---------- board component ---------- */
-  function makeBoard(host, onTap) {
+  function makeBoard(host, onTap, pick) {
     host.classList.add('board'); host.innerHTML = '';
     const cells = []; let flipped = false;
     for (let i = 0; i < 64; i++) {
@@ -257,7 +303,8 @@
       d.append(pc, f, r); host.appendChild(d); cells.push({ d, pc, f, r });
     }
     const sqOf = (i) => { const row = i >> 3, col = i & 7; return (flipped ? row : 7 - row) * 16 + (flipped ? 7 - col : col); };
-    host.addEventListener('click', (e) => { const c = e.target.closest('.sq'); if (c && onTap) onTap(sqOf(+c.dataset.i)); });
+    host.addEventListener('click', (e) => { const c = e.target.closest('.sq'); if (c && onTap && Date.now() - lastDrag > 120) onTap(sqOf(+c.dataset.i)); });
+    if (onTap) wireDrag(host, onTap, pick, sqOf);
     return {
       render(v) {
         flipped = !!v.flipped;
@@ -270,6 +317,7 @@
           if (v.hint && (v.hint[0] === sq || v.hint[1] === sq)) cls += ' hint';
           if (v.check === sq) cls += ' check';
           if (v.targets && v.targets.has(sq)) cls += p ? ' tgt cap' : ' tgt';
+          if (p && onTap) cls += ' has';
           c.d.className = cls;
           c.pc.innerHTML = p ? pieceText(prefs.pieces | 0, p) : '';
           c.pc.className = 'pc ' + ((p >> 3) ? 'b' : 'w');
@@ -282,40 +330,41 @@
 
   /* ---------- game state ---------- */
   const S = { game: null, human: 0, level: 3, tc: '600+0', clock: null, snaps: [], view: -1, sel: -1, selMoves: [], flipExtra: false,
-    thinking: false, token: 0, foe: '', foeSay: '', hintUsed: false, takebacks: 0, rated: true, hint: null, bestHere: null, coachMsg: null, tab: 'play', away: false };
+    thinking: false, token: 0, two: false, turnBoard: false, foe: '', foeSay: '', hintUsed: false, takebacks: 0, rated: true, hint: null, bestHere: null, coachMsg: null, tab: 'play', away: false };
   const board = makeBoard($('#board'), onTap);
 
   function newGame(opts) {
     if (!(opts && opts.online)) leaveOnline();
     S.token++; engineW.kill(); coachW.kill();
     S.game = new Game(opts && opts.startFen);
-    S.human = opts.human; S.level = opts.level; S.tc = opts.tc;
+    S.human = opts.human; S.level = opts.level; S.tc = opts.tc; S.two = !!opts.two; S.turnBoard = !!opts.turnBoard;
     const [base, inc] = opts.tc.split('+').map(Number);
     S.clock = { w: base * 1000, b: base * 1000, inc, timed: base > 0, running: false, last: Date.now() };
     S.snaps = [snap(S.game.pos, null)]; S.view = -1; S.sel = -1; S.selMoves = []; S.flipExtra = false;
     S.thinking = false; S.hintUsed = false; S.takebacks = 0; S.hint = null; S.bestHere = null; S.coachMsg = null;
-    S.foe = opts.online || opts.startFen || !prefs.personas ? '' : (opts.foe !== undefined ? opts.foe : prefs.foe) || ''; S.foeSay = '';
+    S.foe = opts.online || opts.two || opts.startFen || !prefs.personas ? '' : (opts.foe !== undefined ? opts.foe : prefs.foe) || ''; S.foeSay = '';
     if (!Characters.byId(S.foe)) S.foe = '';
     say('hello', true);
     saveCur(); renderAll();
-    if (S.online) return;
+    if (S.online || S.two) return;
     if (S.game.turn !== S.human) engineTurn(); else prefetchCoach();
   }
   function saveCur() {
     if (!S.game || S.game.over()) { LS.del('gmc2.cur'); return; }
-    LS.set('gmc2.cur', { startFen: S.game.startFen, moves: S.game.moves, human: S.human, level: S.level, tc: S.tc, foe: S.foe, clock: S.clock,
+    LS.set('gmc2.cur', { startFen: S.game.startFen, moves: S.game.moves, human: S.human, level: S.level, tc: S.tc, foe: S.foe, clock: S.clock, two: S.two, turnBoard: S.turnBoard,
       hintUsed: S.hintUsed, takebacks: S.takebacks,
       online: S.online ? { room: S.online.room, id: S.online.id, slot: S.online.slot, host: S.online.host, myColor: S.online.myColor, tc: S.online.tc, peerName: S.online.peerName, peerAv: S.online.peerAv, peerPid: S.online.peerPid } : undefined });
   }
   function restore(cur) {
-    S.game = new Game(cur.startFen); S.human = cur.human; S.level = cur.level; S.tc = cur.tc;
+    S.game = new Game(cur.startFen); S.human = cur.human; S.level = cur.level; S.tc = cur.tc; S.two = !!cur.two; S.turnBoard = !!cur.turnBoard;
     S.snaps = [snap(S.game.pos, null)];
     for (const m of cur.moves) { S.game.play(m); S.snaps.push(snap(S.game.pos, [mFrom(m), mTo(m)])); }
     S.clock = Object.assign({}, cur.clock, { last: Date.now() });
     S.hintUsed = cur.hintUsed; S.takebacks = cur.takebacks; S.foe = cur.foe || ''; S.foeSay = '';
     S.view = -1; S.sel = -1; S.flipExtra = false; S.hint = null; S.bestHere = null; S.coachMsg = null; S.thinking = false;
   }
-  const oppName = (e) => (e.imported ? `${e.white} – ${e.black}` : e.online ? (e.oppN || t('friend')) : cpuName(e.foe, e.level));
+  const colourName = (c) => t(c === WHITE ? 'white' : 'black');
+  const oppName = (e) => (e.two ? t('twoShort') : e.imported ? `${e.white} – ${e.black}` : e.online ? (e.oppN || t('friend')) : cpuName(e.foe, e.level));
   const activeFoe = () => (prefs.personas && !S.online && S.foe) || '';   // Settings can turn personalities off
   const loc = (o) => o[prefs.lang] || o.en;
   const cpuName = (foe, level) => { const c = Characters.byId(foe); return c ? `${loc(c.name)} (${c.rating})` : `${t('computer')} · ${t('levels')[level - 1]}`; };
@@ -338,9 +387,12 @@
       if (taken === 5) say('youQueen', true); else if (mPromo(m)) say('youPromote', true); else if (check) say('youCheck'); else if (castle) say('youCastle', true); else if (taken && Math.random() < 0.6) say('youTake');
     } else if (taken === 5) say('iQueen', true); else if (check) say('iCheck'); else if (taken && Math.random() < 0.7) say('iTake'); else if (!S.foeSay && Math.random() < 0.25) say('think');
   }
-  const outcome = (e) => (e.imported || e.result === '*' ? 'U' : e.result === '1/2-1/2' ? 'D' : ((e.result === '1-0') === (e.human === 0) ? 'W' : 'L'));
+  const outcome = (e) => (e.imported || e.two || e.result === '*' ? 'U' : e.result === '1/2-1/2' ? 'D' : ((e.result === '1-0') === (e.human === 0) ? 'W' : 'L'));
   const outcomeText = (sc) => t(sc === 'U' ? 'unfinished' : sc === 'W' ? 'won' : sc === 'L' ? 'lost' : 'drawn');
-  const flipped = () => (S.human === BLACK) !== S.flipExtra;
+  // two players on one phone: the side to move is "the player"; the board turns only if they asked for that
+  const player = () => (S.two ? S.game.turn : S.human);
+  const flipped = () => (S.two ? S.turnBoard && S.game.turn === BLACK : S.human === BLACK) !== S.flipExtra;
+  const resultFor = () => (S.game.result === '1/2-1/2' ? t('drawn') : t('colourWins', { c: colourName(S.game.result === '1-0' ? WHITE : BLACK) }));
 
   /* ---------- the rating card is always worked out from the games in History ----------
      Every finished game against the computer from the normal starting position is rated (hints and take-backs included).
@@ -349,6 +401,7 @@
   const HISTORY_MAX = 100;
   const emptyTally = () => ({ rating: 1200, n: 0, games: 0, w: 0, d: 0, l: 0 });
   function tallyGame(tot, e) {
+    if (e.two) { e.rated = false; e.rBefore = e.rAfter = tot.rating; return; }   // nobody's win or loss
     const sc = outcome(e);
     tot.games++; if (sc === 'W') tot.w++; else if (sc === 'L') tot.l++; else if (sc === 'D') tot.d++;
     e.rated = !e.online && e.startFen === Chess.START_FEN && sc !== 'U' && (!!LV[e.level - 1] || !!Characters.byId(e.foe));
@@ -373,7 +426,7 @@
   /* ---------- input ---------- */
   function onTap(sq) {
     const G = S.game;
-    if (S.tab !== 'play' || S.view >= 0 || G.over() || S.thinking || G.turn !== S.human) return;
+    if (S.tab !== 'play' || S.view >= 0 || G.over() || S.thinking || G.turn !== player()) return;
     if (S.sel >= 0) {
       const cands = S.selMoves.filter((m) => mTo(m) === sq);
       if (cands.length) {
@@ -382,7 +435,7 @@
       }
     }
     const p = G.pos.b[sq];
-    if (p && (p >> 3) === S.human) { S.sel = sq; S.selMoves = G.legal().filter((m) => mFrom(m) === sq); S.hint = null; }
+    if (p && (p >> 3) === player()) { S.sel = sq; S.selMoves = G.legal().filter((m) => mFrom(m) === sq); S.hint = null; }
     else { S.sel = -1; S.selMoves = []; }
     renderBoardPlay();
   }
@@ -440,13 +493,13 @@
     saveCur();
     if (G.over()) { finish(); return; }
     renderAll();
-    if (S.online) return;
+    if (S.online || S.two) return;
     if (G.turn !== S.human) engineTurn(); else prefetchCoach();
     if (byHuman && prefs.coach === 2 && prevBest) coachAfterMove(prevBest, m, plyBefore);
   }
   async function engineTurn() {
     const G = S.game;
-    if (G.over() || G.turn === S.human) return;
+    if (S.two || G.over() || G.turn === S.human) return;
     const tok = S.token; S.thinking = true; renderStatus();
     const t0 = Date.now(), lv = LV[S.level - 1];
     let maxMs = lv.timeMs;
@@ -469,11 +522,12 @@
     const G = S.game;
     if (S.online || !G.moves.length || G.over()) return;
     S.token++; engineW.kill(); coachW.kill(); S.thinking = false;
-    let n = G.turn === S.human ? 2 : 1;
+    let n = !S.two && G.turn === S.human ? 2 : 1;
     n = Math.min(n, G.moves.length);
     for (let i = 0; i < n; i++) { G.undo(); S.snaps.pop(); }
     S.takebacks++; S.foeSay = ''; say('undo', true); S.sel = -1; S.selMoves = []; S.view = -1; S.hint = null; S.bestHere = null; S.coachMsg = null;
     saveCur(); renderAll();
+    if (S.two) return;
     if (G.turn !== S.human) engineTurn(); else prefetchCoach();
   }
   function offerDraw() {
@@ -483,6 +537,13 @@
       sheet(`<h2>${t('draw')}</h2><p class="muted">${t('offerDrawFriend')}</p><div class="row"><button id="no">${t('no')}</button><button class="primary" id="yes">${t('yes')}</button></div>`, (el) => {
         $('#no', el).onclick = closeSheet;
         $('#yes', el).onclick = () => { closeSheet(); onlineSend({ t: 'draw' }); toast(t('drawSent')); };
+      });
+      return;
+    }
+    if (S.two) {
+      sheet(`<h2>${t('draw')}</h2><p class="muted">${t('twoDraw')}</p><div class="row"><button id="no">${t('no')}</button><button class="primary" id="yes">${t('yes')}</button></div>`, (el) => {
+        $('#no', el).onclick = closeSheet;
+        $('#yes', el).onclick = () => { closeSheet(); G.end('1/2-1/2', 'agreed'); finish(); };
       });
       return;
     }
@@ -502,9 +563,10 @@
     });
   }
   function resign() {
-    sheet(`<h2>${t('resign')}</h2><p class="muted">${t('resignConfirm')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (el) => {
+    const side = player();
+    sheet(`<h2>${t('resign')}</h2><p class="muted">${S.two ? t('twoResign', { c: colourName(side) }) : t('resignConfirm')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (el) => {
       $('#no', el).onclick = closeSheet;
-      $('#yes', el).onclick = () => { closeSheet(); if (S.online) onlineSend({ t: 'resign' }); S.game.end(S.human === WHITE ? '0-1' : '1-0', 'resigned'); finish(); };
+      $('#yes', el).onclick = () => { closeSheet(); if (S.online) onlineSend({ t: 'resign' }); S.game.end(side === WHITE ? '0-1' : '1-0', 'resigned'); finish(); };
     });
   }
 
@@ -516,16 +578,16 @@
     const score = G.result === '1/2-1/2' ? 0.5 : ((G.result === '1-0') === (S.human === WHITE) ? 1 : 0);
     let entry = null, delta = 0, note = '';
     if (G.moves.length >= (S.online ? 1 : 4)) {
-      entry = { id: Date.now(), date: new Date().toISOString(), human: S.human, level: S.level, tc: S.tc, foe: S.foe || undefined, result: G.result, reason: G.reason,
+      entry = { id: Date.now(), date: new Date().toISOString(), human: S.human, level: S.level, tc: S.tc, foe: S.foe || undefined, result: G.result, reason: G.reason, two: S.two || undefined,
         startFen: G.startFen, moves: G.moves.slice(), sans: G.sans.slice(), online: !!S.online, oppN: S.online ? S.online.peerName : undefined, me: me.name, review: null };
       archive.unshift(entry); recalc();
       delta = entry.rAfter - entry.rBefore;
-      if (!entry.rated) note = t('unrated');
-    } else note = t('tooShort');
+      if (!entry.rated) note = S.two ? t('twoNotRated') : t('unrated');
+    } else note = S.two ? t('twoNotRated') : t('tooShort');
     buzz([40, 60, 40]); setTimeout(() => Extras.play('end'), 250);
     say(score === 1 ? 'iLose' : score === 0 ? 'iWin' : 'draw', true);
     renderAll();
-    const title = score === 1 ? t('won') : score === 0 ? t('lost') : t('drawn');
+    const title = S.two ? resultFor() : score === 1 ? t('won') : score === 0 ? t('lost') : t('drawn');
     const why = t('reason.' + G.reason);
     sheet(`<h2>${title}</h2><p class="muted">${esc(why)}</p>
       ${activeFoe() && S.foeSay ? `<div class="foesay" style="margin-bottom:10px"><i>${Characters.byId(activeFoe()).face}</i><span>${esc(S.foeSay)}</span></div>` : ''}
@@ -541,6 +603,7 @@
   const pgnFor = (e) => {
     const g = new Game(e.startFen); for (const m of e.moves) g.play(m);
     g.result = e.result;
+    if (e.two) return g.pgn({ White: t('white'), Black: t('black'), Date: e.date.slice(0, 10).replace(/-/g, '.') });
     if (e.imported) return g.pgn({ White: e.white, Black: e.black, Date: e.date.slice(0, 10).replace(/-/g, '.') });
     const lv = LV[e.level - 1] || LV[0], me = e.me || 'Player', cpu = e.online ? (e.oppN || 'Online friend') : Characters.byId(e.foe) ? Characters.byId(e.foe).name.en : `AI Grandmaster Chess level ${e.level}`;
     const [base, inc] = /^d/.test(e.tc) ? [0, 0] : e.tc.split('+').map(Number);
@@ -625,12 +688,12 @@
     const G = S.game, idx = S.view < 0 ? S.snaps.length - 1 : S.view, sn = S.snaps[idx], ci = capturedInfo(sn.b), fl = flipped();
     const topSide = fl ? WHITE : BLACK, botSide = topSide ^ 1;
     for (const [id, side] of [['#barTop', topSide], ['#barBot', botSide]]) {
-      const el = $(id), human = side === S.human;
+      const el = $(id), human = !S.two && side === S.human;
       const O = S.online, pn = O && O.peerName;
-      const name = human ? me.name : (O ? (pn || t('friend')) : cpuName(S.foe, S.level));
+      const name = S.two ? colourName(side) : human ? me.name : (O ? (pn || t('friend')) : cpuName(S.foe, S.level));
       const avSrc = human ? me.av : (O && !prefs.hideAv ? O.peerAv : '');
       const who = $('.who', el); who.onclick = !human && O ? playerSheet : null; who.style.cursor = !human && O ? 'pointer' : '';
-      const slot = $('.av', el); const nav = human || O ? avatarEl(name, avSrc) : avatarEl(S.foe ? Characters.byId(S.foe).face : '♞', ''); slot.replaceWith(nav);
+      const slot = $('.av', el); const nav = S.two ? avatarEl(side === WHITE ? '♔' : '♚', '') : human || O ? avatarEl(name, avSrc) : avatarEl(S.foe ? Characters.byId(S.foe).face : '♞', ''); slot.replaceWith(nav);
       const adv = side === WHITE ? ci.diff : -ci.diff;
       $('.nm', el).textContent = `${side === WHITE ? '♔ ' : '♚ '}${name}`;
       $('.sub', el).textContent = ci.by[side].join('') + (adv > 0 ? `  +${adv}` : '');
@@ -648,6 +711,10 @@
     }
   }
   function renderBoardPlay() {
+    // face to face: the player at the top of the phone reads their own pieces and bar the right way up
+    const f2f = S.two && !S.turnBoard, top = flipped() ? 'w' : 'b';
+    $('#board').classList.toggle('f2f-w', f2f && top === 'w'); $('#board').classList.toggle('f2f-b', f2f && top === 'b');
+    $('#barTop').classList.toggle('upside', f2f);
     const idx = S.view < 0 ? S.snaps.length - 1 : S.view, sn = S.snaps[idx], live = S.view < 0;
     board.render({ b: sn.b, last: sn.last, check: sn.check, flipped: flipped(), sel: live ? S.sel : -1,
       targets: live && prefs.legal && S.sel >= 0 ? new Set(S.selMoves.map(mTo)) : null, hint: live && S.hint ? S.hint.squares : null });
@@ -656,8 +723,9 @@
     const G = S.game; let txt;
     if (G.over()) {
       const sc = G.result === '1/2-1/2' ? 0.5 : ((G.result === '1-0') === (S.human === WHITE) ? 1 : 0);
-      txt = `${sc === 1 ? t('won') : sc === 0 ? t('lost') : t('drawn')} — ${t('reason.' + G.reason)}`;
+      txt = `${S.two ? resultFor() : sc === 1 ? t('won') : sc === 0 ? t('lost') : t('drawn')} — ${t('reason.' + G.reason)}`;
     } else if (S.view >= 0) txt = t('viewing');
+    else if (S.two) txt = (G.pos.inCheck() ? t('check') + ' ' : '') + t('colourMoves', { c: colourName(G.turn) });
     else if (S.thinking) txt = t('thinking');
     else if (S.online && !S.online.connected) txt = t('reconnecting');
     else if (S.online && S.online.started && !S.online.peerOn) txt = t('oppAway');
@@ -665,7 +733,7 @@
     $('#statusText').textContent = txt;
     const bl = $('#bLive'); bl.hidden = S.view < 0; bl.textContent = t('backToLive');
     $('#bUndo').disabled = !!S.online || !G.moves.length || G.over();
-    $('#bHint').disabled = !!S.online || G.over() || G.turn !== S.human || S.view >= 0 || S.thinking;
+    $('#bHint').disabled = !!S.online || S.two || G.over() || G.turn !== S.human || S.view >= 0 || S.thinking;
     $('#bDraw').disabled = G.over() || G.moves.length < 2; $('#bResign').disabled = G.over();
   }
   function renderCoach() {
@@ -936,6 +1004,7 @@
     const inProg = S.game && !S.game.over() && S.game.moves.length >= 4;
     sheet(`<h2>${t('newGame')}</h2>
       <p style="margin:0 0 6px"><button id="gfriend" style="width:100%">👥 ${t('friendBtn')}</button></p>
+      <p style="margin:0 0 6px"><button id="gtwo" style="width:100%">🤝 ${t('twoBtn')}</button></p>
       <h3>${t('yourColor')}</h3><div class="row seg" id="gcol">
         <button data-v="w">♔ ${t('white')}</button><button data-v="r">🎲 ${t('random')}</button><button data-v="b">♚ ${t('black')}</button></div>
       <div${prefs.personas ? '' : ' hidden'}><h3>${t('opponent')}</h3><div class="foes" id="gfoe">${[{ id: '', face: '♞', name: { en: t('computer'), es: t('computer') } }, ...Characters.list].map((c) => `<button type="button" data-v="${c.id}"><i>${c.face}</i><small>${esc(loc(c.name))}</small></button>`).join('')}</div></div>
@@ -960,10 +1029,33 @@
       $('#gdaily', el).onclick = () => { closeSheet(); daily.open(); };
       $('#gc', el).onclick = closeSheet;
       $('#gfriend', el).onclick = friendSheet;
+      $('#gtwo', el).onclick = twoSheet;
       $('#gs', el).onclick = () => {
         Object.assign(prefs, { color: o.color, level: o.level, tc: o.tc }); if (prefs.personas) prefs.foe = o.foe; savePrefs(); closeSheet();
         const human = o.color === 'r' ? (Math.random() < 0.5 ? WHITE : BLACK) : (o.color === 'w' ? WHITE : BLACK);
         showTab('play'); newGame({ human, level: o.level, tc: o.tc });
+      };
+    });
+  }
+  function twoSheet() {
+    const o = { tc: prefs.tc, turn: !!prefs.turnBoard };
+    const inProg = S.game && !S.game.over() && S.game.moves.length >= 4;
+    sheet(`<h2>🤝 ${t('twoBtn')}</h2><p class="muted">${t('twoNote')}</p>
+      <h3>${t('twoBoard')}</h3><div class="row seg" id="wturn"><button data-v="0">${t('twoStill')}</button><button data-v="1">${t('twoTurns')}</button></div>
+      <p class="muted" id="whint" style="margin:6px 0 0"></p>
+      <h3>${t('timeControl')}</h3>${tcPicker('wtcp')}
+      ${inProg ? `<p class="muted" style="color:var(--warn)">⚠ ${t('resignConfirm')}</p>` : ''}
+      <div class="row" style="margin-top:12px"><button id="no">${t('cancel')}</button><button class="primary" id="yes">${t('start')}</button></div>`, (el) => {
+      const mark = () => {
+        el.querySelectorAll('#wturn button').forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === o.turn));
+        $('#whint', el).textContent = t(o.turn ? 'twoTurnsHint' : 'twoStillHint');
+      };
+      el.querySelectorAll('#wturn button').forEach((b) => b.onclick = () => { o.turn = b.dataset.v === '1'; mark(); });
+      wireTc(el, 'wtcp', o); mark();
+      $('#no', el).onclick = closeSheet;
+      $('#yes', el).onclick = () => {
+        Object.assign(prefs, { tc: o.tc, turnBoard: o.turn }); savePrefs(); closeSheet();
+        showTab('play'); newGame({ two: true, turnBoard: o.turn, human: WHITE, level: prefs.level, tc: o.tc });
       };
     });
   }
@@ -982,8 +1074,8 @@
       const sc = outcome(e);
       const dRat = e.rated ? e.rAfter - e.rBefore : null;
       const d = new Date(e.date);
-      if (e.imported) return `<div class="card game" data-id="${e.id}"><div class="badge U">PGN</div>
-        <div><div class="g1">${esc(oppName(e))}</div><div class="g2">📥 ${t('tagImported')} · ${d.toLocaleDateString()}</div>
+      if (e.imported || e.two) return `<div class="card game" data-id="${e.id}"><div class="badge U">${e.two ? '👥' : 'PGN'}</div>
+        <div><div class="g1">${esc(oppName(e))}</div><div class="g2">${e.two ? t('tagTwo') : '📥 ' + t('tagImported')} · ${d.toLocaleDateString()}</div>
         <div class="g2">${Math.ceil(e.moves.length / 2)} ${t(e.moves.length <= 2 ? 'move1' : 'moves')} · ${esc(e.result)}</div></div>
         <div class="rt"><div class="g2">${t('review')} ›</div></div></div>`;
       return `<div class="card game" data-id="${e.id}"><div class="badge ${sc}">${sc === 'W' ? t('wins') : sc === 'L' ? t('losses') : sc === 'D' ? t('draws') : '–'}</div>
@@ -1027,7 +1119,7 @@
   }
 
   /* ---------- review / post-mortem ---------- */
-  let analysis = null, daily = null, puzzles = null;
+  let analysis = null, daily = null, puzzles = null, masters = null, guide = null;
   const R = { entry: null, snaps: [], idx: 0, rows: null, info: null, board: null, accW: 0, accB: 0 };
   function openReview(entry) {
     R.entry = entry; R.rows = null; R.idx = entry.moves.length;
@@ -1073,7 +1165,7 @@
         if (tx) tx.textContent = t('analysing', { i: d.i + 1, n: d.n });
       });
       e.review = { depth: 4, deep: !!deep, res: r.result.map((x) => ({ m: x.move, s: x.score, pv: x.pv })) };
-      saveArchive(); computeRows(); if (S.tab === 'review' && R.entry === e) renderReview();
+      saveArchive(); if (e.onReview) e.onReview(e.review); computeRows(); if (S.tab === 'review' && R.entry === e) renderReview();
     } catch (err) { if (box) box.hidden = true; }
   }
   const CLS_COL = { best: '#34d399', good: '#a3e635', inacc: '#facc15', mistake: '#fb923c', blunder: '#f87171' };
@@ -1101,8 +1193,8 @@
     const el = $('#vReview'), e = R.entry; if (!e) return;
     const n = e.moves.length, startSide = R.startSide != null ? R.startSide : new Position(e.startFen).side;
     const sc = outcome(e);
-    let h = `<div class="row" style="align-items:center;margin-bottom:6px"><button id="rvBack" style="flex:0 0 auto">‹ ${t('tabHistory')}</button>
-      <div style="text-align:right" class="muted">${e.imported ? esc(oppName(e)) + ' · ' + esc(e.result) : t('vs') + ' ' + esc(oppName(e)) + ' · ' + outcomeText(sc)}</div></div>
+    let h = `<div class="row" style="align-items:center;margin-bottom:6px"><button id="rvBack" style="flex:0 0 auto">‹ ${e.own ? esc(masters.title()) : t('tabHistory')}</button>
+      <div style="text-align:right" class="muted">${e.imported || e.two ? esc(oppName(e)) + ' · ' + esc(e.result) : t('vs') + ' ' + esc(oppName(e)) + ' · ' + outcomeText(sc)}</div></div>
       <div id="rvBoard"></div>
       <div class="navb"><button data-n="0">|‹</button><button data-n="-1">‹</button><button data-n="1">›</button><button data-n="2">›|</button></div>
       <p style="margin:0 0 8px"><button class="primary" id="rvAna" style="width:100%">🎓 ${t('analyzeThis')}</button></p>`;
@@ -1135,14 +1227,14 @@
       h += `<div class="moves" style="max-height:130px">${mv}</div>`;
       h += reportCard(e, first);
     }
-    h += `<div class="row" style="margin-top:10px"><button id="rvCopy">${t('copyPgn')}</button><button id="rvShare">${t('share')}</button><button id="rvDel" class="danger">${t('del')}</button></div>`;
+    h += `<div class="row" style="margin-top:10px"><button id="rvCopy">${t('copyPgn')}</button><button id="rvShare">${t('share')}</button>${e.own ? '' : `<button id="rvDel" class="danger">${t('del')}</button>`}</div>`;
     el.innerHTML = h;
     R.board = makeBoard($('#rvBoard', el), null);
     const sn = R.snaps[R.idx];
     let hintSq = null;
     if (R.rows && R.idx > 0) { const row = R.rows[R.idx - 1], bi = R.info[R.idx - 1]; if (bi && (row.cls === 'inacc' || row.cls === 'mistake' || row.cls === 'blunder')) hintSq = [mFrom(bi.m), mTo(bi.m)]; }
     R.board.render({ b: sn.b, last: sn.last, check: sn.check, flipped: e.human === 1, hint: hintSq });
-    $('#rvBack', el).onclick = () => showTab('history');
+    $('#rvBack', el).onclick = leaveReview;
     $('#rvAna', el).onclick = () => {
       if (S.online && S.game && !S.game.over()) { showTab('analyze'); return; }   // the tab explains why it is off
       analysis.openGame({ startFen: e.startFen, moves: e.moves, sans: e.sans, idx: R.idx, flip: e.human === 1, vs: oppName(e) });
@@ -1159,11 +1251,13 @@
     el.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => { R.idx = +b.dataset.key; renderReview(); $('#views').scrollTop = 0; });
     $('#rvCopy', el).onclick = () => copyText(pgnFor(e));
     $('#rvShare', el).onclick = () => shareText(pgnFor(e), t('app'));
-    $('#rvDel', el).onclick = () => sheet(`<h2>${t('del')}</h2><p class="muted">${t('confirmDelete')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (s) => {
+    if (!e.own) $('#rvDel', el).onclick = () => sheet(`<h2>${t('del')}</h2><p class="muted">${t('confirmDelete')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (s) => {
       $('#no', s).onclick = closeSheet;
       $('#yes', s).onclick = () => { archive = archive.filter((x) => x.id !== e.id); recalc(); closeSheet(); R.entry = null; renderAll(); showTab('history'); };
     });
   }
+  // a game opened from Famous games goes back there, not to History
+  const leaveReview = () => showTab(R.entry && R.entry.own ? 'masters' : 'history');
   function graphSvg() {
     const e = R.entry, res = e.review.res, n = e.moves.length, W = 300, H = 90, startSide = R.startSide;
     const pts = res.map((r, i) => {
@@ -1181,7 +1275,8 @@
     const el = $('#vSettings');
     const tg = (id, label, on) => `<label class="toggle"><span>${label}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
     const LC = ['#ebecd0|#779556', '#e8d3a8|#a47148', '#dbe7f3|#5b86b0', '#c9ced6|#5d6675', '#ffffff|#3b3b3b'];
-    el.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('profileTitle')}</h3>
+    el.innerHTML = `<p style="margin:0 0 10px"><button id="sGuide" style="width:100%">📖 ${(window.GUIDE_TITLE || {})[prefs.lang] || 'User guide'}</button></p>
+      <div class="card"><h3 style="margin-top:0">${t('profileTitle')}</h3>
       <div class="meline">${avatarHTML(me.name, me.av, true)}<div style="flex:1"><input id="pName" maxlength="20" autocomplete="off" autocapitalize="none" value="${esc(me.name)}" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:inherit;font-size:1rem;font-weight:700"><div class="muted" style="font-size:.78rem;margin-top:4px">${t('nameRule')}</div></div></div>
       <div class="row" style="margin-top:8px"><button id="pPhoto">${t('choosePhoto')}</button>${me.av ? `<button id="pNoPhoto">${t('removePhoto')}</button>` : ''}</div>
       ${tg('pHide', t('hidePictures'), !!prefs.hideAv)}
@@ -1195,6 +1290,7 @@
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399)">${esc(SOURCE_URL)}</a></p></div>
       <div class="card"><button class="danger" id="sReset" style="width:100%">${t('settingsReset')}</button></div>`;
     engineW.warm().then((ok) => { const n = $('#engState'); if (n) n.textContent = ok ? t('engineSF') : t('engineOwn'); });
+    $('#sGuide', el).onclick = () => showTab('guide');
     el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { prefs.lang = b.dataset.l; I18N.setLang(prefs.lang); savePrefs(); applyLang(); renderSettings(); });
     pieceCarousel(el.querySelector('#pCar'));
     el.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { prefs.theme = +b.dataset.th; savePrefs(); applyTheme(); renderSettings(); renderBoardPlay(); });
@@ -1217,14 +1313,16 @@
   /* ---------- tabs, language, theme, install ---------- */
   function showTab(tab) {
     S.tab = tab;
-    for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['daily', '#vDaily'], ['settings', '#vSettings']]) $(id).hidden = k !== tab;
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? 'history' : tab === 'daily' ? 'play' : tab)));
+    for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['masters', '#vMasters'], ['guide', '#vGuide'], ['daily', '#vDaily'], ['settings', '#vSettings']]) $(id).hidden = k !== tab;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? 'settings' : tab)));
     if (tab === 'history') renderHistory();
     if (tab === 'settings') renderSettings();
     if (tab === 'play') renderAll();
     if (tab === 'analyze') analysis.show(); else analysis.hide();
     if (tab === 'daily') daily.show(); else daily.hide();
     if (tab === 'puzzles') puzzles.show(); else puzzles.hide();
+    if (tab === 'masters') masters.show(); else masters.hide();
+    if (tab === 'guide') guide.show(); else guide.hide();
     $('#views').scrollTop = 0;
   }
   function applyLang() {
@@ -1239,6 +1337,8 @@
     if (S.tab === 'history') renderHistory(); else if (S.tab === 'review') renderReview();
     if (daily) daily.redraw();
     puzzles.redraw();
+    masters.redraw();
+    guide.redraw();
   }
   let pview = -1;
   function pieceCarousel(box) {
@@ -1290,9 +1390,11 @@
      shows 'press back again' and answers 'exit'; a second press within 2 s lets the app leave. */
   window.__gmBack = () => {
     if (!$('#modal').hidden) { closeSheet(); return 'handled'; }
-    if (S.tab === 'review') { showTab('history'); return 'handled'; }
+    if (S.tab === 'review') { leaveReview(); return 'handled'; }
     if (S.tab === 'analyze' && analysis.back()) return 'handled';
     if (S.tab === 'daily' && daily.back()) return 'handled';
+    if (S.tab === 'guide') { showTab('settings'); return 'handled'; }
+    if (S.tab === 'masters') { if (!masters.back()) showTab('puzzles'); return 'handled'; }
     if (S.tab !== 'play') { showTab('play'); return 'handled'; }
     if (S.view >= 0) { S.view = -1; renderAll(); return 'handled'; }
     toast(t('backAgain')); return 'exit';
@@ -1325,7 +1427,12 @@
     backToGame: () => { showTab('review'); renderReview(); },
     play: (fen, human, level) => { showTab('play'); newGame({ human, level, tc: '0+0', startFen: fen }); }
   });
-  puzzles = Puzzles.init({ $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views') });
+  masters = Masters.init({ $, esc, host: $('#vMasters'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, toast, scroller: () => $('#views'), leave: () => showTab('puzzles'),
+    analyse: (game) => openReview(Object.assign({ own: true, imported: true, date: new Date().toISOString(), level: 1, tc: '0+0', reason: '', online: false }, game)),
+    // score of the position after these moves, for the side then to move
+    evaluate: (moves) => coachW.req({ cmd: 'analyze', startFen: Chess.START_FEN, moves, depth: 4, timeMs: 700 }).then((r) => r.score) });
+  guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab('settings') });
+  puzzles = Puzzles.init({ $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry(), openExtra: () => showTab('masters') });
   applyTheme();
   Extras.setEnabled(() => prefs.sound);
   recalc();
@@ -1335,7 +1442,7 @@
     try {
       restore(cur); applyLang(); renderAll(); toast(t('resumed'));
       if (cur.online) { S.online = Object.assign({}, cur.online, { started: true, connected: false, peerOn: false, everConnected: true }); connectOnline(false); }
-      else if (S.game.turn !== S.human) engineTurn(); else prefetchCoach();
+      else if (S.two) renderAll(); else if (S.game.turn !== S.human) engineTurn(); else prefetchCoach();
     }
     catch (e) { LS.del('gmc2.cur'); newGame({ human: prefs.color === 'b' ? BLACK : WHITE, level: prefs.level, tc: prefs.tc }); }
   } else newGame({ human: prefs.color === 'b' ? BLACK : WHITE, level: prefs.level, tc: prefs.tc });

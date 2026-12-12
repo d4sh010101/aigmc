@@ -21,7 +21,7 @@
   };
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller } = api;
+    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller, extra, openExtra } = api;
     const L = () => T[prefs.lang] || T.en;
     const st = Object.assign({ rating: 1200, tried: 0, solved: 0, streak: 0, theme: 'all', done: [], cur: null }, LS.get('gmc2.puz', {}));
     const save = () => LS.set('gmc2.puz', st);
@@ -123,7 +123,7 @@
     function draw() {
       if (!visible) return;
       const t = L();
-      host.innerHTML = `<div class="card"><div class="stats"><div><b>${st.rating}</b><span>${t.rating}</span></div><div><b>${st.solved}/${st.tried}</b><span>${t.solved}</span></div><div><b>${st.streak}</b><span>${t.streak}</span></div></div></div>
+      host.innerHTML = `${extra()}<div class="card"><div class="stats"><div><b>${st.rating}</b><span>${t.rating}</span></div><div><b>${st.solved}/${st.tried}</b><span>${t.solved}</span></div><div><b>${st.streak}</b><span>${t.streak}</span></div></div></div>
         <select id="pzTheme" style="margin-bottom:8px">${Object.keys(t.themes).map((k) => `<option value="${k}"${st.theme === k ? ' selected' : ''}>${esc(t.themes[k])}</option>`).join('')}</select>
         <div class="status" style="margin:0 0 8px"><span><b>${P.me === WHITE ? t.white : t.black}</b> · ${t.level.replace('{r}', P.rating)}</span></div>
         <div id="pzBoard"></div>
@@ -131,6 +131,7 @@
         ${P.over ? `<button class="primary" id="pzNext" style="width:100%">${t.next} ›</button>` : `<div class="row"><button id="pzHint">💡 ${t.hint}</button><button id="pzSolve">${t.solve}</button></div>`}
         <p class="muted" style="font-size:.76rem">${t.credit}</p>`;
       board = makeBoard($('#pzBoard', host), onTap);
+      $('#gmOpen', host).onclick = openExtra;
       paint();
       $('#pzTheme', host).onchange = (e) => { st.theme = e.target.value; st.cur = null; save(); load(pick()); scroller().scrollTop = 0; };
       const n = $('#pzNext', host); if (n) n.onclick = () => { load(pick()); scroller().scrollTop = 0; };

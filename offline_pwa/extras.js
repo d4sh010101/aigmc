@@ -92,7 +92,7 @@
       if (!ok || !game.moves.length) { bad++; continue; }
       if (!/^(1-0|0-1|1\/2-1\/2)$/.test(result)) result = game.result;
       const day = /^(\d{4})\.(\d\d)\.(\d\d)$/.exec(g.tags.Date || '');
-      games.push({ white: (g.tags.White || '?').slice(0, 40), black: (g.tags.Black || '?').slice(0, 40), result, startFen: start,
+      games.push({ event: (g.tags.Event || '').replace(/^\?+$/, '').slice(0, 60), year: (/^\d{4}/.exec(g.tags.Date || '') || [''])[0], white: (g.tags.White || '?').slice(0, 40), black: (g.tags.Black || '?').slice(0, 40), result, startFen: start,
         date: day ? `${day[1]}-${day[2]}-${day[3]}T12:00:00.000Z` : new Date().toISOString(), moves: game.moves.slice(), sans: game.sans.slice() });
     }
     return { games, bad, cut: all.length > max };

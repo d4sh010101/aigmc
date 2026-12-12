@@ -1,5 +1,5 @@
-const CACHE_NAME = 'gm-chess-local-v56';
-const ASSETS = ['./', './index.html', './manifest.json', './chess.js', './engine.js', './i18n.js', './pieces.js', './openings.js', './extras.js', './characters.js', './puzzles-data.js', './puzzles.js', './poscoach.js', './analyze.js', './daily.js', './app.js', './worker.js', './stockfish/stockfish-19-lite-single.js', './stockfish/stockfish-19-lite-single.wasm', './icon-192.png', './icon-512.png'].concat(Array.from({ length: 43 }, (_, i) => './sprites/p' + i + '.webp'));
+const CACHE_NAME = 'gm-chess-local-v63';
+const ASSETS = ['./', './index.html', './manifest.json', './chess.js', './engine.js', './i18n.js', './pieces.js', './openings.js', './extras.js', './characters.js', './puzzles-data.js', './puzzles.js', './masters-data.js', './masters.js', './guide.js', './poscoach.js', './analyze.js', './daily.js', './app.js', './worker.js', './stockfish/stockfish-19-lite-single.js', './stockfish/stockfish-19-lite-single.wasm', './icon-192.png', './icon-512.png'].concat(Array.from({ length: 43 }, (_, i) => './sprites/p' + i + '.webp'));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

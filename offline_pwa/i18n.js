@@ -4,6 +4,9 @@
     en: {
       app: 'AI Grandmaster Chess', appShort: 'AI Grandmaster Chess',
       tabPlay: 'Play', tabHistory: 'History', tabSettings: 'Settings',
+      twoBtn: 'Two players, one phone', twoShort: 'Two players', twoNote: 'Play someone sitting next to you. No internet needed, and the game does not count for your rating.',
+      twoBoard: 'Board', twoStill: 'Face to face', twoTurns: 'Turns each move', twoStillHint: 'Put the phone between you. The top player’s pieces and clock face them.', twoTurnsHint: 'Pass the phone over. The board turns to the side to move.',
+      colourMoves: '{c} to move', colourWins: '{c} wins', twoDraw: 'Do both players agree to a draw?', twoResign: '{c} resigns this game?', twoNotRated: 'Two-player games are not rated.', tagTwo: 'On this phone',
       newGame: 'New game', resign: 'Resign', draw: 'Draw', undo: 'Undo', hint: 'Hint', flip: 'Flip', live: 'Live',
       you: 'You', computer: 'Computer', opponent: 'Opponent', strengths: 'Strengths', weaknesses: 'Weaknesses', phOpening: 'Opening', phMid: 'Middlegame', phEnd: 'Endgame', ratingAbout: 'Rating about {n}', settingsPersonas: 'Opponent personalities', white: 'White', black: 'Black', random: 'Random',
       level: 'Level', levels: ['Beginner', 'Casual', 'Club', 'Advanced', 'Master'], approx: 'about {n}',
@@ -44,6 +47,9 @@
     es: {
       app: 'AI Grandmaster Chess', appShort: 'AI Grandmaster Chess',
       tabPlay: 'Jugar', tabHistory: 'Historial', tabSettings: 'Ajustes',
+      twoBtn: 'Dos jugadores, un teléfono', twoShort: 'Dos jugadores', twoNote: 'Juega con alguien que esté a tu lado. No hace falta internet y la partida no cuenta para tu puntuación.',
+      twoBoard: 'Tablero', twoStill: 'Frente a frente', twoTurns: 'Gira en cada jugada', twoStillHint: 'Pon el teléfono entre los dos. Las piezas y el reloj del jugador de arriba miran hacia él.', twoTurnsHint: 'Pasad el teléfono. El tablero gira hacia quien mueve.',
+      colourMoves: 'Juegan {c}', colourWins: 'Ganan {c}', twoDraw: '¿Ambos jugadores aceptan tablas?', twoResign: '¿Se rinden {c}?', twoNotRated: 'Las partidas de dos jugadores no puntúan.', tagTwo: 'En este teléfono',
       newGame: 'Nueva partida', resign: 'Rendirse', draw: 'Tablas', undo: 'Deshacer', hint: 'Pista', flip: 'Girar', live: 'En vivo',
       you: 'Tú', computer: 'Computadora', opponent: 'Rival', strengths: 'Puntos fuertes', weaknesses: 'Puntos débiles', phOpening: 'Apertura', phMid: 'Medio juego', phEnd: 'Final', ratingAbout: 'Puntuación aprox. {n}', settingsPersonas: 'Rivales con personalidad', white: 'Blancas', black: 'Negras', random: 'Al azar',
       level: 'Nivel', levels: ['Principiante', 'Casual', 'Club', 'Avanzado', 'Maestro'], approx: 'aprox. {n}',

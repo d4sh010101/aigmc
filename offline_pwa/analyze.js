@@ -62,8 +62,12 @@
       if (A.mode === 'edit') renderEdit(); else renderGo();
     }
     function mountBoard(where) {
-      const div = document.createElement('div'); where.appendChild(div);
-      board = makeBoard(div, tap);
+      const div = document.createElement('div'); div.id = 'aGrid'; where.appendChild(div);
+      board = makeBoard(div, tap, (from) => {
+        if (A.mode !== 'edit') { if (A.sel !== from) tap(from); return A.sel === from; }
+        if (A.brush) return false;
+        A.sel = -1; tap(from); return A.sel === from;
+      });
     }
     function paint() {
       if (!board) return;

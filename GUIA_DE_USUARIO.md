@@ -1,0 +1,139 @@
+# AI Grandmaster Chess: Guía de usuario
+
+## Índice
+
+- [Primeros pasos](#primeros-pasos)
+- [Jugar contra la computadora](#jugar-contra-la-computadora)
+- [Mover las piezas y los botones](#mover-las-piezas-y-los-botones)
+- [El entrenador](#el-entrenador)
+- [Dos jugadores, un teléfono](#dos-jugadores-un-teléfono)
+- [Jugar con un amigo en línea](#jugar-con-un-amigo-en-línea)
+- [Partidas diarias](#partidas-diarias)
+- [Historial y revisión](#historial-y-revisión)
+- [Analizar cualquier posición](#analizar-cualquier-posición)
+- [Ejercicios](#ejercicios)
+- [Partidas famosas](#partidas-famosas)
+- [Tus propios archivos de partidas](#tus-propios-archivos-de-partidas)
+- [Dónde conseguir partidas](#dónde-conseguir-partidas)
+- [Ajustes](#ajustes)
+- [Privacidad y ayuda](#privacidad-y-ayuda)
+
+## Primeros pasos
+
+AI Grandmaster Chess funciona en tu teléfono, sin cuenta y sin anuncios. Solo necesitas internet para jugar con un amigo que está lejos.
+
+La barra de abajo tiene cinco pestañas: **Jugar**, **Historial**, **Analizar**, **Ejercicios** y **Ajustes**.
+
+Para empezar una partida, toca **Jugar** cuando ya estés en esa pestaña. Se abre el panel **Nueva partida**.
+
+## Jugar contra la computadora
+
+En **Nueva partida** elige color, rival y control de tiempo, y toca **Empezar**.
+
+- **Niveles de la computadora:** del 1 (principiante) al 5 (maestro).
+- **Personajes:** Nico Chispa, la abuela Rosa, Don Ramiro y la profesora Brandt tienen puntuación, puntos fuertes y débiles y aperturas favoritas. Hablan mientras juegas.
+- **Tiempo:** bala, relámpago, rápida, clásica o sin reloj. Los relojes arrancan cuando los dos han movido.
+
+Puedes apagar los personajes en **Ajustes**, con **Rivales con personalidad**.
+
+Las puntuaciones de niveles y personajes son estimaciones.
+
+## Mover las piezas y los botones
+
+**Toca** una pieza y luego la casilla, o **arrástrala** hasta allí. Los puntos muestran las jugadas legales.
+
+- **Deshacer:** retira tu última jugada (contra la computadora).
+- **Pista:** muestra una buena jugada.
+- **Girar:** da la vuelta al tablero.
+- **Tablas:** ofrece tablas.
+- **Rendirse:** abandona la partida.
+
+Toca una jugada de la lista bajo el tablero para repasarla y luego vuelve a la partida.
+
+## El entrenador
+
+En **Ajustes** elige **Apagado**, **Solo pistas** o **Entrenador en vivo**. El entrenador en vivo te avisa después de una jugada si había otra claramente mejor, y por qué.
+
+## Dos jugadores, un teléfono
+
+En **Nueva partida** toca **Dos jugadores, un teléfono**.
+
+- **Frente a frente:** pon el teléfono entre los dos. Las piezas y el reloj del jugador de arriba miran hacia él.
+- **Gira en cada jugada:** pasad el teléfono y el tablero gira hacia quien mueve.
+
+Estas partidas se guardan en el Historial y no cambian tu puntuación.
+
+## Jugar con un amigo en línea
+
+Los dos necesitáis la app y conexión a internet.
+
+- En **Nueva partida** toca **Jugar con un amigo**.
+- Uno crea la partida y envía el código de 6 letras.
+- El otro escribe el código y se une.
+
+Se puede ofrecer tablas, rendirse o pedir revancha. Las partidas en línea no puntúan. Toca el nombre de tu amigo para bloquear o denunciar.
+
+## Partidas diarias
+
+Una jugada cada 1, 3 o 7 días, así que no hace falta estar conectados a la vez. Se abren con el botón **Partidas diarias** de **Nueva partida**.
+
+Los avisos están apagados hasta que los actives en una partida. Android puede retrasarlos para ahorrar batería.
+
+## Historial y revisión
+
+Cada partida terminada contra la computadora aparece en el **Historial** y cuenta para tu puntuación, que empieza en 1200. Las partidas muy cortas no se guardan.
+
+- Toca una partida y analízala (o haz el análisis profundo, más lento) para ver la precisión, los errores y las jugadas mejores.
+- Copia o comparte una partida en PGN.
+- Importa tus partidas con **Importar partidas (PGN)**.
+
+## Analizar cualquier posición
+
+En **Analizar**, coloca las piezas o copia tu partida actual y toca **Analizar posición**. Verás las tres mejores líneas y una explicación, y podrás **Jugar desde aquí** (no puntúa).
+
+## Ejercicios
+
+En **Ejercicios**, encuentra la mejor jugada. Elige un tema, como tenedor, clavada o mate en 2. Pedir pista o solución baja tu puntuación de ejercicios.
+
+## Partidas famosas
+
+Abre **Ejercicios** y toca **Aprende con partidas famosas**. Vienen seis partidas clásicas.
+
+- **Solo mirar:** avanza y retrocede, con notas en los momentos clave.
+- **Adivinar las jugadas:** juegas con el bando ganador. A la primera, 3 puntos; a la segunda, 1. Una jugada que el motor considera casi igual de buena vale 2.
+
+## Tus propios archivos de partidas
+
+Al final de **Partidas famosas** toca **Abrir una partida desde un archivo**. Elige un archivo PGN o pega las jugadas.
+
+- Antes puedes escribir un **Nombre**. Sin él, la partida lleva el nombre de los jugadores.
+- **Guardar** la deja en **Tus partidas** (hasta 20).
+- **Jugar sin guardar** la conserva solo hasta que cierres la app.
+- Desliza arriba o abajo dentro del cuadro, o toca ▲ ▼, para elegir una partida guardada.
+- **Analizar** abre la partida para repasarla: precisión, errores y jugadas mejores. Sirve para tus propias partidas y para las de otros jugadores.
+
+Límites: archivos de hasta 500 KB, las primeras 20 partidas de un archivo y partidas que empiecen en la posición normal.
+
+Si el archivo está en la carpeta Descargas del teléfono, toca **Elegir archivo** y abre **Descargas**.
+
+## Dónde conseguir partidas
+
+Estos sitios no forman parte de la app. Al tocar un enlace se abre tu navegador.
+
+- [PGN Mentor](https://www.pgnmentor.com/files.html): archivos gratis por jugador y apertura (vienen en zip; descomprímelos antes). En inglés.
+- [Chessentials](https://chessentials.com/chess-pgn-downloads/): colecciones gratis, con las mejores partidas de los campeones (en zip). En inglés.
+- [Lista de partidas famosas en Wikipedia](https://en.wikipedia.org/wiki/List_of_chess_games): copia las jugadas de una partida desde su artículo y pégalas. En inglés.
+
+Si la colección es grande, ábrela en un ordenador y copia solo la partida que quieras.
+
+## Ajustes
+
+Idioma (español o inglés), 5 temas de tablero, 43 estilos de piezas, sonidos, vibración, puntos de jugadas legales, entrenador y personajes. También puedes poner tu nombre y foto, y reiniciar tu puntuación y partidas.
+
+## Privacidad y ayuda
+
+Tus partidas y tu puntuación se quedan en tu teléfono. En las partidas en línea, tu nombre, foto y jugadas llegan a tu amigo a través del servidor de juego.
+
+Dudas o problemas: [aigmc@proton.me](mailto:aigmc@proton.me)
+
+La app es software libre con licencia GNU GPL v3 e incluye Stockfish. Código fuente: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc)
