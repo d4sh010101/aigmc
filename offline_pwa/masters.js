@@ -261,12 +261,12 @@
       host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="gmList" style="flex:0 0 auto">‹ ${t.list}</button><b style="text-align:right">${esc(title)}</b></div>
         <div class="status" style="margin:0"><span>${P.at ? esc(label(P.at - 1)) : esc(g.own ? names(g) : g.white + ' – ' + g.black)}</span>${P.guess ? `<span class="muted" style="margin-left:auto">${t.score} ${P.points}/${P.max}</span>` : ''}</div>
         <div id="gmBoard"></div>
+        ${P.guess ? '' : '<div class="navb"><button id="gmFirst">|‹</button><button id="gmPrev">‹</button><button id="gmNext">›</button><button id="gmLast">›|</button></div>'}
+        ${Extras.moveList((P.guess ? P.moves.slice(0, P.at) : P.moves).map((m) => m.san), P.at)}
         ${say ? `<div class="card" style="margin-top:8px"><b class="${tone}">${esc(say)}</b>${!P.over && myTurn() && !['your', 'again', 'thinking'].includes(P.msg) ? `<div>${t.turn}</div>` : ''}</div>` : ''}
         ${notes ? `<div class="card gmnote">${notes}</div>` : ''}
         ${P.at >= P.moves.length ? `<p class="muted">${t.over} · ${fill(t.result, { r: endOf(g) })}</p>` : ''}
-        ${P.guess
-          ? `<div class="row"><button id="gmAgain">${t.restart}</button>${!P.over && myTurn() ? `<button id="gmShow"${P.busy ? ' disabled' : ''}>${t.show}</button>` : ''}</div>`
-          : `<div class="navb"><button id="gmFirst">|‹</button><button id="gmPrev">‹</button><button id="gmNext">›</button><button id="gmLast">›|</button></div>`}`;
+        ${P.guess ? `<div class="row" style="margin-top:8px"><button id="gmAgain">${t.restart}</button>${!P.over && myTurn() ? `<button id="gmShow"${P.busy ? ' disabled' : ''}>${t.show}</button>` : ''}</div>` : ''}`;
       board = makeBoard($('#gmBoard', host), P.guess ? onTap : null);
       paint();
       $('#gmList', host).onclick = () => { closeGame(); scroller().scrollTop = 0; };
@@ -278,6 +278,8 @@
       on('#gmPrev', step(back));
       on('#gmNext', step(() => { if (P.at < P.moves.length) forward(); }));
       on('#gmLast', step(() => { while (P.at < P.moves.length) forward(); }));
+      if (!P.guess) host.querySelectorAll('.moves .mv').forEach((n) => n.onclick = step(() => { const k = +n.dataset.i; while (P.at > k) back(); while (P.at < k) forward(); }));
+      Extras.showCur(host);
     }
     function closeGame() { clearTimeout(timer); token++; P = null; board = null; draw(); }
 

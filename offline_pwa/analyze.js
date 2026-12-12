@@ -186,14 +186,17 @@
       if (A.rec) {                                          // stepping through a game from History
         const k = g.moves.length, on = following(), n = A.rec.moves.length;
         rec = `<div class="card"><div class="row" style="align-items:center"><button id="aReview" style="flex:0 0 auto">‹ ${l.review}</button><div class="muted" style="text-align:right">${esc(A.rec.vs)}${on ? ' · ' + l.moveOf.replace('{i}', k).replace('{n}', n) : ''}</div></div>
-          ${on ? `<p style="margin:8px 0">${k < n ? l.inGame.replace('{m}', `<b>${esc(A.rec.sans[k])}</b>`) : l.gameEnd}</p>
-            <div class="row"><button id="aPrev" ${k ? '' : 'disabled'}>‹ ${l.prevMove}</button><button id="aNext" ${k < n ? '' : 'disabled'}>${l.nextMove} ›</button></div>`
+          ${on ? `<p style="margin:8px 0 0">${k < n ? l.inGame.replace('{m}', `<b>${esc(A.rec.sans[k])}</b>`) : l.gameEnd}</p>`
           : `<p style="margin:8px 0 0"><button id="aToGame" style="width:100%">↶ ${l.toGame}</button></p>`}</div>`;
       }
+      // how many moves on the board are still the game's own
+      let common = 0; if (A.rec) while (common < g.moves.length && g.moves[common] === A.rec.moves[common]) common++;
+      const nav = A.rec ? `<div class="navb"><button data-g="first" ${g.moves.length ? '' : 'disabled'}>|‹</button><button data-g="prev" ${g.moves.length ? '' : 'disabled'}>‹</button><button data-g="next" ${common < A.rec.moves.length ? '' : 'disabled'}>›</button><button data-g="last" ${following() && common === A.rec.moves.length ? 'disabled' : ''}>›|</button></div>
+        ${Extras.moveList(A.rec.sans, common)}` : '';
       host.innerHTML = `<div class="status"><span>${l.toPlay.replace('{s}', l.sides[pos.side])}</span><b>${esc(evalTxt)}</b></div>
-        <div class="evalbar"><i style="width:${pct}%"></i></div><div id="aBoard"></div>${rec}
+        <div class="evalbar"><i style="width:${pct}%"></i></div><div id="aBoard"></div>${nav}${rec}
         <div class="navb"><button id="aBack" ${g.moves.length ? '' : 'disabled'}>↶ ${l.back}</button><button id="aReset" ${g.moves.length ? '' : 'disabled'}>⟲ ${l.reset}</button><button id="aFlip">⇅ ${l.flip}</button><button id="aEdit">✎ ${l.edit}</button></div>
-        ${g.sans.length ? `<div class="muted" style="margin:4px 0">${esc(g.sans.join(' '))}</div>` : ''}
+        ${g.sans.length && !(A.rec && following()) ? `<div class="muted" style="margin:4px 0">${esc(g.sans.join(' '))}</div>` : ''}
         ${A.busy ? `<div class="card muted">${l.thinking}</div>` : ''}${A.fail ? `<div class="card muted">${l.engineFail}</div>` : ''}
         ${A.lines && A.lines.length ? `<div class="card"><h3 style="margin-top:0">${l.lines}</h3>${A.lines.map((ln, i) => `<button class="eline" data-l="${i}"><b>${esc(PosCoach.fmtEval(PosCoach.whiteView(ln.score, pos.side, mate)))}</b><span>${esc(PosCoach.sanLine(fen, ln.pv, 8))}</span></button>`).join('')}</div>` : ''}
         ${sections.length ? `<div class="card"><h3 style="margin-top:0">🎓 ${l.coach}</h3>${sections.map((s) => `<div class="csec"><b>${esc(s.h)}</b>${s.items.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>` : ''}
@@ -202,8 +205,13 @@
       api.scroller().scrollTop = y;
       // the model only gets the verdict, best move, tactics and warnings (no move list), so it has less to muddle
       const on = (id, fn) => { const b = $(id, host); if (b) b.onclick = fn; };
-      on('#aPrev', () => { g.undo(); A.sel = -1; analyze(); });
-      on('#aNext', () => playMove(A.rec.moves[g.moves.length]));
+      const goTo = (k) => { A.game = new Game(A.base); for (const m of A.rec.moves.slice(0, k)) A.game.play(m); A.sel = -1; analyze(); };
+      on('[data-g="first"]', () => goTo(0));
+      on('[data-g="prev"]', () => { g.undo(); A.sel = -1; analyze(); });
+      on('[data-g="next"]', () => goTo(common + 1));
+      on('[data-g="last"]', () => goTo(A.rec.moves.length));
+      host.querySelectorAll('.moves .mv').forEach((n) => n.onclick = () => goTo(+n.dataset.i));
+      Extras.showCur(host);
       on('#aToGame', () => { while (!following()) g.undo(); A.sel = -1; analyze(); });
       on('#aReview', () => { stop(); api.backToGame(); });
       $('#aBack', host).onclick = () => { g.undo(); A.sel = -1; analyze(); };

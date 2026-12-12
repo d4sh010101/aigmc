@@ -13,7 +13,7 @@
       sections: [
         ['Getting started', ['AI Grandmaster Chess works on your phone with no account and no ads. The internet is needed only to play a friend who is far away.',
           'The bar at the bottom has five tabs: **Play**, **History**, **Analyze**, **Puzzles** and **Settings**.',
-          'To start a game, tap **Play** while you are already on it. The **New game** panel opens.']],
+          'To start a game, tap **Play** while you are already on it. The **New game** panel opens.', 'The rules of chess are in **Settings → Chess rules**.']],
         ['Playing the computer', ['In **New game** choose your colour, an opponent and a time control, then tap **Start**.',
           ['**Computer levels:** 1 Beginner to 5 Master.', '**Characters:** Nico Spark, Grandma Rosa, Don Ramiro and Professor Brandt each have a rating, strengths, weaknesses and favourite openings. They talk while you play.', '**Time:** bullet, blitz, rapid, classical or no clock. Clocks start after both sides have moved.'],
           'You can switch the characters off in **Settings** with **Opponent personalities**.',
@@ -54,7 +54,7 @@
       sections: [
         ['Primeros pasos', ['AI Grandmaster Chess funciona en tu teléfono, sin cuenta y sin anuncios. Solo necesitas internet para jugar con un amigo que está lejos.',
           'La barra de abajo tiene cinco pestañas: **Jugar**, **Historial**, **Analizar**, **Ejercicios** y **Ajustes**.',
-          'Para empezar una partida, toca **Jugar** cuando ya estés en esa pestaña. Se abre el panel **Nueva partida**.']],
+          'Para empezar una partida, toca **Jugar** cuando ya estés en esa pestaña. Se abre el panel **Nueva partida**.', 'Las reglas del ajedrez están en **Ajustes → Reglas del ajedrez**.']],
         ['Jugar contra la computadora', ['En **Nueva partida** elige color, rival y control de tiempo, y toca **Empezar**.',
           ['**Niveles de la computadora:** del 1 (principiante) al 5 (maestro).', '**Personajes:** Nico Chispa, la abuela Rosa, Don Ramiro y la profesora Brandt tienen puntuación, puntos fuertes y débiles y aperturas favoritas. Hablan mientras juegas.', '**Tiempo:** bala, relámpago, rápida, clásica o sin reloj. Los relojes arrancan cuando los dos han movido.'],
           'Puedes apagar los personajes en **Ajustes**, con **Rivales con personalidad**.',
@@ -92,24 +92,66 @@
     }
   };
 
+  /* The rules in our own words, following the FIDE Laws of Chess. The official text is FIDE's, so it is linked, not copied. */
+  const FIDE = 'https://handbook.fide.com/chapter/E012023';
+  const RULES = {
+    en: {
+      title: 'Chess rules',
+      sections: [
+        ['The official rules', ['These are the main rules in plain words. They are a summary, not the official text.', 'The official rules are the **FIDE Laws of Chess**. Tap to read them: [FIDE Laws of Chess (official, in English)](' + FIDE + '). If anything here differs, FIDE’s text is the one that counts.']],
+        ['The board and the start', ['Two players use a board of 64 squares. Each has 16 pieces: 1 king, 1 queen, 2 rooks, 2 bishops, 2 knights and 8 pawns.', 'There is a light square in each player’s right-hand corner. Each queen starts on a square of its own colour.', '**White moves first**, then the players take turns. You cannot pass.']],
+        ['How the pieces move', ['A piece cannot move onto a square held by its own side. Moving onto an opponent’s piece captures it. Only the knight can jump over pieces.',
+          ['**King:** one square in any direction, never into check.', '**Queen:** any distance in a straight line or diagonal.', '**Rook:** any distance along a row or column.', '**Bishop:** any distance along a diagonal.', '**Knight:** an L shape: two squares one way and one to the side.', '**Pawn:** one square forward, or two from its starting square. It captures one square diagonally forward. It never moves backwards.']]],
+        ['Special moves', ['**Castling:** the king moves two squares towards a rook, and the rook jumps to the square the king crossed. It is allowed only if neither has moved, the squares between them are empty, and the king is not in check, does not cross an attacked square and does not land in check.',
+          '**En passant:** if a pawn moves two squares and lands beside an enemy pawn, that pawn may capture it as if it had moved one. Only on the very next move.',
+          '**Promotion:** a pawn that reaches the last row becomes a queen, rook, bishop or knight of the same colour.']],
+        ['Check and the end of the game', ['A king that is attacked is in **check**. You must get out of check at once: move the king, block the attack or capture the attacker.',
+          ['**Checkmate:** the king is in check with no way out. The side giving mate wins.', '**Resignation:** a player gives up.', '**Time:** a player whose clock runs out loses, unless the opponent could not checkmate by any series of legal moves. Then it is a draw.']]],
+        ['Draws', [['**Stalemate:** the player to move has no legal move and is not in check.', '**Dead position:** no series of legal moves can end in checkmate, for example king against king.', '**Agreement:** both players agree.', '**Threefold repetition:** the same position has appeared three times; a player may claim a draw. At five times it is automatic.', '**Fifty moves:** fifty moves each with no capture and no pawn move; a player may claim a draw. At seventy-five it is automatic.']]],
+        ['Playing over the board', [['**Touch-move:** if you deliberately touch a piece on your turn, you must move it if it has a legal move. If you touch an opponent’s piece, you must capture it if you can.', '**Let go:** once you release a piece on a legal square, the move is made.', '**Adjusting:** say “I adjust” before straightening a piece.', '**Illegal move:** in a standard tournament game, the opponent gets two extra minutes the first time; the second time loses the game.']]],
+        ['Writing the result', [['**1-0:** White won.', '**0-1:** Black won.', '**½-½:** draw.'], 'By convention White’s name is written first.']],
+        ['How this app differs', ['The app only lets you make legal moves, so touch-move and illegal moves do not arise. It declares a draw by itself at threefold repetition and after fifty moves, without a claim.']]
+      ]
+    },
+    es: {
+      title: 'Reglas del ajedrez',
+      sections: [
+        ['Las reglas oficiales', ['Estas son las reglas principales con palabras sencillas. Son un resumen, no el texto oficial.', 'Las reglas oficiales son las **Leyes del Ajedrez de la FIDE**. Toca para leerlas: [Leyes del Ajedrez de la FIDE (oficial, en inglés)](' + FIDE + '). Si algo aquí es distinto, vale el texto de la FIDE.']],
+        ['El tablero y el comienzo', ['Dos jugadores usan un tablero de 64 casillas. Cada uno tiene 16 piezas: 1 rey, 1 dama, 2 torres, 2 alfiles, 2 caballos y 8 peones.', 'Hay una casilla clara en la esquina derecha de cada jugador. Cada dama empieza en una casilla de su color.', '**Mueven primero las blancas** y luego se alternan. No se puede pasar el turno.']],
+        ['Cómo se mueven las piezas', ['Ninguna pieza puede ir a una casilla ocupada por su propio bando. Al ir sobre una pieza rival, la captura. Solo el caballo puede saltar.',
+          ['**Rey:** una casilla en cualquier dirección, nunca hacia un jaque.', '**Dama:** cualquier distancia en línea recta o diagonal.', '**Torre:** cualquier distancia por filas o columnas.', '**Alfil:** cualquier distancia en diagonal.', '**Caballo:** en forma de L: dos casillas hacia un lado y una hacia el costado.', '**Peón:** una casilla hacia delante, o dos desde su casilla inicial. Captura una casilla en diagonal hacia delante. Nunca retrocede.']]],
+        ['Jugadas especiales', ['**Enroque:** el rey avanza dos casillas hacia una torre y la torre salta a la casilla que cruzó el rey. Solo se permite si ninguno se ha movido, las casillas entre ellos están vacías, y el rey no está en jaque, no cruza una casilla atacada y no queda en jaque.',
+          '**Al paso:** si un peón avanza dos casillas y queda al lado de un peón rival, este puede capturarlo como si hubiera avanzado una. Solo en la jugada siguiente.',
+          '**Coronación:** un peón que llega a la última fila se convierte en dama, torre, alfil o caballo de su color.']],
+        ['Jaque y final de la partida', ['Un rey atacado está en **jaque**. Hay que salir del jaque de inmediato: mover el rey, interponer una pieza o capturar la atacante.',
+          ['**Jaque mate:** el rey está en jaque y no tiene salida. Gana quien da el mate.', '**Abandono:** un jugador se rinde.', '**Tiempo:** pierde quien agota su reloj, salvo que el rival no pueda dar mate con ninguna serie de jugadas legales. Entonces son tablas.']]],
+        ['Tablas', [['**Ahogado:** quien mueve no tiene jugadas legales y no está en jaque.', '**Posición muerta:** ninguna serie de jugadas legales puede acabar en mate, por ejemplo rey contra rey.', '**Acuerdo:** los dos jugadores aceptan.', '**Triple repetición:** la misma posición ha aparecido tres veces; un jugador puede reclamar tablas. A la quinta son automáticas.', '**Cincuenta jugadas:** cincuenta jugadas de cada uno sin capturas ni movimientos de peón; un jugador puede reclamar tablas. A las setenta y cinco son automáticas.']]],
+        ['Jugar en un tablero real', [['**Pieza tocada:** si tocas a propósito una pieza en tu turno, debes moverla si tiene una jugada legal. Si tocas una pieza rival, debes capturarla si puedes.', '**Soltar:** al soltar la pieza en una casilla legal, la jugada está hecha.', '**Acomodar:** di “compongo” antes de centrar una pieza.', '**Jugada ilegal:** en una partida de torneo a ritmo normal, la primera vez el rival recibe dos minutos más; la segunda vez se pierde la partida.']]],
+        ['Cómo se anota el resultado', [['**1-0:** ganan las blancas.', '**0-1:** ganan las negras.', '**½-½:** tablas.'], 'Por costumbre se escribe primero el nombre de las blancas.']],
+        ['En qué se diferencia esta app', ['La app solo permite jugadas legales, así que no hay pieza tocada ni jugadas ilegales. Declara tablas por sí sola a la triple repetición y a las cincuenta jugadas, sin reclamación.']]
+      ]
+    }
+  };
+
   if (typeof module !== 'undefined' && module.exports) { module.exports = GUIDE; return; }
   root.GUIDE_TITLE = { en: GUIDE.en.title, es: GUIDE.es.title };
+  root.RULES_TITLE = { en: RULES.en.title, es: RULES.es.title };
 
   function init(api) {
     const { $, esc, host, prefs, scroller, leave } = api;
-    let visible = false;
+    let visible = false, doc = 'guide';
     const rich = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
       .replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     function draw() {
       if (!visible) return;
-      const g = GUIDE[prefs.lang] || GUIDE.en;
-      host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="ugBack" style="flex:0 0 auto">‹ ${g.back}</button><b style="text-align:right">${g.title}</b></div>
-        <div class="card guide"><h3>${g.contents}</h3>${g.sections.map(([h], i) => `<button type="button" class="ugtoc" data-i="${i}">${esc(h)}</button>`).join('')}</div>`
+      const ui = GUIDE[prefs.lang] || GUIDE.en, g = doc === 'rules' ? RULES[prefs.lang] || RULES.en : ui;
+      host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="ugBack" style="flex:0 0 auto">‹ ${ui.back}</button><b style="text-align:right">${g.title}</b></div>
+        <div class="card guide"><h3>${ui.contents}</h3>${g.sections.map(([h], i) => `<button type="button" class="ugtoc" data-i="${i}">${esc(h)}</button>`).join('')}</div>`
         + g.sections.map(([h, body], i) => `<div class="card guide" id="ug${i}"><h3>${esc(h)}</h3>${body.map((x) => (Array.isArray(x) ? `<ul>${x.map((li) => `<li>${rich(li)}</li>`).join('')}</ul>` : `<p>${rich(x)}</p>`)).join('')}</div>`).join('');
       $('#ugBack', host).onclick = leave;
       host.querySelectorAll('.ugtoc').forEach((b) => b.onclick = () => $('#ug' + b.dataset.i, host).scrollIntoView({ block: 'start', behavior: 'smooth' }));
     }
-    return { show() { visible = true; draw(); scroller().scrollTop = 0; }, hide() { visible = false; }, redraw: draw };
+    return { pick(name) { doc = name; }, show() { visible = true; draw(); scroller().scrollTop = 0; }, hide() { visible = false; }, redraw: draw };
   }
 
   root.Guide = { init };

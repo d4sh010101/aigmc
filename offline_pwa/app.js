@@ -1197,7 +1197,8 @@
       <div style="text-align:right" class="muted">${e.imported || e.two ? esc(oppName(e)) + ' · ' + esc(e.result) : t('vs') + ' ' + esc(oppName(e)) + ' · ' + outcomeText(sc)}</div></div>
       <div id="rvBoard"></div>
       <div class="navb"><button data-n="0">|‹</button><button data-n="-1">‹</button><button data-n="1">›</button><button data-n="2">›|</button></div>
-      <p style="margin:0 0 8px"><button class="primary" id="rvAna" style="width:100%">🎓 ${t('analyzeThis')}</button></p>`;
+      ${Extras.moveList(e.sans, R.idx, { first: startSide === 1 ? 1 : 0, cls: R.rows ? (i) => R.rows[i].cls : null })}
+      <p style="margin:8px 0"><button class="primary" id="rvAna" style="width:100%">🎓 ${t('analyzeThis')}</button></p>`;
     let info = '';
     if (R.rows && R.idx > 0) {
       const i = R.idx - 1, row = R.rows[i], san = e.sans[i];
@@ -1218,13 +1219,7 @@
     } else {
       h += `<div class="card"><div class="acc"><div><span class="muted">♔ ${t('accuracy')}</span><b>${R.accW < 0 ? '—' : R.accW.toFixed(0) + '%'}</b></div><div><span class="muted">♚ ${t('accuracy')}</span><b>${R.accB < 0 ? '—' : R.accB.toFixed(0) + '%'}</b></div></div>
         <div class="muted" style="margin-top:8px">${t('evalGraph')}</div>${graphSvg()}</div>`;
-      const first = startSide === 1 ? 1 : 0; let mv = '';
-      e.sans.forEach((s, i) => {
-        const ply = i + first;
-        if (ply % 2 === 0 || i === 0) mv += `<span class="no">${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}</span>`;
-        mv += `<span class="mv ${R.rows[i].cls}${R.idx === i + 1 ? ' cur' : ''}" data-i="${i + 1}">${esc(s)}</span>`;
-      });
-      h += `<div class="moves" style="max-height:130px">${mv}</div>`;
+      const first = startSide === 1 ? 1 : 0;
       h += reportCard(e, first);
     }
     h += `<div class="row" style="margin-top:10px"><button id="rvCopy">${t('copyPgn')}</button><button id="rvShare">${t('share')}</button>${e.own ? '' : `<button id="rvDel" class="danger">${t('del')}</button>`}</div>`;
@@ -1244,6 +1239,7 @@
       const k = +b.dataset.n; R.idx = k === 0 ? 0 : k === 2 ? n : Math.max(0, Math.min(n, R.idx + k)); renderReview();
     });
     el.querySelectorAll('.moves .mv').forEach((m) => m.onclick = () => { R.idx = +m.dataset.i; renderReview(); });
+    Extras.showCur(el);
     const dr = $('#doRev', el), dd = $('#doDeep', el);
     const go = (deep) => { if (dr) dr.hidden = true; if (dd) dd.hidden = true; runReview(deep); };
     if (dr) dr.onclick = () => go(false);
@@ -1275,7 +1271,8 @@
     const el = $('#vSettings');
     const tg = (id, label, on) => `<label class="toggle"><span>${label}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
     const LC = ['#ebecd0|#779556', '#e8d3a8|#a47148', '#dbe7f3|#5b86b0', '#c9ced6|#5d6675', '#ffffff|#3b3b3b'];
-    el.innerHTML = `<p style="margin:0 0 10px"><button id="sGuide" style="width:100%">📖 ${(window.GUIDE_TITLE || {})[prefs.lang] || 'User guide'}</button></p>
+    el.innerHTML = `<p style="margin:0 0 8px"><button id="sGuide" style="width:100%">📖 ${(window.GUIDE_TITLE || {})[prefs.lang] || 'User guide'}</button></p>
+      <p style="margin:0 0 10px"><button id="sRules" style="width:100%">♟ ${(window.RULES_TITLE || {})[prefs.lang] || 'Chess rules'}</button></p>
       <div class="card"><h3 style="margin-top:0">${t('profileTitle')}</h3>
       <div class="meline">${avatarHTML(me.name, me.av, true)}<div style="flex:1"><input id="pName" maxlength="20" autocomplete="off" autocapitalize="none" value="${esc(me.name)}" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:inherit;font-size:1rem;font-weight:700"><div class="muted" style="font-size:.78rem;margin-top:4px">${t('nameRule')}</div></div></div>
       <div class="row" style="margin-top:8px"><button id="pPhoto">${t('choosePhoto')}</button>${me.av ? `<button id="pNoPhoto">${t('removePhoto')}</button>` : ''}</div>
@@ -1290,7 +1287,8 @@
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399)">${esc(SOURCE_URL)}</a></p></div>
       <div class="card"><button class="danger" id="sReset" style="width:100%">${t('settingsReset')}</button></div>`;
     engineW.warm().then((ok) => { const n = $('#engState'); if (n) n.textContent = ok ? t('engineSF') : t('engineOwn'); });
-    $('#sGuide', el).onclick = () => showTab('guide');
+    $('#sGuide', el).onclick = () => { guide.pick('guide'); showTab('guide'); };
+    $('#sRules', el).onclick = () => { guide.pick('rules'); showTab('guide'); };
     el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { prefs.lang = b.dataset.l; I18N.setLang(prefs.lang); savePrefs(); applyLang(); renderSettings(); });
     pieceCarousel(el.querySelector('#pCar'));
     el.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { prefs.theme = +b.dataset.th; savePrefs(); applyTheme(); renderSettings(); renderBoardPlay(); });

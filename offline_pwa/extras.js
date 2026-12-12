@@ -115,6 +115,22 @@
     return heavy <= 26 ? 2 : ply < 20 ? 0 : 1;
   }
 
-  const api = { play, forSan, setEnabled(fn) { on = fn; }, parsePgn, findSan, summary, phaseOf };
+  /* the game's moves with number labels, the one on the board highlighted. cur = moves shown so far;
+     first = 1 if the start position has Black to move; cls(i) = extra class for move i */
+  function moveList(sans, cur, o) {
+    const first = (o && o.first) || 0, cls = o && o.cls;
+    const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return '<div class="moves" style="max-height:110px">' + sans.map((s, i) => {
+      const ply = i + first, no = ply % 2 === 0 || i === 0 ? `<span class="no">${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}</span>` : '';
+      return `${no}<span class="mv${cls ? ' ' + cls(i) : ''}${cur === i + 1 ? ' cur' : ''}" data-i="${i + 1}">${esc(s)}</span>`;
+    }).join('') + '</div>';
+  }
+  // scroll the list (not the page) so the highlighted move is in sight
+  function showCur(host) {
+    const box = host.querySelector('.moves'), cur = box && box.querySelector('.mv.cur');
+    if (box) box.scrollTop = cur ? cur.offsetTop - box.clientHeight / 2 : 0;
+  }
+
+  const api = { play, forSan, setEnabled(fn) { on = fn; }, parsePgn, findSan, summary, phaseOf, moveList, showCur };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Extras = api;
 })(typeof self !== 'undefined' ? self : this);

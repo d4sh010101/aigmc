@@ -26,6 +26,8 @@ La barra de abajo tiene cinco pestañas: **Jugar**, **Historial**, **Analizar**,
 
 Para empezar una partida, toca **Jugar** cuando ya estés en esa pestaña. Se abre el panel **Nueva partida**.
 
+Las reglas del ajedrez están en **Ajustes → Reglas del ajedrez**.
+
 ## Jugar contra la computadora
 
 En **Nueva partida** elige color, rival y control de tiempo, y toca **Empezar**.

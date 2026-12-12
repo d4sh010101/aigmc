@@ -26,6 +26,8 @@ The bar at the bottom has five tabs: **Play**, **History**, **Analyze**, **Puzzl
 
 To start a game, tap **Play** while you are already on it. The **New game** panel opens.
 
+The rules of chess are in **Settings → Chess rules**.
+
 ## Playing the computer
 
 In **New game** choose your colour, an opponent and a time control, then tap **Start**.
