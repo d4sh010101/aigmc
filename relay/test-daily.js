@@ -1,0 +1,30 @@
+// Checks Daily games on a running relay: node test-daily.js http://127.0.0.1:8788
+const BASE = process.argv[2] || 'http://127.0.0.1:8788';
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const code = () => Array.from({ length: 6 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
+const id = () => Array.from({ length: 16 }, () => (Math.random() * 16 | 0).toString(16)).join('');
+const call = async (c, body) => (await fetch(BASE + '/daily/' + c, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })).json();
+let failed = 0;
+const check = (name, ok, got) => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : JSON.stringify(got)); };
+(async () => {
+  const c = code(), a = id(), b = id();
+  let r = await call(c, { op: 'get', id: a }); check('unknown game', r.e === 'noroom', r);
+  r = await call(c, { op: 'create', id: a, color: 0, days: 3, name: 'Ann<b>' }); check('create', r.g && r.g.color === 0 && !r.g.started && r.g.days === 3, r);
+  r = await call(c, { op: 'create', id: id(), color: 0, days: 1 }); check('code taken', r.e === 'exists', r);
+  r = await call(c, { op: 'move', id: a, n: 0, u: 'e2e4' }); check('no move before the friend joins', r.g.moves.length === 0, r);
+  r = await call(c, { op: 'join', id: b, name: 'Bob' }); check('join', r.g.color === 1 && r.g.started && r.g.opp.name === 'Annb' && r.g.deadline > Date.now(), r);
+  r = await call(c, { op: 'join', id: id() }); check('third player refused', r.e === 'full', r);
+  r = await call(c, { op: 'move', id: b, n: 0, u: 'e7e5' }); check('not your turn', r.e === 'turn', r);
+  r = await call(c, { op: 'move', id: a, n: 0, u: 'e2e4' }); check('move saved', r.g.moves.length === 1, r);
+  r = await call(c, { op: 'move', id: a, n: 0, u: 'e2e4' }); check('retry is harmless', !r.e && r.g.moves.length === 1, r);
+  r = await call(c, { op: 'get', id: b }); check('other player sees it later', r.g.moves[0] === 'e2e4' && r.g.opp.name === 'Annb', r);
+  r = await call(c, { op: 'draw', id: b }); check('draw offered', r.g.drawBy === 1 && !r.g.result, r);
+  r = await call(c, { op: 'nodraw', id: a }); check('draw declined', r.g.drawBy === null, r);
+  r = await call(c, { op: 'resign', id: b }); check('resign', r.g.result === '1-0' && r.g.reason === 'resign', r);
+  r = await call(c, { op: 'move', id: b, n: 1, u: 'e7e5' }); check('no moves after the end', r.g.moves.length === 1, r);
+  const c2 = code(); await call(c2, { op: 'create', id: a, color: 1, days: 1 });
+  r = await call(c2, { op: 'resign', id: a }); check('cancel before anyone joins', r.gone === true, r);
+  r = await call(c2, { op: 'get', id: a }); check('cancelled game is gone', r.e === 'noroom', r);
+  r = await call(c2, 'x'.repeat(13000)); check('oversized refused', r.e === 'bad', r);
+  console.log(failed ? failed + ' FAILED' : 'all passed'); process.exit(failed ? 1 : 0);
+})().catch((e) => { console.log('error', e.message); process.exit(1); });

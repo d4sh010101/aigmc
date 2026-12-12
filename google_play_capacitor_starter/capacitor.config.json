@@ -1,0 +1,8 @@
+{
+  "appId": "com.cyberorigen.grandmasterchess",
+  "appName": "AI Grandmaster Chess",
+  "webDir": "../offline_pwa",
+  "server": {
+    "androidScheme": "https"
+  }
+}

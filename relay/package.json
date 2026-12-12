@@ -1,0 +1,1 @@
+{ "name": "grandmaster-relay", "private": true, "scripts": { "start": "node relay-node.js" }, "dependencies": { "ws": "^8.18.0" } }
