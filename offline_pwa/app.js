@@ -18,7 +18,7 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
   const prefs = Object.assign({ lang: (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en', theme: 0, pieces: 0, coach: 1,
-    legal: true, vibrate: true, sound: true, personas: true, level: 3, tc: '600+0', color: 'w' }, LS.get('gmc2.prefs', {}));
+    legal: true, autoSec: 1, vibrate: true, sound: true, personas: true, level: 3, tc: '600+0', color: 'w' }, LS.get('gmc2.prefs', {}));
   const prof = Object.assign({ rating: 1200, games: 0, w: 0, d: 0, l: 0 }, LS.get('gmc2.profile', {}));
   let archive = LS.get('gmc2.archive', []);
   const savePrefs = () => LS.set('gmc2.prefs', prefs);
@@ -1121,8 +1121,22 @@
   /* ---------- review / post-mortem ---------- */
   let analysis = null, daily = null, puzzles = null, masters = null, guide = null;
   const R = { entry: null, snaps: [], idx: 0, rows: null, info: null, board: null, accW: 0, accB: 0 };
+  /* the reviewed game played automatically, at the speed set in Settings */
+  let autoT = 0;
+  function stopAuto() { clearTimeout(autoT); R.auto = false; }
+  function autoStep() {
+    clearTimeout(autoT);
+    const e = R.entry;
+    if (!R.auto || S.tab !== 'review' || !e) return;
+    autoT = setTimeout(() => {
+      if (!R.auto || S.tab !== 'review' || R.entry !== e) return;
+      R.idx = Math.min(e.moves.length, R.idx + 1);
+      if (R.idx >= e.moves.length) R.auto = false;
+      renderReview(); autoStep();
+    }, prefs.autoSec * 1000);
+  }
   function openReview(entry) {
-    R.entry = entry; R.rows = null; R.idx = entry.moves.length;
+    stopAuto(); R.entry = entry; R.rows = null; R.idx = entry.moves.length;
     R.snaps = []; const p = new Position(entry.startFen); p._startSide = p.side; R.snaps.push(snap(p, null));
     for (const m of entry.moves) { p.make(m); R.snaps.push(snap(p, [mFrom(m), mTo(m)])); }
     if (entry.review) computeRows();
@@ -1196,7 +1210,7 @@
     let h = `<div class="row" style="align-items:center;margin-bottom:6px"><button id="rvBack" style="flex:0 0 auto">‹ ${e.own ? esc(masters.title()) : t('tabHistory')}</button>
       <div style="text-align:right" class="muted">${e.imported || e.two ? esc(oppName(e)) + ' · ' + esc(e.result) : t('vs') + ' ' + esc(oppName(e)) + ' · ' + outcomeText(sc)}</div></div>
       <div id="rvBoard"></div>
-      <div class="navb"><button data-n="0">|‹</button><button data-n="-1">‹</button><button data-n="1">›</button><button data-n="2">›|</button></div>
+      <div class="navb five"><button data-n="0">|‹</button><button data-n="-1">‹</button><button id="rvPlay" class="primary" aria-label="play">${R.auto ? '❚❚' : '▶'}</button><button data-n="1">›</button><button data-n="2">›|</button></div>
       ${Extras.moveList(e.sans, R.idx, { first: startSide === 1 ? 1 : 0, cls: R.rows ? (i) => R.rows[i].cls : null })}
       <p style="margin:8px 0"><button class="primary" id="rvAna" style="width:100%">🎓 ${t('analyzeThis')}</button></p>`;
     let info = '';
@@ -1235,16 +1249,21 @@
       analysis.openGame({ startFen: e.startFen, moves: e.moves, sans: e.sans, idx: R.idx, flip: e.human === 1, vs: oppName(e) });
       showTab('analyze');
     };
-    el.querySelectorAll('.navb button').forEach((b) => b.onclick = () => {
-      const k = +b.dataset.n; R.idx = k === 0 ? 0 : k === 2 ? n : Math.max(0, Math.min(n, R.idx + k)); renderReview();
+    $('#rvPlay', el).onclick = () => {
+      if (R.auto) { stopAuto(); renderReview(); return; }
+      if (R.idx >= n) R.idx = 0;                                 // at the end: from the start again
+      R.auto = true; renderReview(); autoStep();
+    };
+    el.querySelectorAll('.navb button[data-n]').forEach((b) => b.onclick = () => {
+      stopAuto(); const k = +b.dataset.n; R.idx = k === 0 ? 0 : k === 2 ? n : Math.max(0, Math.min(n, R.idx + k)); renderReview();
     });
-    el.querySelectorAll('.moves .mv').forEach((m) => m.onclick = () => { R.idx = +m.dataset.i; renderReview(); });
+    el.querySelectorAll('.moves .mv').forEach((m) => m.onclick = () => { stopAuto(); R.idx = +m.dataset.i; renderReview(); });
     Extras.showCur(el);
     const dr = $('#doRev', el), dd = $('#doDeep', el);
     const go = (deep) => { if (dr) dr.hidden = true; if (dd) dd.hidden = true; runReview(deep); };
     if (dr) dr.onclick = () => go(false);
     if (dd) dd.onclick = () => go(true);
-    el.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => { R.idx = +b.dataset.key; renderReview(); $('#views').scrollTop = 0; });
+    el.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => { stopAuto(); R.idx = +b.dataset.key; renderReview(); $('#views').scrollTop = 0; });
     $('#rvCopy', el).onclick = () => copyText(pgnFor(e));
     $('#rvShare', el).onclick = () => shareText(pgnFor(e), t('app'));
     if (!e.own) $('#rvDel', el).onclick = () => sheet(`<h2>${t('del')}</h2><p class="muted">${t('confirmDelete')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (s) => {
@@ -1283,6 +1302,7 @@
       <div class="card"><h3 style="margin-top:0">${t('settingsTheme')}</h3><div class="themes">${t('themes').map((n, i) => { const [l, d] = LC[i].split('|'); return `<button data-th="${i}" class="${prefs.theme === i ? 'on' : ''}"><div class="sw" style="--l:${l};--d:${d}"></div>${esc(n)}</button>`; }).join('')}</div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsPieces')}</h3><div id="pCar"></div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsCoach')}</h3><div class="row seg">${[t('coachOff'), t('coachHints'), t('coachLive')].map((n, i) => `<button data-c="${i}" class="${prefs.coach === i ? 'on' : ''}">${esc(n)}</button>`).join('')}</div></div>
+      <div class="card"><h3 style="margin-top:0">${t('settingsAuto')}</h3><p class="muted" style="margin:0 0 8px">${t('settingsAutoNote')}</p><div class="row seg">${[0.5, 1, 2, 3, 5, 10].map((n) => `<button data-as="${n}" class="${prefs.autoSec === n ? 'on' : ''}" style="min-width:0;padding-left:0;padding-right:0">${prefs.lang === 'es' ? String(n).replace('.', ',') : n}</button>`).join('')}</div></div>
       <div class="card">${tg('sLegal', t('settingsLegal'), prefs.legal)}${tg('sSound', t('settingsSound'), prefs.sound)}${tg('sVib', t('settingsVibrate'), prefs.vibrate)}${tg('sFoes', t('settingsPersonas'), prefs.personas)}</div>
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399)">${esc(SOURCE_URL)}</a></p></div>
       <div class="card"><button class="danger" id="sReset" style="width:100%">${t('settingsReset')}</button></div>`;
@@ -1292,6 +1312,7 @@
     el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { prefs.lang = b.dataset.l; I18N.setLang(prefs.lang); savePrefs(); applyLang(); renderSettings(); });
     pieceCarousel(el.querySelector('#pCar'));
     el.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { prefs.theme = +b.dataset.th; savePrefs(); applyTheme(); renderSettings(); renderBoardPlay(); });
+    el.querySelectorAll('[data-as]').forEach((b) => b.onclick = () => { prefs.autoSec = +b.dataset.as; savePrefs(); renderSettings(); });
     el.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { prefs.coach = +b.dataset.c; savePrefs(); renderSettings(); });
     $('#pName', el).onchange = (e) => { const v = e.target.value.trim(); if (NAME_RE.test(v)) { me.name = v; saveMe(); toast(t('ok')); } else { toast(t('nameRule')); e.target.value = me.name; } renderBars(); };
     $('#pPhoto', el).onclick = () => pickPhoto(() => { renderSettings(); renderBars(); });
@@ -1311,6 +1332,7 @@
   /* ---------- tabs, language, theme, install ---------- */
   function showTab(tab) {
     S.tab = tab;
+    if (tab !== 'review') stopAuto();
     for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['masters', '#vMasters'], ['guide', '#vGuide'], ['daily', '#vDaily'], ['settings', '#vSettings']]) $(id).hidden = k !== tab;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? 'settings' : tab)));
     if (tab === 'history') renderHistory();

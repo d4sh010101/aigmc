@@ -101,7 +101,7 @@ In **Puzzles**, find the best move. Choose a theme such as fork, pin or mate in 
 
 Open **Puzzles** and tap **Learn from famous games**. Six classic games are included.
 
-- **Just watch:** step forward and back, with notes at the key moments.
+- **Just watch:** step forward and back, or tap **▶** to have the game play by itself, with notes at the key moments.
 - **Guess the moves:** you play the winner’s side. First try 3 points, second try 1. A move the engine rates about as highly scores 2.
 
 ## Your own game files
@@ -130,7 +130,7 @@ For a large collection, open it on a computer and copy out the one game you want
 
 ## Settings
 
-Language (English or Spanish), 5 board themes, 43 piece styles, sounds, vibration, legal-move dots, coach and opponent personalities. You can also set your name and picture, and reset your rating and games.
+Language (English or Spanish), 5 board themes, 43 piece styles, **autoplay speed** (seconds between moves), sounds, vibration, legal-move dots, coach and opponent personalities. You can also set your name and picture, and reset your rating and games.
 
 ## Privacy and help
 

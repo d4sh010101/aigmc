@@ -101,7 +101,7 @@ En **Ejercicios**, encuentra la mejor jugada. Elige un tema, como tenedor, clava
 
 Abre **Ejercicios** y toca **Aprende con partidas famosas**. Vienen seis partidas clásicas.
 
-- **Solo mirar:** avanza y retrocede, con notas en los momentos clave.
+- **Solo mirar:** avanza y retrocede, o toca **▶** para que la partida avance sola, con notas en los momentos clave.
 - **Adivinar las jugadas:** juegas con el bando ganador. A la primera, 3 puntos; a la segunda, 1. Una jugada que el motor considera casi igual de buena vale 2.
 
 ## Tus propios archivos de partidas
@@ -130,7 +130,7 @@ Si la colección es grande, ábrela en un ordenador y copia solo la partida que 
 
 ## Ajustes
 
-Idioma (español o inglés), 5 temas de tablero, 43 estilos de piezas, sonidos, vibración, puntos de jugadas legales, entrenador y personajes. También puedes poner tu nombre y foto, y reiniciar tu puntuación y partidas.
+Idioma (español o inglés), 5 temas de tablero, 43 estilos de piezas, **velocidad de reproducción** (segundos entre jugadas), sonidos, vibración, puntos de jugadas legales, entrenador y personajes. También puedes poner tu nombre y foto, y reiniciar tu puntuación y partidas.
 
 ## Privacidad y ayuda
 

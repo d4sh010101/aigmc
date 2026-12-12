@@ -75,6 +75,18 @@
     }
     function back() { if (!P.at) return; P.pos.undo(); P.at--; const m = P.at ? P.moves[P.at - 1].m : 0; P.last = m ? [mFrom(m), mTo(m)] : null; }
     /* in guessing mode the other side, and the opening moves, play themselves */
+    const gap = () => (prefs.autoSec || 1) * 1000;
+    // watch mode played automatically, one move every `gap`
+    function autoStop() { if (P && P.auto) { P.auto = false; clearTimeout(timer); } }
+    function autoTick() {
+      clearTimeout(timer);
+      if (!P || !P.auto || !visible) return;
+      timer = setTimeout(() => {
+        if (P.at < P.moves.length) forward();
+        if (P.at >= P.moves.length) P.auto = false;
+        P.msg = ''; draw(); autoTick();
+      }, gap());
+    }
     function schedule(ms) {
       clearTimeout(timer);
       if (!P || !P.guess || !visible) return;
@@ -83,7 +95,7 @@
       timer = setTimeout(() => {
         forward();
         if (myTurn()) { if (!P.msg || P.msg === 'theirs') P.msg = 'your'; }
-        draw(); schedule(P.g.notes && P.g.notes[keyOf(P.at - 1)] ? 1500 : 800);
+        draw(); schedule(gap());
       }, ms);
     }
     function finish() {
@@ -96,7 +108,7 @@
     /* the player's move is settled: score it, put the move really played on the board, carry on */
     function settle(points, msg, vars) {
       P.points += points; P.max += 3; P.msg = msg; P.vars = vars || {}; P.busy = false;
-      forward(); draw(); schedule(1400);
+      forward(); draw(); schedule(gap());
     }
 
     async function tryMove(m) {
@@ -261,7 +273,7 @@
       host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="gmList" style="flex:0 0 auto">‹ ${t.list}</button><b style="text-align:right">${esc(title)}</b></div>
         <div class="status" style="margin:0"><span>${P.at ? esc(label(P.at - 1)) : esc(g.own ? names(g) : g.white + ' – ' + g.black)}</span>${P.guess ? `<span class="muted" style="margin-left:auto">${t.score} ${P.points}/${P.max}</span>` : ''}</div>
         <div id="gmBoard"></div>
-        ${P.guess ? '' : '<div class="navb"><button id="gmFirst">|‹</button><button id="gmPrev">‹</button><button id="gmNext">›</button><button id="gmLast">›|</button></div>'}
+        ${P.guess ? '' : `<div class="navb five"><button id="gmFirst">|‹</button><button id="gmPrev">‹</button><button id="gmPlay" class="primary" aria-label="play">${P.auto ? '❚❚' : '▶'}</button><button id="gmNext">›</button><button id="gmLast">›|</button></div>`}
         ${Extras.moveList((P.guess ? P.moves.slice(0, P.at) : P.moves).map((m) => m.san), P.at)}
         ${say ? `<div class="card" style="margin-top:8px"><b class="${tone}">${esc(say)}</b>${!P.over && myTurn() && !['your', 'again', 'thinking'].includes(P.msg) ? `<div>${t.turn}</div>` : ''}</div>` : ''}
         ${notes ? `<div class="card gmnote">${notes}</div>` : ''}
@@ -273,7 +285,12 @@
       const on = (id, fn) => { const n = $(id, host); if (n) n.onclick = fn; };
       on('#gmAgain', () => open(g, true, P.side));
       on('#gmShow', () => { if (!P.busy && myTurn()) settle(0, 'shown', { m: P.moves[P.at].san }); });
-      const step = (fn) => () => { fn(); P.msg = P.at ? '' : 'start'; draw(); };
+      const step = (fn) => () => { autoStop(); fn(); P.msg = P.at ? '' : 'start'; draw(); };
+      on('#gmPlay', () => {
+        if (P.auto) { autoStop(); draw(); return; }
+        if (P.at >= P.moves.length) while (P.at) back();          // at the end: from the start again
+        P.auto = true; P.msg = ''; draw(); autoTick();
+      });
       on('#gmFirst', step(() => { while (P.at) back(); }));
       on('#gmPrev', step(back));
       on('#gmNext', step(() => { if (P.at < P.moves.length) forward(); }));
@@ -285,7 +302,7 @@
 
     return {
       show() { visible = true; if (P && P.busy) { P.busy = false; P.msg = 'your'; } draw(); if (P) schedule(800); },
-      hide() { visible = false; clearTimeout(timer); token++; },
+      hide() { autoStop(); visible = false; clearTimeout(timer); token++; },
       redraw() { if (visible) draw(); },
       title: () => L().title,
       back() { if (!P) return false; closeGame(); return true; },
