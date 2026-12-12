@@ -29,7 +29,7 @@
   const NAME_RE = /^[A-Za-z0-9_.-]{3,20}$/, AV_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,9000}$/;
   const me = Object.assign({ name: '', av: '', avs: '', pid: '' }, LS.get('gmc2.me', {}));
   if (!/^[0-9a-f]{16}$/.test(me.pid)) { me.pid = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => x.toString(16).padStart(2, '0')).join(''); LS.set('gmc2.me', me); }
-  const REPORT_EMAIL = 'd4sh20251201@gmail.com';
+  const REPORT_EMAIL = 'aigmc@proton.me';
   let blocked = LS.get('gmc2.blocked', []);
   const saveBlocked = () => LS.set('gmc2.blocked', blocked);
   const isBlocked = (pid) => !!pid && blocked.some((b) => b.pid === pid);
