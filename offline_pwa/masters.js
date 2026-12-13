@@ -195,10 +195,11 @@
     function showAdded(keep) { const h = host.querySelector(keep ? '#gmYours' : '#gmTemp'); if (h) h.scrollIntoView({ block: 'start' }); }
     // opens the game on the review screen; a finished analysis is kept with the game
     function analyseGame(id) {
-      const g = temp.concat(own).find((x) => x.id === id);
+      const g = temp.concat(own, root.MASTERS).find((x) => x.id === id);
       if (!g) return;
-      api.analyse({ id: g.id, white: g.white === '?' ? L().white : g.white, black: g.black === '?' ? L().black : g.black, result: g.result,
-        startFen: START_FEN, moves: g.moves.slice(), sans: unroll(g).map((x) => x.san), human: g.side === 'b' ? 1 : 0, review: g.review || null,
+      const line = unroll(g);                   // a built-in game is kept as text; its result is the winner's side
+      api.analyse({ id: g.id, white: g.white === '?' ? L().white : g.white, black: g.black === '?' ? L().black : g.black, result: g.result || (g.side === 'b' ? '0-1' : '1-0'),
+        startFen: START_FEN, moves: line.map((x) => x.m), sans: line.map((x) => x.san), human: g.side === 'b' ? 1 : 0, review: g.review || null,
         onReview: (review) => { g.review = review; if (own.includes(g)) LS.set('gmc2.gmown', own); } });
     }
     function removeSheet(id) {
@@ -247,7 +248,8 @@
           <b>${esc(loc(g.title))}</b><div class="muted">${esc(g.white)} – ${esc(g.black)} · ${esc(loc(g.place))} ${g.year}</div>
           <p>${esc(loc(g.intro))}</p>
           <div class="muted">${fill(t.as, { c: g.side === 'w' ? t.white : t.black, n: g.from })}${best[g.id] != null ? ` · <span class="pos">${fill(t.best, { p: best[g.id] })}</span>` : ''}</div>
-          <div class="row" style="margin-top:8px"><button data-watch="${g.id}">${t.watch}</button><button class="primary" data-guess="${g.id}">${t.guess}</button></div></div>`).join('')
+          <div class="row" style="margin-top:8px"><button data-watch="${g.id}">${t.watch}</button><button class="primary" data-guess="${g.id}">${t.guess}</button></div>
+          <p style="margin:8px 0 0"><button data-ana="${g.id}" style="width:100%">🔍 ${t.ana}</button></p></div>`).join('')
         + `<p style="margin:0 0 10px"><button id="gmAdd" style="width:100%">📥 ${t.add}</button></p>`
         + (temp.length ? `<h3 id="gmTemp">${t.notSaved}</h3>` + wheel('temp', temp, t) : '')
         + (own.length ? `<h3 id="gmYours">${t.yours}</h3>` + wheel('own', own, t) : '');

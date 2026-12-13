@@ -1,21 +1,27 @@
 package com.cyberorigen.grandmasterchess;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
+import androidx.activity.result.ActivityResult;
 import androidx.core.app.NotificationManagerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /** Bridge for the opt-in "your turn" alerts of daily games. The page keeps the games; this stores what the check needs. */
 @CapacitorPlugin(name = "Daily", permissions = { @Permission(alias = "notify", strings = { Manifest.permission.POST_NOTIFICATIONS }) })
@@ -72,6 +78,33 @@ public class DailyPlugin extends Plugin {
             call.resolve();
         } catch (Exception e) {
             call.reject("share failed");
+        }
+    }
+
+    /** Android's "save to" screen, for the backup file. { name, text } resolves { saved }. */
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json").putExtra(Intent.EXTRA_TITLE, call.getString("name", "backup.json"));
+        try {
+            startActivityForResult(call, create, "saved");
+        } catch (Exception e) {
+            call.reject("save failed");
+        }
+    }
+
+    @ActivityCallback
+    private void saved(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        Uri uri = result.getData() == null ? null : result.getData().getData();
+        if (result.getResultCode() != Activity.RESULT_OK || uri == null) { r.put("saved", false); call.resolve(r); return; }
+        try (OutputStream out = getContext().getContentResolver().openOutputStream(uri)) {
+            out.write(call.getString("text", "").getBytes(StandardCharsets.UTF_8));
+            r.put("saved", true);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("save failed");
         }
     }
 

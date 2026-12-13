@@ -198,7 +198,7 @@
   function reason(fen, m, L) {
     const art = L === T.es ? ES_ART : EN_ART;
     const pos = new Position(fen), me = pos.side, from = mFrom(m), to = mTo(m), fl = mFlag(m), pt = pos.b[from] & 7;
-    const cap = (pos.b[to] & 7) || (fl === FL_EP ? 1 : 0);
+    const cap = fl === FL_CK || fl === FL_CQ ? 0 : (pos.b[to] & 7) || (fl === FL_EP ? 1 : 0);
     const before = hanging(fen, me), oppBefore = hanging(fen, me ^ 1);
     const passer = pt === 1 && pawnFacts(pieces(pos)).passed[me].includes(from);
     pos.make(m);

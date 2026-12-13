@@ -14,11 +14,11 @@
   /* ---------- storage ---------- */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full */ } },
-    del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+    set(k, v) { if (this.frozen) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full */ } },
+    del(k) { if (this.frozen) return; try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
   const prefs = Object.assign({ lang: (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en', theme: 0, pieces: 0, coach: 1,
-    legal: true, autoSec: 1, vibrate: true, sound: true, personas: true, level: 3, tc: '600+0', color: 'w' }, LS.get('gmc2.prefs', {}));
+    legal: true, premove: true, autoSec: 1, vibrate: true, sound: true, personas: true, level: 3, tc: '600+0', color: 'w' }, LS.get('gmc2.prefs', {}));
   const prof = Object.assign({ rating: 1200, games: 0, w: 0, d: 0, l: 0 }, LS.get('gmc2.profile', {}));
   let archive = LS.get('gmc2.archive', []);
   const savePrefs = () => LS.set('gmc2.prefs', prefs);
@@ -114,6 +114,7 @@
     // one search: { uci, score (cp, side to move; mate = +-(MATE-plies)), depth }
     function sfSearch(startFen, ucis, opt) {
       return sfStart().then(() => new Promise((resolve, reject) => {
+        const c960 = new Chess.Position(startFen).c960;
         let score = 0, depth = 0, timer = null; const found = [];
         sfStop = (m) => { sfLine = null; clearTimeout(timer); reject(new Error(m)); };
         sfLine = (line) => {
@@ -137,6 +138,7 @@
         if (opt.elo) { sf.postMessage('setoption name UCI_LimitStrength value true'); sf.postMessage('setoption name UCI_Elo value ' + opt.elo); }
         else sf.postMessage('setoption name UCI_LimitStrength value false');
         sf.postMessage('setoption name MultiPV value ' + (opt.multipv || 1));
+        sf.postMessage('setoption name UCI_Chess960 value ' + c960);
         sf.postMessage('position fen ' + startFen + (ucis.length ? ' moves ' + ucis.join(' ') : ''));
         sf.postMessage('go' + (opt.depth ? ' depth ' + opt.depth : '') + ' movetime ' + (opt.movetime || 1000));
       }));
@@ -305,6 +307,8 @@
     const sqOf = (i) => { const row = i >> 3, col = i & 7; return (flipped ? row : 7 - row) * 16 + (flipped ? 7 - col : col); };
     host.addEventListener('click', (e) => { const c = e.target.closest('.sq'); if (c && onTap && Date.now() - lastDrag > 120) onTap(sqOf(+c.dataset.i)); });
     if (onTap) wireDrag(host, onTap, pick, sqOf);
+    // pieces are sized from the board, also when the phone or tablet is turned
+    if (window.ResizeObserver) new ResizeObserver(() => { if (host.clientWidth) host.style.fontSize = (host.clientWidth / 8 * 0.8) + 'px'; }).observe(host);
     return {
       render(v) {
         flipped = !!v.flipped;
@@ -316,6 +320,7 @@
           if (v.sel === sq) cls += ' sel';
           if (v.hint && (v.hint[0] === sq || v.hint[1] === sq)) cls += ' hint';
           if (v.check === sq) cls += ' check';
+          if (v.pre && (v.pre[0] === sq || v.pre[1] === sq)) cls += ' pre';
           if (v.targets && v.targets.has(sq)) cls += p ? ' tgt cap' : ' tgt';
           if (p && onTap) cls += ' has';
           c.d.className = cls;
@@ -337,10 +342,10 @@
     if (!(opts && opts.online)) leaveOnline();
     S.token++; engineW.kill(); coachW.kill();
     S.game = new Game(opts && opts.startFen);
-    S.human = opts.human; S.level = opts.level; S.tc = opts.tc; S.two = !!opts.two; S.turnBoard = !!opts.turnBoard;
+    S.human = opts.human; S.level = opts.level; S.tc = opts.tc; S.two = !!opts.two; S.turnBoard = !!opts.turnBoard; S.drill = opts.drill || '';
     const [base, inc] = opts.tc.split('+').map(Number);
     S.clock = { w: base * 1000, b: base * 1000, inc, timed: base > 0, running: false, last: Date.now() };
-    S.snaps = [snap(S.game.pos, null)]; S.view = -1; S.sel = -1; S.selMoves = []; S.flipExtra = false;
+    S.snaps = [snap(S.game.pos, null)]; S.view = -1; S.sel = -1; S.selMoves = []; S.pre = null; S.flipExtra = false;
     S.thinking = false; S.hintUsed = false; S.takebacks = 0; S.hint = null; S.bestHere = null; S.coachMsg = null;
     S.foe = opts.online || opts.two || opts.startFen || !prefs.personas ? '' : (opts.foe !== undefined ? opts.foe : prefs.foe) || ''; S.foeSay = '';
     if (!Characters.byId(S.foe)) S.foe = '';
@@ -351,17 +356,17 @@
   }
   function saveCur() {
     if (!S.game || S.game.over()) { LS.del('gmc2.cur'); return; }
-    LS.set('gmc2.cur', { startFen: S.game.startFen, moves: S.game.moves, human: S.human, level: S.level, tc: S.tc, foe: S.foe, clock: S.clock, two: S.two, turnBoard: S.turnBoard,
+    LS.set('gmc2.cur', { drill: S.drill || undefined, startFen: S.game.startFen, moves: S.game.moves, human: S.human, level: S.level, tc: S.tc, foe: S.foe, clock: S.clock, two: S.two, turnBoard: S.turnBoard,
       hintUsed: S.hintUsed, takebacks: S.takebacks,
       online: S.online ? { room: S.online.room, id: S.online.id, slot: S.online.slot, host: S.online.host, myColor: S.online.myColor, tc: S.online.tc, peerName: S.online.peerName, peerAv: S.online.peerAv, peerPid: S.online.peerPid } : undefined });
   }
   function restore(cur) {
-    S.game = new Game(cur.startFen); S.human = cur.human; S.level = cur.level; S.tc = cur.tc; S.two = !!cur.two; S.turnBoard = !!cur.turnBoard;
+    S.game = new Game(cur.startFen); S.human = cur.human; S.level = cur.level; S.drill = cur.drill || ''; S.tc = cur.tc; S.two = !!cur.two; S.turnBoard = !!cur.turnBoard;
     S.snaps = [snap(S.game.pos, null)];
     for (const m of cur.moves) { S.game.play(m); S.snaps.push(snap(S.game.pos, [mFrom(m), mTo(m)])); }
     S.clock = Object.assign({}, cur.clock, { last: Date.now() });
     S.hintUsed = cur.hintUsed; S.takebacks = cur.takebacks; S.foe = cur.foe || ''; S.foeSay = '';
-    S.view = -1; S.sel = -1; S.flipExtra = false; S.hint = null; S.bestHere = null; S.coachMsg = null; S.thinking = false;
+    S.view = -1; S.sel = -1; S.pre = null; S.flipExtra = false; S.hint = null; S.bestHere = null; S.coachMsg = null; S.thinking = false;
   }
   const colourName = (c) => t(c === WHITE ? 'white' : 'black');
   const oppName = (e) => (e.two ? t('twoShort') : e.imported ? `${e.white} – ${e.black}` : e.online ? (e.oppN || t('friend')) : cpuName(e.foe, e.level));
@@ -380,8 +385,8 @@
   }
   function sayMove(pos, m, byHuman, san, mate) {
     if (mate) return;                                          // the end-of-game line says it
-    const taken = mFlag(m) === FL_EP ? 1 : pos.b[mTo(m)] & 7;
-    const castle = mFlag(m) === FL_CK || mFlag(m) === FL_CQ, check = san.includes('+');
+    const castle = mFlag(m) === FL_CK || mFlag(m) === FL_CQ;
+    const taken = castle ? 0 : mFlag(m) === FL_EP ? 1 : pos.b[mTo(m)] & 7, check = san.includes('+');
     if (byHuman) {
       S.foeSay = '';
       if (taken === 5) say('youQueen', true); else if (mPromo(m)) say('youPromote', true); else if (check) say('youCheck'); else if (castle) say('youCastle', true); else if (taken && Math.random() < 0.6) say('youTake');
@@ -426,7 +431,9 @@
   /* ---------- input ---------- */
   function onTap(sq) {
     const G = S.game;
-    if (S.tab !== 'play' || S.view >= 0 || G.over() || S.thinking || G.turn !== player()) return;
+    if (S.tab !== 'play' || S.view >= 0 || G.over()) return;
+    if (!S.two && (S.thinking || G.turn !== S.human)) { premoveTap(sq); return; }
+    if (S.thinking || G.turn !== player()) return;
     if (S.sel >= 0) {
       const cands = S.selMoves.filter((m) => mTo(m) === sq);
       if (cands.length) {
@@ -438,6 +445,38 @@
     if (p && (p >> 3) === player()) { S.sel = sq; S.selMoves = G.legal().filter((m) => mFrom(m) === sq); S.hint = null; }
     else { S.sel = -1; S.selMoves = []; }
     renderBoardPlay();
+  }
+  /* A premove is chosen while the other side is thinking and played the moment their move arrives, if it is
+     still legal then. One at a time; a pawn reaching the last row becomes a queen. */
+  function premoveTap(sq) {
+    const G = S.game;
+    if (!prefs.premove || (S.online && !S.online.started)) return;
+    const own = (x) => { const p = G.pos.b[x]; return !!p && (p >> 3) === S.human; };
+    // could the piece on a ever go to b on an empty board? then a tap on an own piece means "recapture there"
+    const reaches = (a, b) => {
+      const type = G.pos.b[a] & 7, dr = (b >> 4) - (a >> 4), df = (b & 7) - (a & 7), r = Math.abs(dr), f = Math.abs(df);
+      if (type === 6 && G.pos.c960 && (G.pos.b[b] & 7) === 4) return dr === 0;
+      return type === 1 ? f === 1 && dr === (S.human === WHITE ? 1 : -1) : type === 2 ? r * f === 2 : type === 3 ? r === f : type === 4 ? !r || !f : type === 5 ? r === f || !r || !f : r <= 1 && f <= 1;
+    };
+    if (S.sel >= 0 && sq !== S.sel && (!own(sq) || reaches(S.sel, sq))) { S.pre = [S.sel, sq]; S.sel = -1; }
+    else if (S.sel !== sq && own(sq)) { S.sel = sq; S.pre = null; }
+    else { S.sel = -1; S.pre = null; }
+    S.selMoves = [];
+    renderBoardPlay();
+  }
+  // after the other side's move: keep a picked-up piece picked up, or play the waiting premove
+  function afterReply(picked) {
+    const G = S.game, pre = S.pre, token = S.token;
+    S.pre = null;
+    if (G.turn !== S.human) return;
+    if (pre) {
+      const found = G.legal().filter((x) => mFrom(x) === pre[0] && mTo(x) === pre[1]);
+      const m = found.find((x) => mPromo(x) === 5) || found[0];
+      if (m) setTimeout(() => { if (S.game === G && S.token === token && !G.over() && G.turn === S.human && S.view < 0) doMove(m, true); }, 120);
+      else renderBoardPlay();
+    } else if (picked >= 0 && G.pos.b[picked] && (G.pos.b[picked] >> 3) === S.human) {
+      S.sel = picked; S.selMoves = G.legal().filter((x) => mFrom(x) === picked); renderBoardPlay();
+    }
   }
   function promoSheet(cands) {
     const order = [5, 4, 3, 2];
@@ -479,6 +518,8 @@
     const san = G.play(m);
     if (!san) return;
     S.snaps.push(snap(G.pos, [mFrom(m), mTo(m)]));
+    const picked = !byHuman && S.view < 0 ? S.sel : -1;
+    if (byHuman) S.pre = null;
     S.sel = -1; S.selMoves = []; S.hint = null; S.view = -1; S.bestHere = null;
     if (byHuman || (S.coachMsg && S.coachMsg.kind === 'hint')) S.coachMsg = null;
     if (before) sayMove(before.pos, m, byHuman, san, san.includes('#'));
@@ -493,6 +534,7 @@
     saveCur();
     if (G.over()) { finish(); return; }
     renderAll();
+    if (!byHuman && !S.two) afterReply(picked);
     if (S.online || S.two) return;
     if (G.turn !== S.human) engineTurn(); else prefetchCoach();
     if (byHuman && prefs.coach === 2 && prevBest) coachAfterMove(prevBest, m, plyBefore);
@@ -525,7 +567,7 @@
     let n = !S.two && G.turn === S.human ? 2 : 1;
     n = Math.min(n, G.moves.length);
     for (let i = 0; i < n; i++) { G.undo(); S.snaps.pop(); }
-    S.takebacks++; S.foeSay = ''; say('undo', true); S.sel = -1; S.selMoves = []; S.view = -1; S.hint = null; S.bestHere = null; S.coachMsg = null;
+    S.takebacks++; S.foeSay = ''; say('undo', true); S.pre = null; S.sel = -1; S.selMoves = []; S.view = -1; S.hint = null; S.bestHere = null; S.coachMsg = null;
     saveCur(); renderAll();
     if (S.two) return;
     if (G.turn !== S.human) engineTurn(); else prefetchCoach();
@@ -573,11 +615,16 @@
   /* ---------- finishing, rating, archive ---------- */
   function finish() {
     const G = S.game;
-    S.token++; engineW.kill(); coachW.kill(); S.thinking = false; S.clock.running = false; S.sel = -1; S.selMoves = [];
+    S.token++; engineW.kill(); coachW.kill(); S.thinking = false; S.clock.running = false; S.sel = -1; S.selMoves = []; S.pre = null;
     LS.del('gmc2.cur');
     const score = G.result === '1/2-1/2' ? 0.5 : ((G.result === '1-0') === (S.human === WHITE) ? 1 : 0);
     let entry = null, delta = 0, note = '';
-    if (G.moves.length >= (S.online ? 1 : 4)) {
+    const drill = S.drill && TRAIN.ENDGAMES.find((d) => d.id === S.drill);
+    if (drill) {                                               // endgame practice is not a game in History
+      const met = drill.goal === 'win' ? score === 1 : score >= 0.5;
+      if (met) train.drillDone(drill.id);
+      note = t(met ? 'drillMet' : 'drillNot');
+    } else if (G.moves.length >= (S.online ? 1 : 4)) {
       entry = { id: Date.now(), date: new Date().toISOString(), human: S.human, level: S.level, tc: S.tc, foe: S.foe || undefined, result: G.result, reason: G.reason, two: S.two || undefined,
         startFen: G.startFen, moves: G.moves.slice(), sans: G.sans.slice(), online: !!S.online, oppN: S.online ? S.online.peerName : undefined, me: me.name, review: null };
       archive.unshift(entry); recalc();
@@ -696,7 +743,8 @@
       const slot = $('.av', el); const nav = S.two ? avatarEl(side === WHITE ? '♔' : '♚', '') : human || O ? avatarEl(name, avSrc) : avatarEl(S.foe ? Characters.byId(S.foe).face : '♞', ''); slot.replaceWith(nav);
       const adv = side === WHITE ? ci.diff : -ci.diff;
       $('.nm', el).textContent = `${side === WHITE ? '♔ ' : '♚ '}${name}`;
-      $('.sub', el).textContent = ci.by[side].join('') + (adv > 0 ? `  +${adv}` : '');
+      // from a set-up position nothing tells what was captured, so only the material count is shown
+      $('.sub', el).textContent = (G.startFen === Chess.START_FEN || G.pos.c960 ? ci.by[side].join('') : '') + (adv > 0 ? `  +${adv}` : '');
       el.classList.toggle('active', !G.over() && G.turn === side);
       const clk = $('.clock', el);
       clk.dataset.side = side;
@@ -717,7 +765,7 @@
     $('#barTop').classList.toggle('upside', f2f);
     const idx = S.view < 0 ? S.snaps.length - 1 : S.view, sn = S.snaps[idx], live = S.view < 0;
     board.render({ b: sn.b, last: sn.last, check: sn.check, flipped: flipped(), sel: live ? S.sel : -1,
-      targets: live && prefs.legal && S.sel >= 0 ? new Set(S.selMoves.map(mTo)) : null, hint: live && S.hint ? S.hint.squares : null });
+      targets: live && prefs.legal && S.sel >= 0 ? new Set(S.selMoves.map(mTo)) : null, hint: live && S.hint ? S.hint.squares : null, pre: live ? S.pre : null });
   }
   function renderStatus() {
     const G = S.game; let txt;
@@ -1005,9 +1053,10 @@
     sheet(`<h2>${t('newGame')}</h2>
       <p style="margin:0 0 6px"><button id="gfriend" style="width:100%">👥 ${t('friendBtn')}</button></p>
       <p style="margin:0 0 6px"><button id="gtwo" style="width:100%">🤝 ${t('twoBtn')}</button></p>
+      <label class="toggle"><span>${t('c960')}</span><input type="checkbox" id="g960"></label><p class="muted" id="g960note" hidden style="margin:4px 0 0">${t('c960Note')}</p>
       <h3>${t('yourColor')}</h3><div class="row seg" id="gcol">
         <button data-v="w">♔ ${t('white')}</button><button data-v="r">🎲 ${t('random')}</button><button data-v="b">♚ ${t('black')}</button></div>
-      <div${prefs.personas ? '' : ' hidden'}><h3>${t('opponent')}</h3><div class="foes" id="gfoe">${[{ id: '', face: '♞', name: { en: t('computer'), es: t('computer') } }, ...Characters.list].map((c) => `<button type="button" data-v="${c.id}"><i>${c.face}</i><small>${esc(loc(c.name))}</small></button>`).join('')}</div></div>
+      <div id="gfoeBox"${prefs.personas ? '' : ' hidden'}><h3>${t('opponent')}</h3><div class="foes" id="gfoe">${[{ id: '', face: '♞', name: { en: t('computer'), es: t('computer') } }, ...Characters.list].map((c) => `<button type="button" data-v="${c.id}"><i>${c.face}</i><small>${esc(loc(c.name))}</small></button>`).join('')}</div></div>
       <div id="gfoeCard"></div>
       <div id="glvlBox"><h3>${t('level')}</h3><div class="lvl" id="glvl">${LV.map((l, i) => `<button data-v="${l.id}">${i + 1}<small>${esc(t('levels')[i])}</small><small>${t('approx', { n: l.rating })}</small></button>`).join('')}</div>
       </div>
@@ -1020,12 +1069,14 @@
         el.querySelectorAll('#gcol button').forEach((b) => b.classList.toggle('on', b.dataset.v === o.color));
         el.querySelectorAll('#glvl button').forEach((b) => b.classList.toggle('on', +b.dataset.v === o.level));
         el.querySelectorAll('#gfoe button').forEach((b) => b.classList.toggle('on', b.dataset.v === o.foe));
-        const c = Characters.byId(o.foe); $('#gfoeCard', el).innerHTML = c ? foeCard(c) : ''; $('#glvlBox', el).hidden = !!c;
+        const c = o.c960 ? null : Characters.byId(o.foe); $('#gfoeCard', el).innerHTML = c ? foeCard(c) : ''; $('#glvlBox', el).hidden = !!c;
+        $('#gfoeBox', el).hidden = o.c960 || !prefs.personas; $('#g960note', el).hidden = !o.c960;
       };
       el.querySelectorAll('#gcol button').forEach((b) => b.onclick = () => { o.color = b.dataset.v; mark(); });
       el.querySelectorAll('#glvl button').forEach((b) => b.onclick = () => { o.level = +b.dataset.v; mark(); });
       el.querySelectorAll('#gfoe button').forEach((b) => b.onclick = () => { o.foe = b.dataset.v; mark(); });
       wireTc(el, 'gtcp', o); mark();
+      $('#g960', el).onchange = (e) => { o.c960 = e.target.checked; mark(); };
       $('#gdaily', el).onclick = () => { closeSheet(); daily.open(); };
       $('#gc', el).onclick = closeSheet;
       $('#gfriend', el).onclick = friendSheet;
@@ -1033,7 +1084,7 @@
       $('#gs', el).onclick = () => {
         Object.assign(prefs, { color: o.color, level: o.level, tc: o.tc }); if (prefs.personas) prefs.foe = o.foe; savePrefs(); closeSheet();
         const human = o.color === 'r' ? (Math.random() < 0.5 ? WHITE : BLACK) : (o.color === 'w' ? WHITE : BLACK);
-        showTab('play'); newGame({ human, level: o.level, tc: o.tc });
+        showTab('play'); newGame({ human, level: o.level, tc: o.tc, startFen: o.c960 ? Chess.start960() : undefined });
       };
     });
   }
@@ -1044,6 +1095,7 @@
       <h3>${t('twoBoard')}</h3><div class="row seg" id="wturn"><button data-v="0">${t('twoStill')}</button><button data-v="1">${t('twoTurns')}</button></div>
       <p class="muted" id="whint" style="margin:6px 0 0"></p>
       <h3>${t('timeControl')}</h3>${tcPicker('wtcp')}
+      <label class="toggle"><span>${t('c960')}</span><input type="checkbox" id="w960"></label>
       ${inProg ? `<p class="muted" style="color:var(--warn)">⚠ ${t('resignConfirm')}</p>` : ''}
       <div class="row" style="margin-top:12px"><button id="no">${t('cancel')}</button><button class="primary" id="yes">${t('start')}</button></div>`, (el) => {
       const mark = () => {
@@ -1052,10 +1104,11 @@
       };
       el.querySelectorAll('#wturn button').forEach((b) => b.onclick = () => { o.turn = b.dataset.v === '1'; mark(); });
       wireTc(el, 'wtcp', o); mark();
+      $('#w960', el).onchange = (e) => { o.c960 = e.target.checked; };
       $('#no', el).onclick = closeSheet;
       $('#yes', el).onclick = () => {
         Object.assign(prefs, { tc: o.tc, turnBoard: o.turn }); savePrefs(); closeSheet();
-        showTab('play'); newGame({ two: true, turnBoard: o.turn, human: WHITE, level: prefs.level, tc: o.tc });
+        showTab('play'); newGame({ two: true, turnBoard: o.turn, human: WHITE, level: prefs.level, tc: o.tc, startFen: o.c960 ? Chess.start960() : undefined });
       };
     });
   }
@@ -1086,12 +1139,38 @@
     }).join('');
     el.innerHTML = `<div class="card"><div class="muted">${t('rating')}</div><div style="font-size:2rem;font-weight:800">${prof.rating}</div>
       <div class="stats"><div><b>${prof.w}</b><span>${t('wins')}</span></div><div><b>${prof.d}</b><span>${t('draws')}</span></div><div><b>${prof.l}</b><span>${t('losses')}</span></div><div><b>${prof.games}</b><span>${t('record')}</span></div></div></div>
-      <p style="margin:0 0 10px"><button id="impPgn" style="width:100%">📥 ${t('importPgn')}</button></p>
+      <div class="row" style="margin:0 0 10px"><button id="stats">📈 ${Stats.title(prefs.lang)}</button><button id="impPgn">📥 ${t('importPgn')}</button></div>
       ${archive.length ? rows : `<p class="muted">${t('historyEmpty')}</p>`}
       ${archive.length ? `<button id="expAll" style="width:100%">${t('exportAll')}</button>` : ''}`;
     el.querySelectorAll('.game').forEach((n) => n.onclick = () => openReview(archive.find((e) => String(e.id) === n.dataset.id)));
     $('#impPgn', el).onclick = importSheet;
+    $('#stats', el).onclick = () => showTab('stats');
     const ex = $('#expAll', el); if (ex) ex.onclick = () => shareText(archive.map(pgnFor).join('\n'), t('app'));
+  }
+
+  function renderStats() {
+    const el = $('#vStats'), rows = [];
+    for (let i = archive.length - 1; i >= 0; i--) {                 // oldest first
+      const e = archive[i], sc = outcome(e);
+      if (e.two || e.imported || sc === 'U') continue;
+      const fens = [], p = new Position(e.startFen); p._startSide = p.side;
+      for (let k = 0; k < e.moves.length && k < 30; k++) { p.make(e.moves[k]); fens.push(p.fen()); }
+      const opening = e.startFen === Chess.START_FEN ? Openings.find(fens) : '';
+      rows.push({ sc, colour: e.human, opp: e.online ? e.oppN || t('friend') : cpuName(e.foe, e.level), opening: opening ? opening.replace(/:.*$/, '') : '',
+        rating: e.rated ? e.rAfter : null, acc: ownAccuracy(e) });
+    }
+    el.innerHTML = Stats.html(rows, prefs.lang, esc, t('tabHistory'));
+    $('#stBack', el).onclick = () => showTab('history');
+  }
+  // the player's accuracy in an analysed game, or null
+  function ownAccuracy(e) {
+    if (!e.review) return null;
+    const res = e.review.res, side = new Position(e.startFen).side, list = [];
+    for (let i = 0; i < e.moves.length; i++) {
+      if (((side + i) & 1) !== e.human || Math.abs(res[i].s) >= 600) continue;
+      list.push(res[i].m === e.moves[i] ? 100 : Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * Math.max(0, winPct(res[i].s) - winPct(-res[i + 1].s))) - 3.1669)));
+    }
+    return list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
   }
 
   const IMPORT_MAX = 20;
@@ -1119,7 +1198,7 @@
   }
 
   /* ---------- review / post-mortem ---------- */
-  let analysis = null, daily = null, puzzles = null, masters = null, guide = null;
+  let analysis = null, daily = null, puzzles = null, masters = null, guide = null, retry = null, train = null;
   let guideFrom = 'settings';   // where the guide's back button returns to
   const R = { entry: null, snaps: [], idx: 0, rows: null, info: null, board: null, accW: 0, accB: 0 };
   /* the reviewed game played automatically, at the speed set in Settings */
@@ -1235,6 +1314,8 @@
       h += `<div class="card"><div class="acc"><div><span class="muted">♔ ${t('accuracy')}</span><b>${R.accW < 0 ? '—' : R.accW.toFixed(0) + '%'}</b></div><div><span class="muted">♚ ${t('accuracy')}</span><b>${R.accB < 0 ? '—' : R.accB.toFixed(0) + '%'}</b></div></div>
         <div class="muted" style="margin-top:8px">${t('evalGraph')}</div>${graphSvg()}</div>`;
       const first = startSide === 1 ? 1 : 0;
+      const wrong = mistakesOf(e).length;
+      if (wrong) h += `<p style="margin:0 0 10px"><button class="primary" id="rvRetry" style="width:100%">🎯 ${t('retryMine', { n: wrong })}</button></p>`;
       h += reportCard(e, first);
     }
     h += `<div class="row" style="margin-top:10px"><button id="rvCopy">${t('copyPgn')}</button><button id="rvShare">${t('share')}</button>${e.own ? '' : `<button id="rvDel" class="danger">${t('del')}</button>`}</div>`;
@@ -1260,6 +1341,7 @@
     });
     el.querySelectorAll('.moves .mv').forEach((m) => m.onclick = () => { stopAuto(); R.idx = +m.dataset.i; renderReview(); });
     Extras.showCur(el);
+    const rt = $('#rvRetry', el); if (rt) rt.onclick = () => { stopAuto(); retry.start(e, mistakesOf(e)); showTab('retry'); };
     const dr = $('#doRev', el), dd = $('#doDeep', el);
     const go = (deep) => { if (dr) dr.hidden = true; if (dd) dd.hidden = true; runReview(deep); };
     if (dr) dr.onclick = () => go(false);
@@ -1271,6 +1353,16 @@
       $('#no', s).onclick = closeSheet;
       $('#yes', s).onclick = () => { archive = archive.filter((x) => x.id !== e.id); recalc(); closeSheet(); R.entry = null; renderAll(); showTab('history'); };
     });
+  }
+  // the mistakes worth another try: the player's own in a game against someone, both sides' in other games
+  function mistakesOf(e) {
+    if (!R.rows) return [];
+    const mine = !(e.two || e.imported), out = [];
+    R.rows.forEach((row, i) => {
+      if ((row.cls === 'mistake' || row.cls === 'blunder') && (!mine || row.mover === e.human) && R.info[i] && R.info[i].m !== e.moves[i])
+        out.push({ ply: i, best: R.info[i].m, score: e.review.res[i].s });
+    });
+    return out;
   }
   // a game opened from Famous games goes back there, not to History
   const leaveReview = () => showTab(R.entry && R.entry.own ? 'masters' : 'history');
@@ -1304,9 +1396,13 @@
       <div class="card"><h3 style="margin-top:0">${t('settingsPieces')}</h3><div id="pCar"></div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsCoach')}</h3><div class="row seg">${[t('coachOff'), t('coachHints'), t('coachLive')].map((n, i) => `<button data-c="${i}" class="${prefs.coach === i ? 'on' : ''}">${esc(n)}</button>`).join('')}</div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsAuto')}</h3><p class="muted" style="margin:0 0 8px">${t('settingsAutoNote')}</p><div class="row seg">${[0.5, 1, 2, 3, 5, 10].map((n) => `<button data-as="${n}" class="${prefs.autoSec === n ? 'on' : ''}" style="min-width:0;padding-left:0;padding-right:0">${prefs.lang === 'es' ? String(n).replace('.', ',') : n}</button>`).join('')}</div></div>
-      <div class="card">${tg('sLegal', t('settingsLegal'), prefs.legal)}${tg('sSound', t('settingsSound'), prefs.sound)}${tg('sVib', t('settingsVibrate'), prefs.vibrate)}${tg('sFoes', t('settingsPersonas'), prefs.personas)}</div>
+      <div class="card">${tg('sLegal', t('settingsLegal'), prefs.legal)}${tg('sPre', t('settingsPremove'), prefs.premove)}${tg('sSound', t('settingsSound'), prefs.sound)}${tg('sVib', t('settingsVibrate'), prefs.vibrate)}${tg('sFoes', t('settingsPersonas'), prefs.personas)}</div>
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399)">${esc(SOURCE_URL)}</a></p></div>
+      <div class="card"><h3 style="margin-top:0">${t('backupTitle')}</h3><p class="muted" style="margin:0 0 8px">${t('backupNote')}</p><div class="row"><button id="sBackup">${t('backupSave')}</button><button id="sRestore">${t('backupLoad')}</button></div><input type="file" id="sFile" hidden></div>
       <div class="card"><button class="danger" id="sReset" style="width:100%">${t('settingsReset')}</button></div>`;
+    $('#sBackup', el).onclick = saveBackup;
+    $('#sRestore', el).onclick = () => $('#sFile', el).click();
+    $('#sFile', el).onchange = (ev) => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (f) restoreBackup(f); };
     engineW.warm().then((ok) => { const n = $('#engState'); if (n) n.textContent = ok ? t('engineSF') : t('engineOwn'); });
     $('#sGuide', el).onclick = () => { guideFrom = 'settings'; guide.pick('guide'); showTab('guide'); };
     $('#sRules', el).onclick = () => { guideFrom = 'settings'; guide.pick('rules'); showTab('guide'); };
@@ -1321,6 +1417,7 @@
     el.querySelectorAll('[data-ub]').forEach((b) => b.onclick = () => { blocked.splice(+b.dataset.ub, 1); saveBlocked(); renderSettings(); });
     $('#pHide', el).onchange = (e) => { prefs.hideAv = e.target.checked; savePrefs(); renderBars(); };
     $('#sLegal', el).onchange = (e) => { prefs.legal = e.target.checked; savePrefs(); };
+    $('#sPre', el).onchange = (e) => { prefs.premove = e.target.checked; savePrefs(); S.pre = null; };
     $('#sFoes', el).onchange = (e) => { prefs.personas = e.target.checked; S.foeSay = ''; savePrefs(); renderAll(); };
     $('#sSound', el).onchange = (e) => { prefs.sound = e.target.checked; savePrefs(); Extras.play('move'); };
     $('#sVib', el).onchange = (e) => { prefs.vibrate = e.target.checked; savePrefs(); };
@@ -1330,12 +1427,41 @@
     });
   }
 
+  /* ---------- backup and restore ---------- */
+  async function saveBackup() {
+    const name = `grandmaster-chess-backup-${new Date().toISOString().slice(0, 10)}.json`, text = Backup.pack(localStorage);
+    const cap = window.Capacitor;
+    if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins.Daily) {
+      try { if ((await cap.Plugins.Daily.saveFile({ name, text })).saved) toast(t('backupSaved')); } catch (e) { toast(t('backupFailed')); }
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function restoreBackup(file) {
+    const bad = () => toast(t('backupBad'));
+    if (file.size > 5 * 1024 * 1024) { bad(); return; }
+    file.text().then((text) => {
+      const b = Backup.read(text);
+      if (!b) { bad(); return; }
+      sheet(`<h2>${t('backupLoad')}</h2><p class="muted">${t('backupConfirm', { d: esc(b.saved.slice(0, 10)) })}</p><div class="row"><button id="no">${t('cancel')}</button><button class="danger" id="yes">${t('backupDo')}</button></div>`, (el) => {
+        $('#no', el).onclick = closeSheet;
+        $('#yes', el).onclick = () => {
+          LS.frozen = true;                          // nothing the old session still holds may overwrite the restored data
+          try { Backup.apply(localStorage, b.list); } catch (e) { toast(t('backupFailed')); }
+          location.reload();
+        };
+      });
+    }, bad);
+  }
+
   /* ---------- tabs, language, theme, install ---------- */
   function showTab(tab) {
     S.tab = tab;
     if (tab !== 'review') stopAuto();
-    for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['masters', '#vMasters'], ['guide', '#vGuide'], ['daily', '#vDaily'], ['settings', '#vSettings']]) $(id).hidden = k !== tab;
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? (guideFrom === 'masters' ? 'puzzles' : 'settings') : tab)));
+    for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['masters', '#vMasters'], ['guide', '#vGuide'], ['daily', '#vDaily'], ['settings', '#vSettings'], ['stats', '#vStats'], ['retry', '#vRetry'], ['train', '#vTrain']]) $(id).hidden = k !== tab;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'stats' || (tab === 'retry' && !(R.entry && R.entry.own)) ? 'history' : tab === 'retry' || tab === 'train' ? 'puzzles' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? (guideFrom === 'masters' ? 'puzzles' : 'settings') : tab)));
     if (tab === 'history') renderHistory();
     if (tab === 'settings') renderSettings();
     if (tab === 'play') renderAll();
@@ -1344,6 +1470,9 @@
     if (tab === 'puzzles') puzzles.show(); else puzzles.hide();
     if (tab === 'masters') masters.show(); else masters.hide();
     if (tab === 'guide') guide.show(); else guide.hide();
+    if (tab === 'retry') retry.show(); else retry.hide();
+    if (tab === 'stats') renderStats();
+    if (tab === 'train') train.show(); else train.hide();
     $('#views').scrollTop = 0;
     if (tab === 'guide') guide.jump();          // open at the section asked for
   }
@@ -1361,6 +1490,9 @@
     puzzles.redraw();
     masters.redraw();
     guide.redraw();
+    retry.redraw();
+    train.redraw();
+    if (S.tab === 'stats') renderStats();
   }
   let pview = -1;
   function pieceCarousel(box) {
@@ -1413,10 +1545,14 @@
   window.__gmBack = () => {
     if (!$('#modal').hidden) { closeSheet(); return 'handled'; }
     if (S.tab === 'review') { leaveReview(); return 'handled'; }
+    if (S.tab === 'retry') { showTab('review'); return 'handled'; }
+    if (S.tab === 'stats') { showTab('history'); return 'handled'; }
+    if (S.tab === 'train') { if (!train.back()) showTab('puzzles'); return 'handled'; }
     if (S.tab === 'analyze' && analysis.back()) return 'handled';
     if (S.tab === 'daily' && daily.back()) return 'handled';
     if (S.tab === 'guide') { showTab(guideFrom); return 'handled'; }
     if (S.tab === 'masters') { if (!masters.back()) showTab('puzzles'); return 'handled'; }
+    if (S.tab === 'puzzles' && puzzles.back()) return 'handled';
     if (S.tab !== 'play') { showTab('play'); return 'handled'; }
     if (S.view >= 0) { S.view = -1; renderAll(); return 'handled'; }
     toast(t('backAgain')); return 'exit';
@@ -1454,8 +1590,14 @@
     analyse: (game) => openReview(Object.assign({ own: true, imported: true, date: new Date().toISOString(), level: 1, tc: '0+0', reason: '', online: false }, game)),
     // score of the position after these moves, for the side then to move
     evaluate: (moves) => coachW.req({ cmd: 'analyze', startFen: Chess.START_FEN, moves, depth: 4, timeMs: 700 }).then((r) => r.score) });
+  retry = Retry.init({ $, esc, host: $('#vRetry'), makeBoard, prefs, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('review'),
+    // score of the position after these moves, for the side then to move
+    evaluate: (startFen, moves) => coachW.req({ cmd: 'analyze', startFen, moves, depth: 4, timeMs: 900 }).then((r) => r.score) });
+  train = Train.init({ $, esc, host: $('#vTrain'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('puzzles'),
+    playDrill: (d) => { showTab('play'); newGame({ human: d.fen.split(' ')[1] === 'b' ? 1 : 0, level: 5, tc: '0+0', startFen: d.fen, drill: d.id }); } });
   guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab(guideFrom), backLabel: () => (guideFrom === 'masters' ? masters.title() : '') });
-  puzzles = Puzzles.init({ $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry(), openExtra: () => showTab('masters') });
+  puzzles = Puzzles.init({ $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry() + train.entry(), openExtra: () => showTab('masters'),
+    wireExtra: (el) => el.querySelectorAll('[data-train]').forEach((b) => b.onclick = () => { train.open(b.dataset.train); showTab('train'); }) });
   applyTheme();
   Extras.setEnabled(() => prefs.sound);
   recalc();

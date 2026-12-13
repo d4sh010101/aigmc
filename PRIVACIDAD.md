@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md)
 
-*Última actualización: 12 de diciembre de 2026*
+*Última actualización: 13 de diciembre de 2026*
 
 **Desarrollador:** CyberOrigen  
 **Contacto:** aigmc@proton.me  
@@ -23,6 +23,8 @@ Para funcionar como juego de ajedrez, la aplicación guarda lo siguiente en su a
 - tus ajustes (idioma, tema del tablero, modo del entrenador, etc.).
 
 Salvo lo que envían los modos en línea (abajo), estos datos nunca salen de tu dispositivo. Desinstalar la aplicación, o usar **Ajustes → Reiniciar puntuación y borrar todas las partidas**, los elimina.
+
+**Copia de seguridad.** Si usas **Ajustes → Copia de seguridad → Guardar copia**, la aplicación escribe estos datos en un archivo en el lugar que elijas. El archivo no va cifrado y la aplicación no lo envía a ningún sitio; tú decides guardarlo, moverlo o borrarlo.
 
 ## Internet y permisos
 

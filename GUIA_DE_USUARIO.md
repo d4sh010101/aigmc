@@ -5,6 +5,7 @@
 - [Primeros pasos](#primeros-pasos)
 - [Jugar contra la computadora](#jugar-contra-la-computadora)
 - [Mover las piezas y los botones](#mover-las-piezas-y-los-botones)
+- [Ajedrez960](#ajedrez960)
 - [El entrenador](#el-entrenador)
 - [Dos jugadores, un teléfono](#dos-jugadores-un-teléfono)
 - [Jugar con un amigo en línea](#jugar-con-un-amigo-en-línea)
@@ -12,10 +13,12 @@
 - [Historial y revisión](#historial-y-revisión)
 - [Analizar cualquier posición](#analizar-cualquier-posición)
 - [Ejercicios](#ejercicios)
+- [Lecciones, finales y aperturas](#lecciones-finales-y-aperturas)
 - [Partidas famosas](#partidas-famosas)
 - [Tus propios archivos de partidas](#tus-propios-archivos-de-partidas)
 - [Dónde conseguir partidas](#dónde-conseguir-partidas)
 - [Ajustes](#ajustes)
+- [Copia de seguridad](#copia-de-seguridad)
 - [Privacidad y ayuda](#privacidad-y-ayuda)
 
 ## Primeros pasos
@@ -25,6 +28,8 @@ AI Grandmaster Chess funciona en tu teléfono, sin cuenta y sin anuncios. Solo n
 La barra de abajo tiene cinco pestañas: **Jugar**, **Historial**, **Analizar**, **Ejercicios** y **Ajustes**.
 
 Para empezar una partida, toca **Jugar** cuando ya estés en esa pestaña. Se abre el panel **Nueva partida**.
+
+Puedes girar el teléfono, y la app también se adapta a tabletas.
 
 Las reglas del ajedrez están en **Ajustes → Reglas del ajedrez**.
 
@@ -51,6 +56,16 @@ Las puntuaciones de niveles y personajes son estimaciones.
 - **Rendirse:** abandona la partida.
 
 Toca una jugada de la lista bajo el tablero para repasarla y luego vuelve a la partida.
+
+**Premovimientos:** mientras tu rival piensa puedes elegir tu respuesta. Queda marcada en morado y se juega en cuanto llega su jugada, si sigue siendo legal. Toca la pieza dos veces para cancelar. Un peón que llega a la última fila corona dama. Para preparar una recaptura, toca tu pieza y luego la casilla, aunque la ocupe una pieza tuya. Se desactivan en **Ajustes**.
+
+## Ajedrez960
+
+En **Nueva partida**, o en **Dos jugadores, un teléfono**, marca **Ajedrez960**. La última fila se sortea: los alfiles van en colores distintos, el rey queda entre las torres y los dos bandos empiezan igual.
+
+**Enroque:** mueve tu rey sobre tu propia torre. El rey y la torre terminan en las mismas casillas que en el ajedrez normal.
+
+Las partidas de Ajedrez960 no puntúan y no se juegan en línea.
 
 ## El entrenador
 
@@ -86,6 +101,8 @@ Los avisos están apagados hasta que los actives en una partida. Android puede r
 Cada partida terminada contra la computadora aparece en el **Historial** y cuenta para tu puntuación, que empieza en 1200. Las partidas muy cortas no se guardan.
 
 - Toca una partida y analízala (o haz el análisis profundo, más lento) para ver la precisión, los errores y las jugadas mejores.
+- Después del análisis, **Reintentar los errores** te devuelve a cada una de esas posiciones para que busques algo mejor.
+- **Estadísticas** muestra tu puntuación a lo largo del tiempo y tus resultados por color, rival y apertura.
 - Copia o comparte una partida en PGN.
 - Importa tus partidas con **Importar partidas (PGN)**.
 
@@ -97,12 +114,23 @@ En **Analizar**, coloca las piezas o copia tu partida actual y toca **Analizar p
 
 En **Ejercicios**, encuentra la mejor jugada. Elige un tema, como tenedor, clavada o mate en 2. Pedir pista o solución baja tu puntuación de ejercicios.
 
+**Ejercicio del día:** uno para cada día. **Contrarreloj (3 min):** resuelve todos los que puedas; con tres fallos termina. Ninguno cambia tu puntuación de ejercicios.
+
+## Lecciones, finales y aperturas
+
+Los tres botones están arriba en **Ejercicios**.
+
+- **Lecciones:** pasos cortos en el tablero, desde cómo se mueven las piezas hasta el jaque mate y el tenedor.
+- **Finales:** juega un final preparado contra la computadora a máxima fuerza, como el mate con torre. Queda hecho cuando cumples la meta. Estas partidas no puntúan ni quedan en el Historial.
+- **Aperturas:** 14 aperturas conocidas. Recorre las jugadas con **Aprender** y luego juega tu lado de memoria con **Practicar**.
+
 ## Partidas famosas
 
 Abre **Ejercicios** y toca **Aprende con partidas famosas**. Vienen seis partidas clásicas.
 
 - **Solo mirar:** avanza y retrocede, o toca **▶** para que la partida avance sola, con notas en los momentos clave.
 - **Adivinar las jugadas:** juegas con el bando ganador. A la primera, 3 puntos; a la segunda, 1. Una jugada que el motor considera casi igual de buena vale 2.
+- **Analizar:** abre la partida para repasarla.
 
 ## Tus propios archivos de partidas
 
@@ -131,6 +159,15 @@ Si la colección es grande, ábrela en un ordenador y copia solo la partida que 
 ## Ajustes
 
 Idioma (español o inglés), 5 temas de tablero, 43 estilos de piezas, **velocidad de reproducción** (segundos entre jugadas), sonidos, vibración, puntos de jugadas legales, entrenador y personajes. También puedes poner tu nombre y foto, y reiniciar tu puntuación y partidas.
+
+## Copia de seguridad
+
+Si desinstalas la app o cambias de teléfono, pierdes tus partidas salvo que tengas una copia.
+
+- **Ajustes → Copia de seguridad → Guardar copia** escribe tu puntuación, partidas, archivos guardados, progreso y ajustes en un archivo que tú conservas.
+- **Restaurar copia** lee ese archivo. **Sustituye** lo que hay en el teléfono, después de preguntarte.
+
+El archivo no va cifrado. Incluye tu nombre, tu foto y los identificadores de las partidas en línea, así que no lo compartas.
 
 ## Privacidad y ayuda
 

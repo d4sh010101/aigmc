@@ -5,6 +5,7 @@
 - [Getting started](#getting-started)
 - [Playing the computer](#playing-the-computer)
 - [Moving pieces and the buttons](#moving-pieces-and-the-buttons)
+- [Chess960](#chess960)
 - [The coach](#the-coach)
 - [Two players, one phone](#two-players-one-phone)
 - [Play a friend online](#play-a-friend-online)
@@ -12,10 +13,12 @@
 - [History and game review](#history-and-game-review)
 - [Analyze any position](#analyze-any-position)
 - [Puzzles](#puzzles)
+- [Lessons, endgames and openings](#lessons-endgames-and-openings)
 - [Famous games](#famous-games)
 - [Your own game files](#your-own-game-files)
 - [Where to get games](#where-to-get-games)
 - [Settings](#settings)
+- [Backup and restore](#backup-and-restore)
 - [Privacy and help](#privacy-and-help)
 
 ## Getting started
@@ -25,6 +28,8 @@ AI Grandmaster Chess works on your phone with no account and no ads. The interne
 The bar at the bottom has five tabs: **Play**, **History**, **Analyze**, **Puzzles** and **Settings**.
 
 To start a game, tap **Play** while you are already on it. The **New game** panel opens.
+
+You can turn the phone sideways, and the app also fits tablets.
 
 The rules of chess are in **Settings → Chess rules**.
 
@@ -51,6 +56,16 @@ Level and character ratings are estimates.
 - **Resign:** give up the game.
 
 Tap a move in the list under the board to look back, then **Back to the game**.
+
+**Premoves:** while your opponent is thinking you can choose your reply. It is marked in purple and played at once when their move arrives, if it is still legal. Tap the piece twice to cancel. A pawn reaching the last row becomes a queen. To get ready to recapture, tap your piece and then the square, even if your own piece stands on it. Switch premoves off in **Settings**.
+
+## Chess960
+
+In **New game**, or in **Two players, one phone**, tick **Chess960**. The back row is shuffled: the bishops stand on different colours, the king is between the rooks, and both sides start alike.
+
+**Castling:** move your king onto your own rook. The king and rook finish on the same squares as in normal chess.
+
+Chess960 games are not rated and cannot be played online.
 
 ## The coach
 
@@ -86,6 +101,8 @@ Alerts are off until you switch them on for a game. Android can delay them to sa
 Every finished game against the computer is listed in **History** and counts for your rating, which starts at 1200. Very short games are not saved.
 
 - Tap a game, then **Analyse game** (or the slower deep analysis) to see accuracy, mistakes and better moves.
+- After the analysis, **Retry the mistakes** puts you back in each of those positions to find a better move.
+- **Statistics** shows your rating over time and your results by colour, opponent and opening.
 - Copy or share a game as PGN.
 - Import your own games with **Import games (PGN)**.
 
@@ -97,12 +114,23 @@ In **Analyze**, set up a position by placing pieces, or copy your current game, 
 
 In **Puzzles**, find the best move. Choose a theme such as fork, pin or mate in 2. A hint or the solution counts against your puzzle rating.
 
+**Daily puzzle:** one puzzle for each day. **3-minute run:** solve as many as you can; three mistakes end it. Neither changes your puzzle rating.
+
+## Lessons, endgames and openings
+
+The three buttons are at the top of **Puzzles**.
+
+- **Lessons:** short steps on the board, from how the pieces move to checkmate and the fork.
+- **Endgames:** play a set ending against the computer at full strength, such as mate with a rook. It is marked done when you reach the goal. These games are not rated or kept in History.
+- **Openings:** 14 well-known openings. Step through the moves with **Learn**, then play your side from memory with **Practise**.
+
 ## Famous games
 
 Open **Puzzles** and tap **Learn from famous games**. Six classic games are included.
 
 - **Just watch:** step forward and back, or tap **▶** to have the game play by itself, with notes at the key moments.
 - **Guess the moves:** you play the winner’s side. First try 3 points, second try 1. A move the engine rates about as highly scores 2.
+- **Analyze:** opens the game for review.
 
 ## Your own game files
 
@@ -131,6 +159,15 @@ For a large collection, open it on a computer and copy out the one game you want
 ## Settings
 
 Language (English or Spanish), 5 board themes, 43 piece styles, **autoplay speed** (seconds between moves), sounds, vibration, legal-move dots, coach and opponent personalities. You can also set your name and picture, and reset your rating and games.
+
+## Backup and restore
+
+Uninstalling the app or changing phones loses your games unless you have a backup.
+
+- **Settings → Backup → Save a backup** writes your rating, games, saved game files, progress and settings to one file that you keep.
+- **Restore a backup** reads that file. It **replaces** what is on the phone, after asking you.
+
+The file is not encrypted. It includes your name, picture and the identifiers used for online games, so do not share it.
 
 ## Privacy and help
 

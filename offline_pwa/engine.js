@@ -235,7 +235,7 @@
   /* extra score (centipawns) a character gives a move it likes, or takes from one it avoids */
   function taste(pos, m, w, st) {
     const from = mFrom(m), to = mTo(m), us = pos.side, piece = pos.b[from] & 7;
-    const taken = mFlag(m) === FL_EP ? PAWN : pos.b[to] & 7;
+    const taken = mFlag(m) === FL_CK || mFlag(m) === FL_CQ ? 0 : mFlag(m) === FL_EP ? PAWN : pos.b[to] & 7;   // in Chess960 castling moves onto the rook
     const rank = (sq) => (us ? 7 - (sq >> 4) : sq >> 4), file = (sq) => sq & 7;
     const theirKing = pos.king[us ^ 1], ourKing = pos.king[us];
     let v = 0;

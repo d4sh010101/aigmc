@@ -2,7 +2,7 @@
 
 [Español](PRIVACIDAD.md)
 
-*Last updated: 12 December 2026*
+*Last updated: 13 December 2026*
 
 **Developer:** CyberOrigen  
 **Contact:** aigmc@proton.me  
@@ -23,6 +23,8 @@ To work as a chess game, the app saves the following in its own private storage 
 - your settings (language, board theme, coach mode, and similar).
 
 Except for what the online modes send (below), this data never leaves your device. Uninstalling the app, or using **Settings → Reset rating and delete all games**, deletes it.
+
+**Backup.** If you use **Settings → Backup → Save a backup**, the app writes this data to a file in the place you choose. The file is not encrypted and the app does not send it anywhere; it is yours to keep, move or delete.
 
 ## Internet and permissions
 
