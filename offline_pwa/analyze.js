@@ -6,22 +6,22 @@
   const T = {
     en: {
       tab: 'Analyze', title: 'Set up a position', hand: 'Move pieces', erase: 'Erase', toMove: 'To move', castling: 'Castling rights', start: 'Start position', clear: 'Clear', flip: 'Flip',
-      fromGame: 'Copy my game', picLoad: 'From a picture', picCam: 'Take a photo', corners: 'Drag the four circles onto the corners of the board (the squares, not the frame).', readPhoto: 'Read the board', reading: 'Reading the board…', cancel: 'Cancel', photoExact: 'Position read from the picture code.', photoCheck: 'Read from your photo. Compare every piece with the photo before you analyze.', photoCopy: 'The pieces could not be read. Place them while looking at your photo.', picShare: 'Share picture', picTurn: 'Turn the pieces round', fen: 'FEN (position code)', load: 'Load', copy: 'Copy', go: 'Analyze position', edit: 'Edit position', back: 'Take back', reset: 'Reset', play: 'Play from here',
+      fromGame: 'Copy my game', picLoad: 'From a picture', picCam: 'Take a photo', corners: 'Drag the four circles onto the corners of the board (the squares, not the frame).', readPhoto: 'Read the board', reading: 'Reading the board…', cancel: 'Cancel', photoExact: 'Position read from the picture code.', photoCheck: 'Read from your photo. Compare every piece with the photo before you analyze.', photoCopy: 'The pieces could not be read. Place them while looking at your photo.', picShare: 'Share picture', codeShare: 'Share position code', picTurn: 'Turn the pieces round', fen: 'FEN (position code)', load: 'Load', copy: 'Copy', go: 'Analyze position', edit: 'Edit position', back: 'Take back', reset: 'Reset', play: 'Play from here',
       thinking: 'Analyzing…', lines: 'Engine lines', coach: 'Coach', engineFail: 'The engine could not analyze this position.',
       bad: 'That is not a valid position code.', kings: 'Each side needs exactly one king.', many: 'Too many pieces for one side.', pawns: 'Pawns cannot be on the first or last rank.',
       check: 'The side that just moved cannot be in check. Change who is to move.',
       onlineNo: 'Analysis is off while you are playing a friend online.', cancel: 'Cancel',
-      prevMove: 'Previous move', nextMove: 'Next move', moveOf: 'Step {i} of {n}', inGame: 'In the game: {m}', gameEnd: 'End of the game', toGame: 'Back to the game', review: 'Game review',
+      prevMove: 'Previous move', nextMove: 'Next move', moveOf: 'Step {i} of {n}', inGame: 'In the game: {m}', gameEnd: 'End of the game', toGame: 'Back to the game', review: 'Game review', board: 'Play board',
       youPlay: 'You play', level: 'Level', startBtn: 'Start', practice: 'A practice game from this position. It does not change your rating.', toPlay: '{s} to move', sides: ['White', 'Black'], promo: 'Promote to'
     },
     es: {
       tab: 'Analizar', title: 'Prepara una posición', hand: 'Mover piezas', erase: 'Borrar', toMove: 'Juegan', castling: 'Derechos de enroque', start: 'Posición inicial', clear: 'Vaciar', flip: 'Girar',
-      fromGame: 'Copiar mi partida', picLoad: 'Desde una imagen', picCam: 'Hacer una foto', corners: 'Arrastra los cuatro círculos a las esquinas del tablero (las casillas, no el marco).', readPhoto: 'Leer el tablero', reading: 'Leyendo el tablero…', cancel: 'Cancelar', photoExact: 'Posición leída del código de la imagen.', photoCheck: 'Leída de tu foto. Compara cada pieza con la foto antes de analizar.', photoCopy: 'No se pudieron leer las piezas. Colócalas mirando tu foto.', picShare: 'Compartir imagen', picTurn: 'Girar las piezas', fen: 'FEN (código de la posición)', load: 'Cargar', copy: 'Copiar', go: 'Analizar posición', edit: 'Editar posición', back: 'Deshacer', reset: 'Reiniciar', play: 'Jugar desde aquí',
+      fromGame: 'Copiar mi partida', picLoad: 'Desde una imagen', picCam: 'Hacer una foto', corners: 'Arrastra los cuatro círculos a las esquinas del tablero (las casillas, no el marco).', readPhoto: 'Leer el tablero', reading: 'Leyendo el tablero…', cancel: 'Cancelar', photoExact: 'Posición leída del código de la imagen.', photoCheck: 'Leída de tu foto. Compara cada pieza con la foto antes de analizar.', photoCopy: 'No se pudieron leer las piezas. Colócalas mirando tu foto.', picShare: 'Compartir imagen', codeShare: 'Compartir código', picTurn: 'Girar las piezas', fen: 'FEN (código de la posición)', load: 'Cargar', copy: 'Copiar', go: 'Analizar posición', edit: 'Editar posición', back: 'Deshacer', reset: 'Reiniciar', play: 'Jugar desde aquí',
       thinking: 'Analizando…', lines: 'Líneas del motor', coach: 'Entrenador', engineFail: 'El motor no pudo analizar esta posición.',
       bad: 'Ese código de posición no es válido.', kings: 'Cada bando necesita exactamente un rey.', many: 'Demasiadas piezas en un bando.', pawns: 'No puede haber peones en la primera o la última fila.',
       check: 'El bando que acaba de jugar no puede estar en jaque. Cambia quién juega.',
       onlineNo: 'El análisis está desactivado mientras juegas en línea con un amigo.', cancel: 'Cancelar',
-      prevMove: 'Jugada anterior', nextMove: 'Jugada siguiente', moveOf: 'Paso {i} de {n}', inGame: 'En la partida: {m}', gameEnd: 'Final de la partida', toGame: 'Volver a la partida', review: 'Revisión de la partida',
+      prevMove: 'Jugada anterior', nextMove: 'Jugada siguiente', moveOf: 'Paso {i} de {n}', inGame: 'En la partida: {m}', gameEnd: 'Final de la partida', toGame: 'Volver a la partida', review: 'Revisión de la partida', board: 'Tablero de juego',
       youPlay: 'Juegas con', level: 'Nivel', startBtn: 'Empezar', practice: 'Una partida de práctica desde esta posición. No cambia tu puntuación.', toPlay: 'Juegan las {s}', sides: ['Blancas', 'Negras'], promo: 'Coronar en'
     }
   };
@@ -61,6 +61,11 @@
     function draw() {
       if (A.mode === 'edit') renderEdit(); else renderGo();
     }
+    const shareRow = () => `<div class="row" style="margin-top:8px"><button id="aShare">📤 ${L().picShare}</button><button id="aCode">🔤 ${L().codeShare}</button></div>`;
+    function wireShare(fen) {
+      $('#aShare', host).onclick = () => api.sharePicture(fen(), A.flip);
+      $('#aCode', host).onclick = () => api.shareFen(fen());
+    }
     function mountBoard(where) {
       const div = document.createElement('div'); div.id = 'aGrid'; where.appendChild(div);
       board = makeBoard(div, tap, (from) => {
@@ -86,7 +91,7 @@
         <div class="row" style="margin-top:8px"><button id="aCam">📷 ${l.picCam}</button><button id="aPic">🖼 ${l.picLoad}</button></div><input type="file" id="aPicFile" accept="image/*" hidden><input type="file" id="aCamFile" accept="image/*" capture="environment" hidden>
         ${A.note ? `<div class="card" style="margin:8px 0 0"><b>${esc(A.note)}</b>${A.note === l.photoExact ? '' : `<p style="margin:8px 0 0"><button id="aTurn" style="width:100%">🔄 ${l.picTurn}</button></p>`}</div>` : ''}
         ${A.photo ? `<img class="aphoto" src="${A.photo}" alt="">` : ''}
-        <div id="aBoard"></div>
+        <div id="aBoard"></div>${shareRow()}
         <div class="pal">${[6, 5, 4, 3, 2, 1].map((t) => brush(t, names[t])).join('')}${brush(0, l.hand)}</div>
         <div class="pal">${[14, 13, 12, 11, 10, 9].map((t) => brush(t, names[t & 7])).join('')}${brush(-1, l.erase)}</div>
         <div class="card" style="margin-top:8px"><div class="muted">${l.toMove}</div><div class="row seg" style="margin:4px 0 8px"><button data-side="0" class="${A.side === 0 ? 'on' : ''}">♔ ${l.sides[0]}</button><button data-side="1" class="${A.side === 1 ? 'on' : ''}">♚ ${l.sides[1]}</button></div>
@@ -95,8 +100,7 @@
         ${api.gameFen() ? `<p style="margin:8px 0 0"><button id="aFrom" style="width:100%">${l.fromGame}</button></p>` : ''}
         <p style="margin:8px 0"><button class="primary" id="aGo" style="width:100%">🔍 ${l.go}</button></p>
         <div class="card"><div class="muted">${l.fen}</div><input id="aFen" class="fen" value="${esc(editFen())}" autocomplete="off" autocapitalize="none" spellcheck="false">
-          <div class="row" style="margin-top:6px"><button id="aLoad">${l.load}</button><button id="aCopy">${l.copy}</button></div></div>
-        <p style="margin:8px 0"><button id="aShare" style="width:100%">📤 ${l.picShare}</button></p>`;
+          <div class="row" style="margin-top:6px"><button id="aLoad">${l.load}</button><button id="aCopy">${l.copy}</button></div></div>`;
       mountBoard($('#aBoard', host)); paint();
       host.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => { A.brush = +b.dataset.b; A.sel = -1; renderEdit(); });
       host.querySelectorAll('[data-side]').forEach((b) => b.onclick = () => { A.side = +b.dataset.side; renderEdit(); });
@@ -117,7 +121,7 @@
         const f = ev.target.files && ev.target.files[0]; if (!f) return;
         const reader = new FileReader(); reader.onload = () => api.fromPicture(reader.result); reader.readAsDataURL(f);
       };
-      $('#aShare', host).onclick = () => api.sharePicture(editFen(), A.flip);
+      wireShare(editFen);
       $('#aCam', host).onclick = () => $('#aCamFile', host).click();
       $('#aCamFile', host).onchange = (ev) => {
         const f = ev.target.files && ev.target.files[0]; if (!f) return;
@@ -203,7 +207,7 @@
       let rec = '';
       if (A.rec) {                                          // stepping through a game from History
         const k = g.moves.length, on = following(), n = A.rec.moves.length;
-        rec = `<div class="card"><div class="row" style="align-items:center"><button id="aReview" style="flex:0 0 auto">‹ ${l.review}</button><div class="muted" style="text-align:right">${esc(A.rec.vs)}${on ? ' · ' + l.moveOf.replace('{i}', k).replace('{n}', n) : ''}</div></div>
+        rec = `<div class="card"><div class="row" style="align-items:center"><button id="aReview" style="flex:0 0 auto">‹ ${A.rec.fromPlay ? l.board : l.review}</button><div class="muted" style="text-align:right">${esc(A.rec.vs)}${on ? ' · ' + l.moveOf.replace('{i}', k).replace('{n}', n) : ''}</div></div>
           ${on ? `<p style="margin:8px 0 0">${k < n ? l.inGame.replace('{m}', `<b>${esc(A.rec.sans[k])}</b>`) : l.gameEnd}</p>`
           : `<p style="margin:8px 0 0"><button id="aToGame" style="width:100%">↶ ${l.toGame}</button></p>`}</div>`;
       }
@@ -212,7 +216,7 @@
       const nav = A.rec ? `<div class="navb"><button data-g="first" ${g.moves.length ? '' : 'disabled'}>|‹</button><button data-g="prev" ${g.moves.length ? '' : 'disabled'}>‹</button><button data-g="next" ${common < A.rec.moves.length ? '' : 'disabled'}>›</button><button data-g="last" ${following() && common === A.rec.moves.length ? 'disabled' : ''}>›|</button></div>
         ${Extras.moveList(A.rec.sans, common)}` : '';
       host.innerHTML = `<div class="status"><span>${l.toPlay.replace('{s}', l.sides[pos.side])}</span><b>${esc(evalTxt)}</b></div>
-        <div class="evalbar"><i style="width:${pct}%"></i></div><div id="aBoard"></div>${nav}${rec}
+        <div class="evalbar"><i style="width:${pct}%"></i></div><div id="aBoard"></div>${shareRow()}${nav}${rec}
         <div class="navb"><button id="aBack" ${g.moves.length ? '' : 'disabled'}>↶ ${l.back}</button><button id="aReset" ${g.moves.length ? '' : 'disabled'}>⟲ ${l.reset}</button><button id="aFlip">⇅ ${l.flip}</button><button id="aEdit">✎ ${l.edit}</button></div>
         ${g.sans.length && !(A.rec && following()) ? `<div class="muted" style="margin:4px 0">${esc(g.sans.join(' '))}</div>` : ''}
         ${A.busy ? `<div class="card muted">${l.thinking}</div>` : ''}${A.fail ? `<div class="card muted">${l.engineFail}</div>` : ''}
@@ -231,11 +235,12 @@
       host.querySelectorAll('.moves .mv').forEach((n) => n.onclick = () => goTo(+n.dataset.i));
       Extras.showCur(host);
       on('#aToGame', () => { while (!following()) g.undo(); A.sel = -1; analyze(); });
-      on('#aReview', () => { stop(); api.backToGame(); });
+      on('#aReview', leaveGame);
       $('#aBack', host).onclick = () => { g.undo(); A.sel = -1; analyze(); };
       $('#aReset', host).onclick = () => { A.game = new Game(A.base); A.sel = -1; analyze(); };
       $('#aFlip', host).onclick = () => { A.flip = !A.flip; paint(); };
       $('#aEdit', host).onclick = edit;
+      wireShare(() => A.game.pos.fen());
       host.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => {
         const u = A.lines[+b.dataset.l].pv[0], m = g.legal().find((x) => uci(x) === u);
         if (m) { api.scroller().scrollTop = 0; playMove(m); }
@@ -271,10 +276,11 @@
     }
 
     function openGame(rec) {
-      stop(); A.rec = rec; A.base = rec.startFen; A.game = new Game(rec.startFen);
+      stop(); A.photo = ''; A.note = ''; A.rec = rec; A.base = rec.startFen; A.game = new Game(rec.startFen);
       for (const m of rec.moves.slice(0, rec.idx)) A.game.play(m);
       A.mode = 'go'; A.sel = -1; A.flip = rec.flip; A.lines = null; A.fail = false;
     }
+    function leaveGame() { stop(); if (A.rec.fromPlay) api.backToPlay(); else api.backToGame(); }
     function stop() { A.tok++; A.busy = false; worker.kill(); }
     function edit() { stop(); if (A.rec) { loadFen(A.game.pos.fen()); A.rec = null; } A.mode = 'edit'; A.sel = -1; api.scroller().scrollTop = 0; renderEdit(); }
 
@@ -290,7 +296,7 @@
       hide() { stop(); A.note = ''; A.photo = ''; },
       redraw() { if (!host.hidden) this.show(); },
       /* Android back: from the analysis go back to the editor */
-      back() { if (A.mode !== 'go') return false; if (A.rec) { stop(); api.backToGame(); } else edit(); return true; }
+      back() { if (A.mode !== 'go') return false; if (A.rec) leaveGame(); else edit(); return true; }
     };
   }
   root.Analyze = { init };

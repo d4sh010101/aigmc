@@ -1456,9 +1456,18 @@
       <div class="card"><h3 style="margin-top:0">${t('settingsCoach')}</h3><div class="row seg">${[t('coachOff'), t('coachHints'), t('coachLive')].map((n, i) => `<button data-c="${i}" class="${prefs.coach === i ? 'on' : ''}">${esc(n)}</button>`).join('')}</div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsAuto')}</h3><p class="muted" style="margin:0 0 8px">${t('settingsAutoNote')}</p><div class="row seg">${[0.5, 1, 2, 3, 5, 10].map((n) => `<button data-as="${n}" class="${prefs.autoSec === n ? 'on' : ''}" style="min-width:0;padding-left:0;padding-right:0">${prefs.lang === 'es' ? String(n).replace('.', ',') : n}</button>`).join('')}</div></div>
       <div class="card">${tg('sLegal', t('settingsLegal'), prefs.legal)}${tg('sPre', t('settingsPremove'), prefs.premove)}${tg('sSound', t('settingsSound'), prefs.sound)}${tg('sVib', t('settingsVibrate'), prefs.vibrate)}${tg('sFoes', t('settingsPersonas'), prefs.personas)}</div>
-      <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399)">${esc(SOURCE_URL)}</a></p></div>
+      <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p></div>
+      <div class="card lic" id="licCard" role="button" tabindex="0"><h3 style="margin:0">${t('licenseTitle')}</h3></div>
       <div class="card"><h3 style="margin-top:0">${t('backupTitle')}</h3><p class="muted" style="margin:0 0 8px">${t('backupNote')}</p><div class="row"><button id="sBackup">${t('backupSave')}</button><button id="sRestore">${t('backupLoad')}</button></div><input type="file" id="sFile" hidden></div>
       <div class="card"><button class="danger" id="sReset" style="width:100%">${t('settingsReset')}</button></div>`;
+    /* the License card opens with three quick taps */
+    let taps = 0, lastTap = 0;
+    $('#licCard', el).onclick = (ev) => {
+      taps = ev.timeStamp - lastTap < 450 ? taps + 1 : 1; lastTap = ev.timeStamp;
+      if (taps < 3) return;
+      taps = 0;
+      sheet(`<h2>${t('licenseTitle')}</h2><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399);word-break:break-all">${esc(SOURCE_URL)}</a></p><p class="muted">${t('licenseRights')}</p><p class="muted"><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener" style="color:var(--accent,#34d399);word-break:break-all">${t('licenseFull')}</a></p><p style="margin:12px 0 0"><button id="licClose" style="width:100%">${t('close')}</button></p>`, (box) => { $('#licClose', box).onclick = closeSheet; });
+    };
     $('#sBackup', el).onclick = saveBackup;
     $('#sRestore', el).onclick = () => $('#sFile', el).click();
     $('#sFile', el).onchange = (ev) => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (f) restoreBackup(f); };
@@ -1540,7 +1549,7 @@
     document.title = t('app'); $('#appTitle').textContent = t('app');
     const names = { play: t('tabPlay'), history: t('tabHistory'), analyze: analysis.label(), puzzles: puzzles.label(), settings: t('tabSettings') };
     document.querySelectorAll('#tabs button').forEach((b) => { $('span', b).textContent = names[b.dataset.tab]; });
-    $('#bUndo span').textContent = t('undo'); $('#bHint span').textContent = t('hint'); $('#bFlip span').textContent = t('flip');
+    $('#bUndo span').textContent = t('undo'); $('#bHint span').textContent = t('hint'); $('#bFlip span').textContent = t('flip'); $('#bAnalyze span').textContent = analysis.label();
     $('#bDraw span').textContent = t('draw'); $('#bResign span').textContent = t('resign');
     $('#installBtn').setAttribute('aria-label', t('install'));
     if (S.game) renderAll();
@@ -1583,6 +1592,16 @@
     if (b.dataset.tab === 'play' && S.tab === 'play') { newGameSheet(); return; }
     showTab(b.dataset.tab);
   });
+  /* the board as it stands (or as it is being looked back at) goes to Analyze, where it can be shared.
+     Not during a game with a friend: that would be engine help. */
+  $('#bAnalyze').onclick = () => {
+    const G = S.game; if (!G) return;
+    if (S.online && !G.over()) { toast(t('analyzeOnline')); return; }
+    // the whole game goes over, so Analyze can step through it
+    analysis.openGame({ startFen: G.startFen, moves: G.moves.slice(), sans: G.sans.slice(), idx: S.view < 0 ? G.moves.length : S.view, flip: flipped(), fromPlay: true,
+      vs: oppName({ two: S.two, online: !!S.online, oppN: S.online ? S.online.peerName : undefined, foe: S.foe, level: S.level }) });
+    showTab('analyze'); $('#views').scrollTop = 0;
+  };
   $('#bUndo').onclick = undo; $('#bHint').onclick = hintClick; $('#bDraw').onclick = offerDraw; $('#bResign').onclick = resign;
   $('#bFlip').onclick = () => { S.flipExtra = !S.flipExtra; renderBars(); renderBoardPlay(); };
   $('#bLive').onclick = () => { S.view = -1; renderAll(); };
@@ -1638,6 +1657,7 @@
   });
   analysis = Analyze.init({
     sharePicture, fromPicture,
+    shareFen: (fen) => shareText(fen, t('app')),
     photoRead: () => { const p = nativeShare(); if (p && p.clearPhotos) p.clearPhotos().catch(() => {}); },
     $, esc, host: $('#vAnalyze'), makeBoard, pieceText, prefs, sheet, closeSheet, toast, copyText, worker: anaW, mate: MATE_CP,
     scroller: () => $('#views'),
@@ -1646,6 +1666,7 @@
     online: () => !!(S.online && S.game && !S.game.over()),
     gameFen: () => (S.game && S.game.moves.length ? S.game.pos.fen() : null),
     backToGame: () => { showTab('review'); renderReview(); },
+    backToPlay: () => { showTab('play'); renderAll(); },
     play: (fen, human, level) => { showTab('play'); newGame({ human, level, tc: '0+0', startFen: fen }); }
   });
   masters = Masters.init({ $, esc, host: $('#vMasters'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, toast, scroller: () => $('#views'), leave: () => showTab('puzzles'),

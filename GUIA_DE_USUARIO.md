@@ -19,6 +19,7 @@
 - [Dónde conseguir partidas](#dónde-conseguir-partidas)
 - [Ajustes](#ajustes)
 - [Compartir y leer tableros](#compartir-y-leer-tableros)
+- [Comparte el tablero en juego](#comparte-el-tablero-en-juego)
 - [Tablero desde una foto o imagen](#tablero-desde-una-foto-o-imagen)
 - [Copia de seguridad](#copia-de-seguridad)
 - [Privacidad y ayuda](#privacidad-y-ayuda)
@@ -96,7 +97,12 @@ Se puede ofrecer tablas, rendirse o pedir revancha. Las partidas en línea no pu
 
 Una jugada cada 1, 3 o 7 días, así que no hace falta estar conectados a la vez. Se abren con el botón **Partidas diarias** de **Nueva partida**.
 
-Los avisos están apagados hasta que los actives en una partida. Android puede retrasarlos para ahorrar batería.
+Puedes llevar varias partidas diarias a la vez, cada una con su amigo y su código. Un número en la pestaña **Jugar** muestra cuántas esperan tu jugada.
+
+- Los **avisos del teléfono** se eligen en cada partida con **🔔 Avisarme cuando me toque**: al crearla o al unirte, o después abriendo la partida. La lista de partidas muestra 🔔 o 🔕.
+- Recibes una notificación cuando tu amigo ha jugado o la partida terminó. Al tocarla se abre esa partida.
+- Hacen falta las notificaciones permitidas para la app, conexión a internet y que la app no esté en pantalla. El teléfono revisa aproximadamente cada 30 minutos, y Android puede retrasarlo para ahorrar batería.
+- No hay notificación cuando un amigo solo se une, ni en las partidas en vivo de **Jugar con un amigo**.
 
 ## Historial y revisión
 
@@ -170,6 +176,12 @@ Puedes enviar una partida o una posición a otra persona, y traer una.
 - **Hacia la app:** en otra aplicación elige Compartir y AI Grandmaster Chess. Acepta una partida (texto o .pgn), una posición (FEN) o una imagen de un tablero.
 - **Enlace de invitación:** el mensaje para un amigo o una partida diaria lleva un enlace. Al tocarlo se abre la app con el código puesto; tú confirmas.
 
+## Comparte el tablero en juego
+
+En la pantalla **Jugar** toca **Analizar**. La partida se abre en Analizar en la jugada que estés mirando, con todo lo que hace Analizar: líneas del motor, el entrenador, avanzar y retroceder por las jugadas, seguir jugando desde ahí, editar el tablero, y **Compartir imagen** o **Compartir código**. **‹ Tablero de juego** te regresa.
+
+En una partida con un amigo esto espera hasta que termine, para que nadie reciba ayuda del motor.
+
 ## Tablero desde una foto o imagen
 
 Abre **Analizar** y toca **Hacer una foto** o **Desde una imagen**.
@@ -197,4 +209,4 @@ Tus partidas y tu puntuación se quedan en tu teléfono. En las partidas en lín
 
 Dudas o problemas: [aigmc@proton.me](mailto:aigmc@proton.me)
 
-La app es software libre con licencia GNU GPL v3 e incluye Stockfish. Código fuente: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc)
+La app es software libre con licencia GNU GPL v3 e incluye Stockfish. Código fuente: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc). Para leer sobre ella, toca tres veces seguidas la tarjeta **Licencia** en **Ajustes**.

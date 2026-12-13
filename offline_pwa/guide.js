@@ -33,7 +33,11 @@
           ['In **New game** tap **Play a friend**.', 'One creates a game and sends the 6-letter code.', 'The other types the code and joins.'],
           'You can offer a draw, resign or ask for a rematch. Online games are not rated. Tap your friend’s name to block or report them.']],
         ['Daily games', ['One move every 1, 3 or 7 days, so you do not both need to be online at once. Open them with the **Daily games** button in **New game**.',
-          'Alerts are off until you switch them on for a game. Android can delay them to save battery.']],
+          'You can run several Daily games at once, each with its own friend and code. A number on the **Play** tab shows how many are waiting for your move.',
+          ['**Phone alerts** are set per game with **🔔 Alert me when it is my turn**: when you create or join it, or later by opening the game. The games list shows 🔔 or 🔕.',
+            'You get a notification when your friend has moved or the game has ended. Tapping it opens that game.',
+            'It needs notifications allowed for the app, an internet connection and the app not being on screen. The phone checks about every 30 minutes, and Android can delay it to save battery.',
+            'There is no notification when a friend only joins, and none for live **Play a friend** games.']]],
         ['History and game review', ['Every finished game against the computer is listed in **History** and counts for your rating, which starts at 1200. Very short games are not saved.',
           ['Tap a game, then **Analyse game** (or the slower deep analysis) to see accuracy, mistakes and better moves.', 'After the analysis, **Retry the mistakes** puts you back in each of those positions to find a better move.', '**Statistics** shows your rating over time and your results by colour, opponent and opening.', 'Copy or share a game as PGN.', 'Import your own games with **Import games (PGN)**.']]],
         ['Analyze any position', ['In **Analyze**, set up a position by placing pieces, or copy your current game, then tap **Analyze position**. You get the three best lines and an explanation, and can **Play from here** (not rated).']],
@@ -53,6 +57,8 @@
         ['Settings', ['Language (English or Spanish), 5 board themes, 43 piece styles, **autoplay speed** (seconds between moves), sounds, vibration, legal-move dots, coach and opponent personalities. You can also set your name and picture, and reset your rating and games.']],
         ['Sharing and reading boards', ['You can send a game or a position to someone, and bring one in.',
           ['**Share a game:** in a game review, **Share** sends the moves as text, **Share as file** sends a .pgn file, and **Share picture** sends an image of the board. In **History** you can send all your games as one file.', '**Into the app:** in another app choose Share and pick AI Grandmaster Chess. It takes a game (text or .pgn), a position (FEN) or a picture of a board.', '**Invite link:** the message for a friend or a daily game has a link. Tapping it opens the app with the code filled in; you still confirm.']]],
+        ['Share the board you are playing', ['On the **Play** screen tap **Analyze**. The game opens in Analyze at the move you are looking at, with everything Analyze does: engine lines, the coach, stepping through the moves, playing on from there, editing the board, and **Share picture** or **Share position code**. **‹ Play board** takes you back.',
+          'During a game with a friend this waits until the game is over, so nobody gets engine help.']],
         ['Board from a photo or picture', ['Open **Analyze**, then tap **Take a photo** or **From a picture**.',
           ['**Screenshots** and pictures shared from this app are read directly.', '**Photos:** drag the four circles onto the corners of the squares, then tap **Read the board**. Hold the phone as straight above the board as you can, without glare.', 'It reads **flat** boards: a screen, a book or a printed diagram. It cannot read a real board with standing pieces; the photo is then shown so you can place the pieces yourself.'],
           'A photo can be misread. Compare every piece with your photo, choose who moves, then tap **Analyze position**. If Black is at the bottom of the picture and the pieces look upside down, tap **Turn the pieces round**.',
@@ -62,7 +68,7 @@
           'The file is not encrypted. It includes your name, picture and the identifiers used for online games, so do not share it.']],
         ['Privacy and help', ['Your games and rating stay on your phone. In online games your name, picture and moves go to your friend through the game server.',
           'Questions or problems: [aigmc@proton.me](mailto:aigmc@proton.me)',
-          'The app is free software under the GNU GPL v3 and includes Stockfish. Source code: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc)']]
+          'The app is free software under the GNU GPL v3 and includes Stockfish. Source code: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc). To read about it, tap the **License** card in **Settings** three times quickly.']]
       ]
     },
     es: {
@@ -90,7 +96,11 @@
           ['En **Nueva partida** toca **Jugar con un amigo**.', 'Uno crea la partida y envía el código de 6 letras.', 'El otro escribe el código y se une.'],
           'Se puede ofrecer tablas, rendirse o pedir revancha. Las partidas en línea no puntúan. Toca el nombre de tu amigo para bloquear o denunciar.']],
         ['Partidas diarias', ['Una jugada cada 1, 3 o 7 días, así que no hace falta estar conectados a la vez. Se abren con el botón **Partidas diarias** de **Nueva partida**.',
-          'Los avisos están apagados hasta que los actives en una partida. Android puede retrasarlos para ahorrar batería.']],
+          'Puedes llevar varias partidas diarias a la vez, cada una con su amigo y su código. Un número en la pestaña **Jugar** muestra cuántas esperan tu jugada.',
+          ['Los **avisos del teléfono** se eligen en cada partida con **🔔 Avisarme cuando me toque**: al crearla o al unirte, o después abriendo la partida. La lista de partidas muestra 🔔 o 🔕.',
+            'Recibes una notificación cuando tu amigo ha jugado o la partida terminó. Al tocarla se abre esa partida.',
+            'Hacen falta las notificaciones permitidas para la app, conexión a internet y que la app no esté en pantalla. El teléfono revisa aproximadamente cada 30 minutos, y Android puede retrasarlo para ahorrar batería.',
+            'No hay notificación cuando un amigo solo se une, ni en las partidas en vivo de **Jugar con un amigo**.']]],
         ['Historial y revisión', ['Cada partida terminada contra la computadora aparece en el **Historial** y cuenta para tu puntuación, que empieza en 1200. Las partidas muy cortas no se guardan.',
           ['Toca una partida y analízala (o haz el análisis profundo, más lento) para ver la precisión, los errores y las jugadas mejores.', 'Después del análisis, **Reintentar los errores** te devuelve a cada una de esas posiciones para que busques algo mejor.', '**Estadísticas** muestra tu puntuación a lo largo del tiempo y tus resultados por color, rival y apertura.', 'Copia o comparte una partida en PGN.', 'Importa tus partidas con **Importar partidas (PGN)**.']]],
         ['Analizar cualquier posición', ['En **Analizar**, coloca las piezas o copia tu partida actual y toca **Analizar posición**. Verás las tres mejores líneas y una explicación, y podrás **Jugar desde aquí** (no puntúa).']],
@@ -110,6 +120,8 @@
         ['Ajustes', ['Idioma (español o inglés), 5 temas de tablero, 43 estilos de piezas, **velocidad de reproducción** (segundos entre jugadas), sonidos, vibración, puntos de jugadas legales, entrenador y personajes. También puedes poner tu nombre y foto, y reiniciar tu puntuación y partidas.']],
         ['Compartir y leer tableros', ['Puedes enviar una partida o una posición a otra persona, y traer una.',
           ['**Compartir una partida:** en la revisión, **Compartir** envía las jugadas como texto, **Compartir archivo** envía un .pgn y **Compartir imagen** envía una imagen del tablero. En **Historial** puedes enviar todas tus partidas en un archivo.', '**Hacia la app:** en otra aplicación elige Compartir y AI Grandmaster Chess. Acepta una partida (texto o .pgn), una posición (FEN) o una imagen de un tablero.', '**Enlace de invitación:** el mensaje para un amigo o una partida diaria lleva un enlace. Al tocarlo se abre la app con el código puesto; tú confirmas.']]],
+        ['Comparte el tablero en juego', ['En la pantalla **Jugar** toca **Analizar**. La partida se abre en Analizar en la jugada que estés mirando, con todo lo que hace Analizar: líneas del motor, el entrenador, avanzar y retroceder por las jugadas, seguir jugando desde ahí, editar el tablero, y **Compartir imagen** o **Compartir código**. **‹ Tablero de juego** te regresa.',
+          'En una partida con un amigo esto espera hasta que termine, para que nadie reciba ayuda del motor.']],
         ['Tablero desde una foto o imagen', ['Abre **Analizar** y toca **Hacer una foto** o **Desde una imagen**.',
           ['Las **capturas de pantalla** y las imágenes compartidas desde esta app se leen directamente.', '**Fotos:** arrastra los cuatro círculos a las esquinas de las casillas y toca **Leer el tablero**. Pon el teléfono lo más recto posible sobre el tablero, sin reflejos.', 'Lee tableros **planos**: una pantalla, un libro o un diagrama impreso. No puede leer un tablero real con piezas de pie; en ese caso se muestra la foto para que coloques las piezas.'],
           'Una foto puede leerse mal. Compara cada pieza con tu foto, elige quién juega y toca **Analizar posición**. Si las negras están abajo en la imagen y las piezas se ven al revés, toca **Girar las piezas**.',
@@ -119,7 +131,7 @@
           'El archivo no va cifrado. Incluye tu nombre, tu foto y los identificadores de las partidas en línea, así que no lo compartas.']],
         ['Privacidad y ayuda', ['Tus partidas y tu puntuación se quedan en tu teléfono. En las partidas en línea, tu nombre, foto y jugadas llegan a tu amigo a través del servidor de juego.',
           'Dudas o problemas: [aigmc@proton.me](mailto:aigmc@proton.me)',
-          'La app es software libre con licencia GNU GPL v3 e incluye Stockfish. Código fuente: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc)']]
+          'La app es software libre con licencia GNU GPL v3 e incluye Stockfish. Código fuente: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc). Para leer sobre ella, toca tres veces seguidas la tarjeta **Licencia** en **Ajustes**.']]
       ]
     }
   };

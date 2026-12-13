@@ -19,6 +19,7 @@
 - [Where to get games](#where-to-get-games)
 - [Settings](#settings)
 - [Sharing and reading boards](#sharing-and-reading-boards)
+- [Share the board you are playing](#share-the-board-you-are-playing)
 - [Board from a photo or picture](#board-from-a-photo-or-picture)
 - [Backup and restore](#backup-and-restore)
 - [Privacy and help](#privacy-and-help)
@@ -96,7 +97,12 @@ You can offer a draw, resign or ask for a rematch. Online games are not rated. T
 
 One move every 1, 3 or 7 days, so you do not both need to be online at once. Open them with the **Daily games** button in **New game**.
 
-Alerts are off until you switch them on for a game. Android can delay them to save battery.
+You can run several Daily games at once, each with its own friend and code. A number on the **Play** tab shows how many are waiting for your move.
+
+- **Phone alerts** are set per game with **🔔 Alert me when it is my turn**: when you create or join it, or later by opening the game. The games list shows 🔔 or 🔕.
+- You get a notification when your friend has moved or the game has ended. Tapping it opens that game.
+- It needs notifications allowed for the app, an internet connection and the app not being on screen. The phone checks about every 30 minutes, and Android can delay it to save battery.
+- There is no notification when a friend only joins, and none for live **Play a friend** games.
 
 ## History and game review
 
@@ -170,6 +176,12 @@ You can send a game or a position to someone, and bring one in.
 - **Into the app:** in another app choose Share and pick AI Grandmaster Chess. It takes a game (text or .pgn), a position (FEN) or a picture of a board.
 - **Invite link:** the message for a friend or a daily game has a link. Tapping it opens the app with the code filled in; you still confirm.
 
+## Share the board you are playing
+
+On the **Play** screen tap **Analyze**. The game opens in Analyze at the move you are looking at, with everything Analyze does: engine lines, the coach, stepping through the moves, playing on from there, editing the board, and **Share picture** or **Share position code**. **‹ Play board** takes you back.
+
+During a game with a friend this waits until the game is over, so nobody gets engine help.
+
 ## Board from a photo or picture
 
 Open **Analyze**, then tap **Take a photo** or **From a picture**.
@@ -197,4 +209,4 @@ Your games and rating stay on your phone. In online games your name, picture and
 
 Questions or problems: [aigmc@proton.me](mailto:aigmc@proton.me)
 
-The app is free software under the GNU GPL v3 and includes Stockfish. Source code: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc)
+The app is free software under the GNU GPL v3 and includes Stockfish. Source code: [github.com/d4sh010101/aigmc](https://github.com/d4sh010101/aigmc). To read about it, tap the **License** card in **Settings** three times quickly.
