@@ -1,6 +1,7 @@
 package com.cyberorigen.grandmasterchess;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
@@ -10,11 +11,15 @@ public class MainActivity extends BridgeActivity {
 
     static volatile String openCode = null;   // daily game whose notification was tapped
     static volatile boolean visible = false;
+    // something another app shared with us, or a tapped invite link, until the page asks for it
+    static volatile Uri sharedUri = null;
+    static volatile String sharedText = null;
+    static volatile String invite = null;       // "live:CODE" or "daily:CODE"
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DailyPlugin.class);
-        remember(getIntent());
+        if (savedInstanceState == null) remember(getIntent());
         super.onCreate(savedInstanceState);
         // Back asks the page first: it closes a sheet, leaves a review or goes back a tab.
         // If the page has nothing to close, the first press shows "press back again" and a second one within 2 s exits.
@@ -37,6 +42,13 @@ public class MainActivity extends BridgeActivity {
     protected void onNewIntent(Intent intent) {
         remember(intent);
         super.onNewIntent(intent);
+        tellPage();
+    }
+
+    // the page may already be on screen, so it is told that something arrived
+    private void tellPage() {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript("window.__gmShared && window.__gmShared()", null));
     }
 
     @Override
@@ -45,7 +57,26 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onPause() { visible = false; super.onPause(); }
 
+    private void rememberShared(Intent intent) {
+        if (intent == null || (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String action = intent.getAction();
+        Uri data = intent.getData();
+        if (Intent.ACTION_SEND.equals(action)) {
+            Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (stream != null) sharedUri = stream;
+            else if (text != null && text.length() <= 500000) sharedText = text.toString();
+        } else if (Intent.ACTION_VIEW.equals(action) && data != null) {
+            if ("content".equals(data.getScheme())) { sharedUri = data; return; }
+            // grandmasterchess://join/CODE, or https://<relay>/j/CODE (live) and /d/CODE (daily)
+            String code = data.getLastPathSegment();
+            boolean daily = "daily".equals(data.getHost()) || (data.getPath() != null && data.getPath().startsWith("/d/"));
+            if (code != null && code.matches("[A-Z2-9]{6}")) invite = (daily ? "daily:" : "live:") + code;
+        }
+    }
+
     private void remember(Intent intent) {
+        rememberShared(intent);
         String code = intent == null ? null : intent.getStringExtra("daily");
         if (code != null && code.matches("[A-Z2-9]{6}")) openCode = code;
     }

@@ -18,6 +18,8 @@
 - [Tus propios archivos de partidas](#tus-propios-archivos-de-partidas)
 - [Dónde conseguir partidas](#dónde-conseguir-partidas)
 - [Ajustes](#ajustes)
+- [Compartir y leer tableros](#compartir-y-leer-tableros)
+- [Tablero desde una foto o imagen](#tablero-desde-una-foto-o-imagen)
 - [Copia de seguridad](#copia-de-seguridad)
 - [Privacidad y ayuda](#privacidad-y-ayuda)
 
@@ -159,6 +161,26 @@ Si la colección es grande, ábrela en un ordenador y copia solo la partida que 
 ## Ajustes
 
 Idioma (español o inglés), 5 temas de tablero, 43 estilos de piezas, **velocidad de reproducción** (segundos entre jugadas), sonidos, vibración, puntos de jugadas legales, entrenador y personajes. También puedes poner tu nombre y foto, y reiniciar tu puntuación y partidas.
+
+## Compartir y leer tableros
+
+Puedes enviar una partida o una posición a otra persona, y traer una.
+
+- **Compartir una partida:** en la revisión, **Compartir** envía las jugadas como texto, **Compartir archivo** envía un .pgn y **Compartir imagen** envía una imagen del tablero. En **Historial** puedes enviar todas tus partidas en un archivo.
+- **Hacia la app:** en otra aplicación elige Compartir y AI Grandmaster Chess. Acepta una partida (texto o .pgn), una posición (FEN) o una imagen de un tablero.
+- **Enlace de invitación:** el mensaje para un amigo o una partida diaria lleva un enlace. Al tocarlo se abre la app con el código puesto; tú confirmas.
+
+## Tablero desde una foto o imagen
+
+Abre **Analizar** y toca **Hacer una foto** o **Desde una imagen**.
+
+- Las **capturas de pantalla** y las imágenes compartidas desde esta app se leen directamente.
+- **Fotos:** arrastra los cuatro círculos a las esquinas de las casillas y toca **Leer el tablero**. Pon el teléfono lo más recto posible sobre el tablero, sin reflejos.
+- Lee tableros **planos**: una pantalla, un libro o un diagrama impreso. No puede leer un tablero real con piezas de pie; en ese caso se muestra la foto para que coloques las piezas.
+
+Una foto puede leerse mal. Compara cada pieza con tu foto, elige quién juega y toca **Analizar posición**. Si las negras están abajo en la imagen y las piezas se ven al revés, toca **Girar las piezas**.
+
+Una imagen da una sola posición, no las jugadas que llevaron a ella. Para guardar la partida entera, compártela como archivo .pgn.
 
 ## Copia de seguridad
 

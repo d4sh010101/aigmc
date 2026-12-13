@@ -240,7 +240,7 @@
       board.render({ b: pos.b, flipped: d.color === BLACK, sel, targets, last: lastMove ? [mFrom(lastMove), mTo(lastMove)] : null, check: pos.inCheck() ? pos.king[pos.side] : -1 });
       const on = (id, fn) => { const b = $(id, host); if (b) b.onclick = fn; };
       on('#dBack', () => { openCode = null; pending = null; sel = -1; draw(); });
-      on('#dShare', () => shareText(fill(l.shareText, { code: d.code }), l.title));
+      on('#dShare', () => shareText(fill(l.shareText, { code: d.code }) + '\n' + api.invite('d', d.code), l.title));
       on('#dUndo', () => { pending = null; draw(); });
       on('#dSend', () => send(d));
       on('#dYes', () => act(d, { op: 'draw' }));
@@ -290,6 +290,7 @@
 
     return {
       open,
+      join(code) { api.showTab('daily'); if (find(code)) open(code); else joinSheet(code); },
       start() { syncAlerts(); checkOpened(); refreshAll(); },
       show() { visible = true; draw(); refreshAll(); },
       hide() { visible = false; sel = -1; pending = null; },

@@ -35,7 +35,8 @@ Except for what the online modes send (below), this data never leaves your devic
 - **Player profile.** You can choose a display name and a small picture. They are stored only on your phone. In an online game, your display name, a 64 px copy of your picture and a random player identifier (made on your phone, not linked to you) are sent to your friend through the relay (which stores them only for Daily games, as described above). Your friend's app may keep your display name and identifier on their phone (for example in their game history and, if they block you, in their block list). You can change or remove your name and picture at any time in Settings, and you can hide other players' pictures.
 - **Blocking and reporting.** In an online game, tap the other player's name to block them or report them. Blocking is stored only on your phone and stops future games with that player. Reporting also opens an email draft to the developer with the player's display name, random identifier and the date; nothing is sent until you send the email, and you can add a description. The developer uses reports only to review the complaint. Please do not use offensive names or pictures.
 - The app requests the **vibrate** permission only to give a short haptic tap when a move is made. You can turn this off in Settings.
-- The app does not use your location, camera, microphone or contacts. It reads a photo or a file only when you pick one yourself (a profile picture, or a PGN game to import).
+- The app does not use your location, microphone or contacts. It reads a photo or a file only when you pick one, take one or share one into the app yourself (a profile picture, a game to import, or a picture of a board). **Take a photo** opens your phone’s camera app; the picture is read on your phone, is not sent anywhere, and the app deletes its copy after reading it.
+- **Invite links.** A message for a friend may contain a link to the relay server with the game code. If the link is opened in a browser instead of the app, the server shows a page with that code; nothing is stored.
 
 ## Advertising, analytics and third parties
 
@@ -43,7 +44,7 @@ The app contains no ads, no analytics, no crash reporting and no third-party tra
 
 ## Sharing a game (optional)
 
-If you choose **Share** or **Copy PGN** on a game, the text of that game is handed to the app you pick (for example a messaging app) or copied to your clipboard. Only you decide whether to do this and where it goes. This is governed by the app you share to.
+If you choose **Share**, **Share as file**, **Share picture** or **Copy PGN**, the text, file or picture of that game or position is handed to the app you pick (for example a messaging app) or copied to your clipboard. Only you decide whether to do this and where it goes. This is governed by the app you share to. Anything another app shares into this app is read on your phone only.
 
 ## Children
 

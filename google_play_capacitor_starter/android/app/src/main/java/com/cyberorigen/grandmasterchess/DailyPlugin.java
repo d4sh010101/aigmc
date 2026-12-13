@@ -9,6 +9,13 @@ import android.net.Uri;
 import android.os.Build;
 import androidx.activity.result.ActivityResult;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.FileProvider;
+import android.content.ClipData;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -106,6 +113,80 @@ public class DailyPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("save failed");
         }
+    }
+
+    /** Shares a file (a game as .pgn, or a picture of the board). { name, mime, text | base64, message, title } */
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        try {
+            Context c = getContext();
+            File dir = new File(c.getCacheDir(), "share");
+            if (!dir.exists() && !dir.mkdirs()) { call.reject("share failed"); return; }
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 3600000L) f.delete();
+            String name = call.getString("name", "chess.txt").replaceAll("[^A-Za-z0-9._-]", "_");
+            File file = new File(dir, name);
+            String base64 = call.getString("base64");
+            try (OutputStream out = new FileOutputStream(file)) {
+                out.write(base64 != null ? Base64.decode(base64, Base64.DEFAULT) : call.getString("text", "").getBytes(StandardCharsets.UTF_8));
+            }
+            Uri uri = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", file);
+            Intent send = new Intent(Intent.ACTION_SEND).setType(call.getString("mime", "text/plain")).putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri(name, uri));
+            String message = call.getString("message", "");
+            if (!message.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, message);
+            getActivity().startActivity(Intent.createChooser(send, call.getString("title", "")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("share failed");
+        }
+    }
+
+    /** What another app shared with us, or a tapped invite, once. { kind: none|invite|text|image|big, ... } */
+    @PluginMethod
+    public void consumeShared(PluginCall call) {
+        JSObject r = new JSObject();
+        String invite = MainActivity.invite, text = MainActivity.sharedText;
+        Uri uri = MainActivity.sharedUri;
+        MainActivity.invite = null; MainActivity.sharedText = null; MainActivity.sharedUri = null;
+        r.put("kind", "none");
+        try {
+            if (invite != null) { r.put("kind", "invite"); r.put("code", invite); }
+            else if (text != null) { r.put("kind", "text"); r.put("text", text); }
+            else if (uri != null && "content".equals(uri.getScheme())
+                    // never read through our own provider: that would let another app point us at our own files
+                    && !(getContext().getPackageName() + ".fileprovider").equals(uri.getAuthority())) {
+                String mime = getContext().getContentResolver().getType(uri);
+                boolean image = mime != null && mime.startsWith("image/");
+                byte[] bytes = readAll(uri, image ? 12000000 : 500000);
+                if (bytes == null) r.put("kind", "big");
+                else if (image) { r.put("kind", "image"); r.put("data", "data:" + mime + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)); }
+                else { r.put("kind", "text"); r.put("text", new String(bytes, StandardCharsets.UTF_8)); }
+            }
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("could not read");
+        }
+    }
+
+    private byte[] readAll(Uri uri, int max) throws java.io.IOException {
+        try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new java.io.IOException("no stream");
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            for (int n; (n = in.read(buf)) > 0; ) { out.write(buf, 0, n); if (out.size() > max) return null; }
+            return out.toByteArray();
+        }
+    }
+
+    /** Deletes the camera photos taken for "Take a photo", once the page has read them. */
+    @PluginMethod
+    public void clearPhotos(PluginCall call) {
+        File dir = getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
+        File[] files = dir == null ? null : dir.listFiles();
+        if (files != null) for (File f : files) if (f.getName().startsWith("JPEG_")) f.delete();
+        call.resolve();
     }
 
     /** The code of the game whose notification was tapped, once. */

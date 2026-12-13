@@ -35,7 +35,8 @@ Salvo lo que envían los modos en línea (abajo), estos datos nunca salen de tu 
 - **Perfil de jugador.** Puedes elegir un nombre y una foto pequeña. Se guardan solo en tu teléfono. En una partida en línea, tu nombre, una copia de 64 px de tu foto y un identificador aleatorio de jugador (creado en tu teléfono, sin relación contigo) se envían a tu amigo a través del servidor (que solo los guarda en las Partidas diarias, como se explica arriba). La aplicación de tu amigo puede conservar tu nombre y tu identificador en su teléfono (por ejemplo en su historial de partidas y, si te bloquea, en su lista de bloqueados). Puedes cambiar o quitar tu nombre y tu foto en cualquier momento en Ajustes, y puedes ocultar las fotos de otros jugadores.
 - **Bloquear y denunciar.** En una partida en línea, toca el nombre del otro jugador para bloquearlo o denunciarlo. El bloqueo se guarda solo en tu teléfono y evita nuevas partidas con ese jugador. Denunciar además abre un borrador de correo al desarrollador con el nombre, el identificador aleatorio y la fecha; no se envía nada hasta que envíes el correo, y puedes añadir una descripción. El desarrollador usa las denuncias solo para revisar la queja. Por favor no uses nombres ni fotos ofensivos.
 - La aplicación solicita el permiso de **vibración** solo para dar un breve toque háptico al mover una pieza. Puedes desactivarlo en Ajustes.
-- La aplicación no usa tu ubicación, cámara, micrófono ni contactos. Solo lee una foto o un archivo cuando tú lo eliges (la foto de tu perfil o una partida PGN para importar).
+- La aplicación no usa tu ubicación, micrófono ni contactos. Solo lee una foto o un archivo cuando tú lo eliges, lo tomas o lo compartes con la app (la foto de tu perfil, una partida para importar o la imagen de un tablero). **Hacer una foto** abre la aplicación de cámara del teléfono; la imagen se lee en tu teléfono, no se envía a ningún sitio y la app borra su copia después de leerla.
+- **Enlaces de invitación.** El mensaje para un amigo puede llevar un enlace al servidor de retransmisión con el código de la partida. Si el enlace se abre en un navegador en vez de en la app, el servidor muestra una página con ese código; no se guarda nada.
 
 ## Publicidad, analítica y terceros
 
@@ -43,7 +44,7 @@ La aplicación no contiene anuncios, analítica, informes de errores ni código 
 
 ## Compartir una partida (opcional)
 
-Si eliges **Compartir** o **Copiar PGN** en una partida, el texto de esa partida se entrega a la aplicación que elijas (por ejemplo, una de mensajería) o se copia al portapapeles. Solo tú decides si lo haces y a dónde va. Esto se rige por la aplicación con la que compartas.
+Si eliges **Compartir**, **Compartir archivo**, **Compartir imagen** o **Copiar PGN**, el texto, archivo o imagen de esa partida o posición se entrega a la aplicación que elijas (por ejemplo, una de mensajería) o se copia al portapapeles. Solo tú decides si lo haces y a dónde va. Esto se rige por la aplicación con la que compartas. Lo que otra aplicación comparta con esta se lee solo en tu teléfono.
 
 ## Menores de edad
 

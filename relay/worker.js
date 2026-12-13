@@ -8,9 +8,31 @@
 const CODE = /^[A-Z2-9]{6}$/, ID = /^[0-9a-f]{16}$/, MAX_BYTES = 12288, HOLD_MS = 10 * 60 * 1000;
 const PING = '{"t":"ping"}', PONG = '{"t":"pong"}';
 
+/* Invite links. /j/CODE (live game) and /d/CODE (daily game) show a page with a button that opens the app;
+   nothing is stored. Android opens the app directly once it has checked assetlinks.json. */
+const APP_ID = 'com.cyberorigen.grandmasterchess';
+const APP_CERTS = ['83:A8:72:F5:9F:E7:0C:15:84:7B:02:5B:FF:BF:09:A7:16:F9:57:A4:95:45:37:30:8E:C1:0A:3E:31:92:E5:8C'];   // add Google Play's app signing certificate after the first upload
+function invitePage(kind, code) {
+  const daily = kind === 'd', host = daily ? 'daily' : 'join';
+  const how = daily ? 'Daily games &rarr; Join with a code' : 'New game &rarr; Play a friend';
+  const como = daily ? 'Partidas diarias &rarr; Unirse con un c&oacute;digo' : 'Nueva partida &rarr; Jugar con un amigo';
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Grandmaster Chess</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1120;color:#e8eef9;text-align:center;padding:32px 20px}a.b{display:inline-block;background:#10b981;color:#062b20;font-weight:700;padding:14px 22px;border-radius:12px;text-decoration:none}b.c{display:block;font-size:2.4rem;letter-spacing:.2em;margin:18px 0}p{color:#93a1bd}</style>
+<h1>AI Grandmaster Chess</h1><p>You are invited to a game. &middot; Te invitan a una partida.</p><b class="c">${code}</b>
+<p><a class="b" href="intent://${host}/${code}#Intent;scheme=grandmasterchess;package=${APP_ID};end">Open the app &middot; Abrir la app</a></p>
+<p>Or in the app: ${how}, and type the code.<br>O en la app: ${como}, y escribe el c&oacute;digo.</p>`,
+  { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const inv = /^\/([jd])\/([A-Z2-9]{6})$/.exec(url.pathname);
+    if (inv) return invitePage(inv[1], inv[2]);
+    if (url.pathname === '/.well-known/assetlinks.json') {
+      return new Response(JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'],
+        target: { namespace: 'android_app', package_name: APP_ID, sha256_cert_fingerprints: APP_CERTS } }]), { headers: { 'Content-Type': 'application/json' } });
+    }
     const d = /^\/daily\/([A-Z2-9]{6})$/.exec(url.pathname);
     if (d) {
       if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });

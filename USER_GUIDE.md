@@ -18,6 +18,8 @@
 - [Your own game files](#your-own-game-files)
 - [Where to get games](#where-to-get-games)
 - [Settings](#settings)
+- [Sharing and reading boards](#sharing-and-reading-boards)
+- [Board from a photo or picture](#board-from-a-photo-or-picture)
 - [Backup and restore](#backup-and-restore)
 - [Privacy and help](#privacy-and-help)
 
@@ -159,6 +161,26 @@ For a large collection, open it on a computer and copy out the one game you want
 ## Settings
 
 Language (English or Spanish), 5 board themes, 43 piece styles, **autoplay speed** (seconds between moves), sounds, vibration, legal-move dots, coach and opponent personalities. You can also set your name and picture, and reset your rating and games.
+
+## Sharing and reading boards
+
+You can send a game or a position to someone, and bring one in.
+
+- **Share a game:** in a game review, **Share** sends the moves as text, **Share as file** sends a .pgn file, and **Share picture** sends an image of the board. In **History** you can send all your games as one file.
+- **Into the app:** in another app choose Share and pick AI Grandmaster Chess. It takes a game (text or .pgn), a position (FEN) or a picture of a board.
+- **Invite link:** the message for a friend or a daily game has a link. Tapping it opens the app with the code filled in; you still confirm.
+
+## Board from a photo or picture
+
+Open **Analyze**, then tap **Take a photo** or **From a picture**.
+
+- **Screenshots** and pictures shared from this app are read directly.
+- **Photos:** drag the four circles onto the corners of the squares, then tap **Read the board**. Hold the phone as straight above the board as you can, without glare.
+- It reads **flat** boards: a screen, a book or a printed diagram. It cannot read a real board with standing pieces; the photo is then shown so you can place the pieces yourself.
+
+A photo can be misread. Compare every piece with your photo, choose who moves, then tap **Analyze position**. If Black is at the bottom of the picture and the pieces look upside down, tap **Turn the pieces round**.
+
+A picture gives one position, not the moves that led to it. To keep a whole game, share it as a .pgn file.
 
 ## Backup and restore
 

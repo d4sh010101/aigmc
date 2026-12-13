@@ -6,7 +6,7 @@
   const T = {
     en: {
       tab: 'Analyze', title: 'Set up a position', hand: 'Move pieces', erase: 'Erase', toMove: 'To move', castling: 'Castling rights', start: 'Start position', clear: 'Clear', flip: 'Flip',
-      fromGame: 'Copy my game', fen: 'FEN (position code)', load: 'Load', copy: 'Copy', go: 'Analyze position', edit: 'Edit position', back: 'Take back', reset: 'Reset', play: 'Play from here',
+      fromGame: 'Copy my game', picLoad: 'From a picture', picCam: 'Take a photo', corners: 'Drag the four circles onto the corners of the board (the squares, not the frame).', readPhoto: 'Read the board', reading: 'Reading the board…', cancel: 'Cancel', photoExact: 'Position read from the picture code.', photoCheck: 'Read from your photo. Compare every piece with the photo before you analyze.', photoCopy: 'The pieces could not be read. Place them while looking at your photo.', picShare: 'Share picture', picTurn: 'Turn the pieces round', fen: 'FEN (position code)', load: 'Load', copy: 'Copy', go: 'Analyze position', edit: 'Edit position', back: 'Take back', reset: 'Reset', play: 'Play from here',
       thinking: 'Analyzing…', lines: 'Engine lines', coach: 'Coach', engineFail: 'The engine could not analyze this position.',
       bad: 'That is not a valid position code.', kings: 'Each side needs exactly one king.', many: 'Too many pieces for one side.', pawns: 'Pawns cannot be on the first or last rank.',
       check: 'The side that just moved cannot be in check. Change who is to move.',
@@ -16,7 +16,7 @@
     },
     es: {
       tab: 'Analizar', title: 'Prepara una posición', hand: 'Mover piezas', erase: 'Borrar', toMove: 'Juegan', castling: 'Derechos de enroque', start: 'Posición inicial', clear: 'Vaciar', flip: 'Girar',
-      fromGame: 'Copiar mi partida', fen: 'FEN (código de la posición)', load: 'Cargar', copy: 'Copiar', go: 'Analizar posición', edit: 'Editar posición', back: 'Deshacer', reset: 'Reiniciar', play: 'Jugar desde aquí',
+      fromGame: 'Copiar mi partida', picLoad: 'Desde una imagen', picCam: 'Hacer una foto', corners: 'Arrastra los cuatro círculos a las esquinas del tablero (las casillas, no el marco).', readPhoto: 'Leer el tablero', reading: 'Leyendo el tablero…', cancel: 'Cancelar', photoExact: 'Posición leída del código de la imagen.', photoCheck: 'Leída de tu foto. Compara cada pieza con la foto antes de analizar.', photoCopy: 'No se pudieron leer las piezas. Colócalas mirando tu foto.', picShare: 'Compartir imagen', picTurn: 'Girar las piezas', fen: 'FEN (código de la posición)', load: 'Cargar', copy: 'Copiar', go: 'Analizar posición', edit: 'Editar posición', back: 'Deshacer', reset: 'Reiniciar', play: 'Jugar desde aquí',
       thinking: 'Analizando…', lines: 'Líneas del motor', coach: 'Entrenador', engineFail: 'El motor no pudo analizar esta posición.',
       bad: 'Ese código de posición no es válido.', kings: 'Cada bando necesita exactamente un rey.', many: 'Demasiadas piezas en un bando.', pawns: 'No puede haber peones en la primera o la última fila.',
       check: 'El bando que acaba de jugar no puede estar en jaque. Cambia quién juega.',
@@ -82,7 +82,11 @@
       const l = L(), poss = possible();
       const brush = (p, label) => `<button type="button" data-b="${p}" class="${A.brush === p ? 'on' : ''}" aria-label="${esc(label)}">${p > 0 ? `<span class="pc ${(p >> 3) ? 'b' : 'w'}">${pieceText(prefs.pieces | 0, p)}</span>` : (p === 0 ? '✋' : '⌫')}</button>`;
       const names = ['', 'P', 'N', 'B', 'R', 'Q', 'K'];
-      host.innerHTML = `<div class="status"><span>${l.title}</span></div><div id="aBoard"></div>
+      host.innerHTML = `<div class="status"><span>${l.title}</span></div>
+        <div class="row" style="margin-top:8px"><button id="aCam">📷 ${l.picCam}</button><button id="aPic">🖼 ${l.picLoad}</button></div><input type="file" id="aPicFile" accept="image/*" hidden><input type="file" id="aCamFile" accept="image/*" capture="environment" hidden>
+        ${A.note ? `<div class="card" style="margin:8px 0 0"><b>${esc(A.note)}</b>${A.note === l.photoExact ? '' : `<p style="margin:8px 0 0"><button id="aTurn" style="width:100%">🔄 ${l.picTurn}</button></p>`}</div>` : ''}
+        ${A.photo ? `<img class="aphoto" src="${A.photo}" alt="">` : ''}
+        <div id="aBoard"></div>
         <div class="pal">${[6, 5, 4, 3, 2, 1].map((t) => brush(t, names[t])).join('')}${brush(0, l.hand)}</div>
         <div class="pal">${[14, 13, 12, 11, 10, 9].map((t) => brush(t, names[t & 7])).join('')}${brush(-1, l.erase)}</div>
         <div class="card" style="margin-top:8px"><div class="muted">${l.toMove}</div><div class="row seg" style="margin:4px 0 8px"><button data-side="0" class="${A.side === 0 ? 'on' : ''}">♔ ${l.sides[0]}</button><button data-side="1" class="${A.side === 1 ? 'on' : ''}">♚ ${l.sides[1]}</button></div>
@@ -91,7 +95,8 @@
         ${api.gameFen() ? `<p style="margin:8px 0 0"><button id="aFrom" style="width:100%">${l.fromGame}</button></p>` : ''}
         <p style="margin:8px 0"><button class="primary" id="aGo" style="width:100%">🔍 ${l.go}</button></p>
         <div class="card"><div class="muted">${l.fen}</div><input id="aFen" class="fen" value="${esc(editFen())}" autocomplete="off" autocapitalize="none" spellcheck="false">
-          <div class="row" style="margin-top:6px"><button id="aLoad">${l.load}</button><button id="aCopy">${l.copy}</button></div></div>`;
+          <div class="row" style="margin-top:6px"><button id="aLoad">${l.load}</button><button id="aCopy">${l.copy}</button></div></div>
+        <p style="margin:8px 0"><button id="aShare" style="width:100%">📤 ${l.picShare}</button></p>`;
       mountBoard($('#aBoard', host)); paint();
       host.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => { A.brush = +b.dataset.b; A.sel = -1; renderEdit(); });
       host.querySelectorAll('[data-side]').forEach((b) => b.onclick = () => { A.side = +b.dataset.side; renderEdit(); });
@@ -107,6 +112,19 @@
         loadFen(fen); A.sel = -1; renderEdit();
       };
       $('#aCopy', host).onclick = () => copyText(editFen());
+      $('#aPic', host).onclick = () => $('#aPicFile', host).click();
+      $('#aPicFile', host).onchange = (ev) => {
+        const f = ev.target.files && ev.target.files[0]; if (!f) return;
+        const reader = new FileReader(); reader.onload = () => api.fromPicture(reader.result); reader.readAsDataURL(f);
+      };
+      $('#aShare', host).onclick = () => api.sharePicture(editFen(), A.flip);
+      $('#aCam', host).onclick = () => $('#aCamFile', host).click();
+      $('#aCamFile', host).onchange = (ev) => {
+        const f = ev.target.files && ev.target.files[0]; if (!f) return;
+        const reader = new FileReader(); reader.onload = () => { api.photoRead(); fromPhoto(reader.result); }; reader.readAsDataURL(f);
+      };
+      const turn = $('#aTurn', host);                        // a picture seen from the other side: rotate the position
+      if (turn) turn.onclick = () => { const old = A.b.slice(); for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) A.b[r * 16 + f] = old[(7 - r) * 16 + 7 - f]; A.castle = 15; A.flip = !A.flip; A.sel = -1; renderEdit(); };
       $('#aGo', host).onclick = start;
     }
 
@@ -238,6 +256,20 @@
       });
     }
     const following = () => A.game.moves.length <= A.rec.moves.length && A.game.moves.every((m, i) => m === A.rec.moves[i]);
+    // a camera photo: mark the corners, straighten, read what can be read
+    function fromPhoto(src) {
+      const l = L();
+      Camera.pickCorners(host, src, { note: l.corners, cancel: l.cancel, read: l.readPhoto }, async (flat) => {
+        toast(l.reading);
+        let r = null;
+        try { r = await Picture.readFlat(flat); } catch (e) { /* nothing readable: show the photo to copy from */ }
+        A.photo = r && r.exact ? '' : flat.toDataURL('image/jpeg', 0.85, 0);
+        if (r) { loadFen(r.fen); A.flip = r.flipped; A.note = r.exact ? l.photoExact : l.photoCheck; }
+        else { A.b.fill(0); A.flip = false; A.note = l.photoCopy; }
+        A.sel = -1; A.mode = 'edit'; renderEdit(); api.scroller().scrollTop = 0;
+      }, renderEdit);
+    }
+
     function openGame(rec) {
       stop(); A.rec = rec; A.base = rec.startFen; A.game = new Game(rec.startFen);
       for (const m of rec.moves.slice(0, rec.idx)) A.game.play(m);
@@ -249,12 +281,13 @@
     return {
       label: () => L().tab,
       openGame,
+      loadPosition(fen, flip, note) { stop(); A.photo = ''; A.rec = null; A.mode = 'edit'; loadFen(fen); A.flip = !!flip; A.sel = -1; A.brush = 0; A.note = note; },
       show() {
         if (api.online()) { stop(); A.mode = 'edit'; board = null; host.innerHTML = `<div class="card">${L().onlineNo}</div>`; return; }
         draw();
         if (A.mode === 'go' && !A.lines && !A.busy) analyze();
       },
-      hide: stop,
+      hide() { stop(); A.note = ''; A.photo = ''; },
       redraw() { if (!host.hidden) this.show(); },
       /* Android back: from the analysis go back to the editor */
       back() { if (A.mode !== 'go') return false; if (A.rec) { stop(); api.backToGame(); } else edit(); return true; }

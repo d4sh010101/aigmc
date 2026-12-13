@@ -248,6 +248,63 @@
     copyText(text);
   }
 
+  /* ---------- sharing files and pictures, and taking in what others share ---------- */
+  const nativeShare = () => { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() && c.Plugins.Daily; };
+  const inviteLink = (kind, code) => RELAY_URL.replace(/^ws/, 'http') + '/' + kind + '/' + code;
+  function download(name, href) { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); }
+  async function shareAsFile(name, text) {
+    const p = nativeShare();
+    if (p) { try { await p.shareFile({ name, mime: 'text/plain', text, title: t('app') }); } catch (e) { toast(t('shareFailed')); } return; }
+    download(name, 'data:application/x-chess-pgn;charset=utf-8,' + encodeURIComponent(text));
+  }
+  async function sharePicture(fen, flipped) {
+    const css = getComputedStyle(document.body), colour = (n) => css.getPropertyValue(n).trim();
+    try {
+      const url = await Picture.draw({ fen, flipped, style: prefs.pieces | 0, light: colour('--light'), dark: colour('--dark'), title: t('app'),
+        caption: t('colourMoves', { c: colourName(fen.split(' ')[1] === 'b' ? BLACK : WHITE) }) });
+      const p = nativeShare();
+      if (p) await p.shareFile({ name: 'chess-position.png', mime: 'image/png', base64: url.split(',')[1], title: t('app') });
+      else download('chess-position.png', url);
+    } catch (e) { toast(t('shareFailed')); }
+  }
+  async function fromPicture(src) {
+    toast(t('picReading'));
+    let r = null;
+    try { r = await Picture.read(src); } catch (e) { /* not a readable picture */ }
+    if (!r || PosCoach.validate(r.fen) && r.exact) { toast(t('picNone')); return; }
+    closeSheet();
+    analysis.loadPosition(r.fen, r.flipped, r.exact ? t('picExact') : t('picCheck'));
+    showTab('analyze'); $('#views').scrollTop = 0;
+  }
+  /* text another app sent us: an invite, a position (FEN) or one or more games (PGN) */
+  function takeText(text) {
+    const s = String(text).trim(), link = /\/([jd])\/([A-Z2-9]{6})(?![A-Z0-9])/.exec(s);
+    if (link) { takeInvite((link[1] === 'd' ? 'daily:' : 'live:') + link[2]); return; }
+    if (/^([pnbrqkPNBRQK1-8]+\/){7}[pnbrqkPNBRQK1-8]+(\s+[wb](\s.*)?)?$/.test(s)) {
+      if (PosCoach.validate(s.split(/\s+/).length > 1 ? s : s + ' w - - 0 1')) { toast(t('shareNothing')); return; }
+      analysis.loadPosition(s.split(/\s+/).length > 1 ? s : s + ' w - - 0 1', false, ''); closeSheet(); showTab('analyze'); return;
+    }
+    const r = Extras.parsePgn(s, IMPORT_MAX);
+    if (!r.games.length) { toast(t('shareNothing')); return; }
+    showTab('history'); importSheet(); $('#pgnText').value = s;
+  }
+  function takeInvite(invite) {
+    const [kind, code] = String(invite).split(':');
+    if (!/^[A-Z2-9]{6}$/.test(code || '')) return;
+    closeSheet();
+    if (kind === 'daily') { daily.join(code); return; }
+    if (S.online && S.game && !S.game.over()) { toast(t('inviteBusy')); return; }
+    showTab('play'); friendSheet(); $('#fcode').value = code;
+  }
+  async function checkShared() {
+    const p = nativeShare(); if (!p || !p.consumeShared) return;
+    let r; try { r = await p.consumeShared(); } catch (e) { toast(t('shareNothing')); return; }
+    if (r.kind === 'invite') takeInvite(r.code);
+    else if (r.kind === 'text') takeText(r.text);
+    else if (r.kind === 'image') fromPicture(r.data);
+    else if (r.kind === 'big') toast(t('fileBig'));
+  }
+
   /* Drag and drop on top of tap-to-move. A drag is just "tap the piece, then tap where you let go", so every
      board (play, puzzles, daily, analyze) follows its own rules. Some screens rebuild their board after a tap,
      so the board is looked up again by id instead of keeping the old element. */
@@ -1041,7 +1098,7 @@
       <div style="text-align:center;font-size:2.2rem;font-weight:800;letter-spacing:.25em;margin:14px 0" id="olCode">${O.room}</div>
       <p class="muted" style="text-align:center" id="olStatus"></p>
       <div class="row">${O.host ? `<button id="olShare">${t('share')}</button>` : ''}<button class="danger" id="olCancel">${t('cancel')}</button></div>`, (el) => {
-      if (O.host) $('#olShare', el).onclick = () => shareText(t('shareCodeText', { code: S.online ? S.online.room : O.room }), t('app'));
+      if (O.host) $('#olShare', el).onclick = () => shareText(t('shareCodeText', { code: S.online ? S.online.room : O.room }) + '\n' + inviteLink('j', S.online ? S.online.room : O.room), t('app'));
       $('#olCancel', el).onclick = () => { leaveOnline(true); closeSheet(); };
     });
     updateWait();
@@ -1145,7 +1202,7 @@
     el.querySelectorAll('.game').forEach((n) => n.onclick = () => openReview(archive.find((e) => String(e.id) === n.dataset.id)));
     $('#impPgn', el).onclick = importSheet;
     $('#stats', el).onclick = () => showTab('stats');
-    const ex = $('#expAll', el); if (ex) ex.onclick = () => shareText(archive.map(pgnFor).join('\n'), t('app'));
+    const ex = $('#expAll', el); if (ex) ex.onclick = () => shareAsFile('chess-games.pgn', archive.map(pgnFor).join('\n'));
   }
 
   function renderStats() {
@@ -1318,7 +1375,7 @@
       if (wrong) h += `<p style="margin:0 0 10px"><button class="primary" id="rvRetry" style="width:100%">🎯 ${t('retryMine', { n: wrong })}</button></p>`;
       h += reportCard(e, first);
     }
-    h += `<div class="row" style="margin-top:10px"><button id="rvCopy">${t('copyPgn')}</button><button id="rvShare">${t('share')}</button>${e.own ? '' : `<button id="rvDel" class="danger">${t('del')}</button>`}</div>`;
+    h += `<div class="row" style="margin-top:10px"><button id="rvCopy">${t('copyPgn')}</button><button id="rvShare">${t('share')}</button>${e.own ? '' : `<button id="rvDel" class="danger">${t('del')}</button>`}</div><div class="row" style="margin-top:6px"><button id="rvFile">📄 ${t('shareFileBtn')}</button><button id="rvPic">🖼 ${t('sharePicBtn')}</button></div>`;
     el.innerHTML = h;
     R.board = makeBoard($('#rvBoard', el), null);
     const sn = R.snaps[R.idx];
@@ -1349,6 +1406,8 @@
     el.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => { stopAuto(); R.idx = +b.dataset.key; renderReview(); $('#views').scrollTop = 0; });
     $('#rvCopy', el).onclick = () => copyText(pgnFor(e));
     $('#rvShare', el).onclick = () => shareText(pgnFor(e), t('app'));
+    $('#rvFile', el).onclick = () => shareAsFile('chess-game.pgn', pgnFor(e));
+    $('#rvPic', el).onclick = () => { stopAuto(); sharePicture(fenAt(e, R.idx), e.human === 1); };
     if (!e.own) $('#rvDel', el).onclick = () => sheet(`<h2>${t('del')}</h2><p class="muted">${t('confirmDelete')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (s) => {
       $('#no', s).onclick = closeSheet;
       $('#yes', s).onclick = () => { archive = archive.filter((x) => x.id !== e.id); recalc(); closeSheet(); R.entry = null; renderAll(); showTab('history'); };
@@ -1530,11 +1589,13 @@
   $('#installBtn').onclick = installSheet;
   window.addEventListener('resize', () => { if (S.tab === 'play') renderBoardPlay(); else if (S.tab === 'review') renderReview(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { tick(); S.away = true; saveCur(); } else { S.away = false; if (S.clock) S.clock.last = Date.now(); }
+    if (document.hidden) { tick(); S.away = true; saveCur(); } else { S.away = false; if (S.clock) S.clock.last = Date.now(); checkShared(); }
   });
   setInterval(() => { if (S.game && !S.game.over()) { tick(); if (S.tab === 'play') updateClocks(); } }, 250);
 
   if (!isInstalled()) $('#installBtn').hidden = false;
+  window.__gmShared = checkShared;
+  setTimeout(checkShared, 600);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
@@ -1559,7 +1620,7 @@
   };
   const dailyBadge = () => { const n = daily.yourTurns(), b = $('#dailyBadge'); b.textContent = n; b.hidden = !n; };
   daily = Daily.init({
-    $, esc, host: $('#vDaily'), LS, makeBoard, pieceText, prefs, sheet, closeSheet, toast, shareText, cleanName, AV_RE, showTab,
+    $, esc, host: $('#vDaily'), LS, makeBoard, pieceText, prefs, sheet, closeSheet, toast, shareText, cleanName, AV_RE, showTab, invite: inviteLink,
     scroller: () => $('#views'), url: () => RELAY_URL.replace(/^ws/, 'http'), me: () => me, isBlocked, changed: () => dailyBadge(),
     avatar: (name, av) => avatarHTML(name, av),
     playerSheet: (name, pid, av, drop) => sheet(`<h2>${esc(name)}</h2><div class="meline">${avatarHTML(name, av, true)}<p class="muted" style="margin:0">${t('playerNote')}</p></div>
@@ -1576,6 +1637,8 @@
     }
   });
   analysis = Analyze.init({
+    sharePicture, fromPicture,
+    photoRead: () => { const p = nativeShare(); if (p && p.clearPhotos) p.clearPhotos().catch(() => {}); },
     $, esc, host: $('#vAnalyze'), makeBoard, pieceText, prefs, sheet, closeSheet, toast, copyText, worker: anaW, mate: MATE_CP,
     scroller: () => $('#views'),
     saved: () => { const f = LS.get('gmc2.setup', null); return f && !PosCoach.validate(f) ? f : null; },
