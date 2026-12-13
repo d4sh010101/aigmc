@@ -178,7 +178,7 @@ You can send a game or a position to someone, and bring one in.
 
 ## Share the board you are playing
 
-On the **Play** screen tap **Analyze**. The game opens in Analyze at the move you are looking at, with everything Analyze does: engine lines, the coach, stepping through the moves, playing on from there, editing the board, and **Share picture** or **Share position code**. **‹ Play board** takes you back.
+On the **Play** screen tap **Analyze**. The game opens in Analyze at the move you are looking at, with everything Analyze does: engine lines, the coach, stepping through the moves, playing on from there, editing the board, and **Share picture** or **Share position code**. **▶** plays the game by itself (speed under **Settings**). **‹ Play board** takes you back.
 
 During a game with a friend this waits until the game is over, so nobody gets engine help.
 

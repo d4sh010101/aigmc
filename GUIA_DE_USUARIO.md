@@ -178,7 +178,7 @@ Puedes enviar una partida o una posición a otra persona, y traer una.
 
 ## Comparte el tablero en juego
 
-En la pantalla **Jugar** toca **Analizar**. La partida se abre en Analizar en la jugada que estés mirando, con todo lo que hace Analizar: líneas del motor, el entrenador, avanzar y retroceder por las jugadas, seguir jugando desde ahí, editar el tablero, y **Compartir imagen** o **Compartir código**. **‹ Tablero de juego** te regresa.
+En la pantalla **Jugar** toca **Analizar**. La partida se abre en Analizar en la jugada que estés mirando, con todo lo que hace Analizar: líneas del motor, el entrenador, avanzar y retroceder por las jugadas, seguir jugando desde ahí, editar el tablero, y **Compartir imagen** o **Compartir código**. **▶** reproduce la partida sola (la velocidad está en **Ajustes**). **‹ Tablero de juego** te regresa.
 
 En una partida con un amigo esto espera hasta que termine, para que nadie reciba ayuda del motor.
 

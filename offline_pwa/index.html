@@ -79,9 +79,11 @@
     .cf, .cr { position:absolute; font-style:normal; font-size:.62rem; font-weight:700; z-index:2; pointer-events:none; opacity:.9; }
     .cf { right:3px; bottom:1px; } .cr { left:3px; top:1px; }
     .sq.light .cf, .sq.light .cr { color:var(--dark); } .sq.dark .cf, .sq.dark .cr { color:var(--light); }
-    .actions { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:4px 0 8px; }
-    .actions button { padding:8px 2px; font-size:.78rem; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .actions { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:4px 0 8px; scrollbar-width:none; }
+    .actions::-webkit-scrollbar { display:none; }
+    .actions button { flex:1 0 72px; white-space:nowrap; padding:8px 6px; font-size:.78rem; display:flex; flex-direction:column; align-items:center; gap:2px; }
     .actions button b { font-size:1.15rem; font-weight:400; }
+    @media (max-width:599px) { .actions button { flex-basis:calc((100% - 24px) / 4.5); } }   /* half a button peeks in: swipe for more */
     .status { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:9px 12px; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .foesay { display:flex; gap:9px; align-items:flex-start; margin-top:8px; border-radius:4px 14px 14px 14px; padding:8px 12px; background:var(--card); border:1px solid var(--border); font-size:.93rem; line-height:1.35; }
     .foesay i { font-style:normal; font-size:1.25rem; line-height:1.1; }

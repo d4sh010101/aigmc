@@ -153,7 +153,24 @@
       A.sel = p && (p >> 3) === pos.side && A.sel !== sq ? sq : -1;
       paint();
     }
-    function playMove(m) { A.game.play(m); A.sel = -1; analyze(); }
+    /* the game plays itself, one move every few seconds (the Settings choice), until paused or finished */
+    function halt() { clearTimeout(A.timer); A.auto = false; }
+    const seek = (k) => { A.game = new Game(A.base); for (const m of A.rec.moves.slice(0, k)) A.game.play(m); A.sel = -1; analyze(); };
+    const shared = () => { let n = 0; while (n < A.game.moves.length && A.game.moves[n] === A.rec.moves[n]) n++; return n; };
+    function tick() {
+      A.timer = setTimeout(() => {
+        if (!A.auto || !A.rec) return;
+        const next = shared() + 1;
+        if (next >= A.rec.moves.length) A.auto = false;
+        seek(next); if (A.auto) tick();
+      }, (prefs.autoSec || 1) * 1000);
+    }
+    function toggleAuto() {
+      if (A.auto) { halt(); renderGo(); return; }
+      A.auto = true;                                             // at the end: from the start again
+      seek(following() && A.game.moves.length >= A.rec.moves.length ? 0 : shared()); tick();
+    }
+    function playMove(m) { halt(); A.game.play(m); A.sel = -1; analyze(); }
 
     /* ---------- analysis ---------- */
     function start() {
@@ -213,7 +230,7 @@
       }
       // how many moves on the board are still the game's own
       let common = 0; if (A.rec) while (common < g.moves.length && g.moves[common] === A.rec.moves[common]) common++;
-      const nav = A.rec ? `<div class="navb"><button data-g="first" ${g.moves.length ? '' : 'disabled'}>|‹</button><button data-g="prev" ${g.moves.length ? '' : 'disabled'}>‹</button><button data-g="next" ${common < A.rec.moves.length ? '' : 'disabled'}>›</button><button data-g="last" ${following() && common === A.rec.moves.length ? 'disabled' : ''}>›|</button></div>
+      const nav = A.rec ? `<div class="navb five"><button data-g="first" ${g.moves.length ? '' : 'disabled'}>|‹</button><button data-g="prev" ${g.moves.length ? '' : 'disabled'}>‹</button><button id="aAuto" class="primary" aria-label="play" ${A.rec.moves.length ? '' : 'disabled'}>${A.auto ? '❚❚' : '▶'}</button><button data-g="next" ${common < A.rec.moves.length ? '' : 'disabled'}>›</button><button data-g="last" ${following() && common === A.rec.moves.length ? 'disabled' : ''}>›|</button></div>
         ${Extras.moveList(A.rec.sans, common)}` : '';
       host.innerHTML = `<div class="status"><span>${l.toPlay.replace('{s}', l.sides[pos.side])}</span><b>${esc(evalTxt)}</b></div>
         <div class="evalbar"><i style="width:${pct}%"></i></div><div id="aBoard"></div>${shareRow()}${nav}${rec}
@@ -227,17 +244,18 @@
       api.scroller().scrollTop = y;
       // the model only gets the verdict, best move, tactics and warnings (no move list), so it has less to muddle
       const on = (id, fn) => { const b = $(id, host); if (b) b.onclick = fn; };
-      const goTo = (k) => { A.game = new Game(A.base); for (const m of A.rec.moves.slice(0, k)) A.game.play(m); A.sel = -1; analyze(); };
+      const goTo = (k) => { halt(); seek(k); };
+      on('#aAuto', toggleAuto);
       on('[data-g="first"]', () => goTo(0));
-      on('[data-g="prev"]', () => { g.undo(); A.sel = -1; analyze(); });
+      on('[data-g="prev"]', () => { halt(); g.undo(); A.sel = -1; analyze(); });
       on('[data-g="next"]', () => goTo(common + 1));
       on('[data-g="last"]', () => goTo(A.rec.moves.length));
       host.querySelectorAll('.moves .mv').forEach((n) => n.onclick = () => goTo(+n.dataset.i));
       Extras.showCur(host);
-      on('#aToGame', () => { while (!following()) g.undo(); A.sel = -1; analyze(); });
+      on('#aToGame', () => { halt(); while (!following()) g.undo(); A.sel = -1; analyze(); });
       on('#aReview', leaveGame);
-      $('#aBack', host).onclick = () => { g.undo(); A.sel = -1; analyze(); };
-      $('#aReset', host).onclick = () => { A.game = new Game(A.base); A.sel = -1; analyze(); };
+      $('#aBack', host).onclick = () => { halt(); g.undo(); A.sel = -1; analyze(); };
+      $('#aReset', host).onclick = () => { halt(); A.game = new Game(A.base); A.sel = -1; analyze(); };
       $('#aFlip', host).onclick = () => { A.flip = !A.flip; paint(); };
       $('#aEdit', host).onclick = edit;
       wireShare(() => A.game.pos.fen());
@@ -245,7 +263,7 @@
         const u = A.lines[+b.dataset.l].pv[0], m = g.legal().find((x) => uci(x) === u);
         if (m) { api.scroller().scrollTop = 0; playMove(m); }
       });
-      const play = $('#aPlay', host); if (play) play.onclick = () => playSheet(A.game.pos.fen(), A.game.pos.side);
+      const play = $('#aPlay', host); if (play) play.onclick = () => { halt(); renderGo(); playSheet(A.game.pos.fen(), A.game.pos.side); };
     }
     function playSheet(fen, side) {
       const l = L(), o = { human: side, level: prefs.level };
@@ -281,7 +299,7 @@
       A.mode = 'go'; A.sel = -1; A.flip = rec.flip; A.lines = null; A.fail = false;
     }
     function leaveGame() { stop(); if (A.rec.fromPlay) api.backToPlay(); else api.backToGame(); }
-    function stop() { A.tok++; A.busy = false; worker.kill(); }
+    function stop() { halt(); A.tok++; A.busy = false; worker.kill(); }
     function edit() { stop(); if (A.rec) { loadFen(A.game.pos.fen()); A.rec = null; } A.mode = 'edit'; A.sel = -1; api.scroller().scrollTop = 0; renderEdit(); }
 
     return {
