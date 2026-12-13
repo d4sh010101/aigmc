@@ -9,6 +9,11 @@
   const GL = ['', '♟︎', '♞︎', '♝︎', '♜︎', '♛︎', '♚︎'];
   // style 0 Geometric, 1 Pixel, 2 Playful, 3 Linear (drawings in pieces.js)
   function pieceText(style, p) { return window.PIECES.svg(style | 0, p & 7, !(p >> 3)); }
+  /* the one "which piece?" chooser, used by every board in the app: queen, rook, bishop or knight */
+  function choosePromotion(cands, side, then) {
+    sheet(`<h2>${t('promoTitle')}</h2><div class="row promo">${[5, 4, 3, 2].map((p) => `<button data-p="${p}"><span class="pc ${side ? 'b' : 'w'}">${pieceText(prefs.pieces | 0, p | (side << 3))}</span><small>${esc(t('piece')[p])}</small></button>`).join('')}</div>`,
+      (el) => el.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { closeSheet(); then(cands.find((m) => mPromo(m) === +b.dataset.p)); }));
+  }
   const PV = [0, 1, 3, 3, 5, 9, 0];
 
   /* ---------- storage ---------- */
@@ -536,9 +541,8 @@
     }
   }
   function promoSheet(cands) {
-    const order = [5, 4, 3, 2];
-    sheet(`<h2>${t('promoTitle')}</h2><div class="row seg">${order.map((p) => `<button data-p="${p}" style="font-size:2rem;padding:6px">${GL[p]}<div style="font-size:.7rem">${esc(t('piece')[p])}</div></button>`).join('')}</div>`,
-      (el) => el.querySelectorAll('button').forEach((b) => b.onclick = () => { closeSheet(); doMove(cands.find((m) => mPromo(m) === +b.dataset.p), true); }));
+    const G = S.game;                                  // a flag or a resignation can end the game while choosing
+    choosePromotion(cands, G.turn, (m) => { if (S.game === G && !G.over()) doMove(m, true); });
   }
 
   /* ---------- move flow ---------- */
@@ -1639,7 +1643,7 @@
   };
   const dailyBadge = () => { const n = daily.yourTurns(), b = $('#dailyBadge'); b.textContent = n; b.hidden = !n; };
   daily = Daily.init({
-    $, esc, host: $('#vDaily'), LS, makeBoard, pieceText, prefs, sheet, closeSheet, toast, shareText, cleanName, AV_RE, showTab, invite: inviteLink,
+    choosePromotion, $, esc, host: $('#vDaily'), LS, makeBoard, pieceText, prefs, sheet, closeSheet, toast, shareText, cleanName, AV_RE, showTab, invite: inviteLink,
     scroller: () => $('#views'), url: () => RELAY_URL.replace(/^ws/, 'http'), me: () => me, isBlocked, changed: () => dailyBadge(),
     avatar: (name, av) => avatarHTML(name, av),
     playerSheet: (name, pid, av, drop) => sheet(`<h2>${esc(name)}</h2><div class="meline">${avatarHTML(name, av, true)}<p class="muted" style="margin:0">${t('playerNote')}</p></div>
@@ -1656,7 +1660,7 @@
     }
   });
   analysis = Analyze.init({
-    sharePicture, fromPicture,
+    sharePicture, fromPicture, choosePromotion,
     shareFen: (fen) => shareText(fen, t('app')),
     photoRead: () => { const p = nativeShare(); if (p && p.clearPhotos) p.clearPhotos().catch(() => {}); },
     $, esc, host: $('#vAnalyze'), makeBoard, pieceText, prefs, sheet, closeSheet, toast, copyText, worker: anaW, mate: MATE_CP,
@@ -1669,18 +1673,18 @@
     backToPlay: () => { showTab('play'); renderAll(); },
     play: (fen, human, level) => { showTab('play'); newGame({ human, level, tc: '0+0', startFen: fen }); }
   });
-  masters = Masters.init({ $, esc, host: $('#vMasters'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, toast, scroller: () => $('#views'), leave: () => showTab('puzzles'),
+  masters = Masters.init({ choosePromotion, $, esc, host: $('#vMasters'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, toast, scroller: () => $('#views'), leave: () => showTab('puzzles'),
     resources: () => { guideFrom = 'masters'; guide.pick('guide', 'pgnmentor'); showTab('guide'); },
     analyse: (game) => openReview(Object.assign({ own: true, imported: true, date: new Date().toISOString(), level: 1, tc: '0+0', reason: '', online: false }, game)),
     // score of the position after these moves, for the side then to move
     evaluate: (moves) => coachW.req({ cmd: 'analyze', startFen: Chess.START_FEN, moves, depth: 4, timeMs: 700 }).then((r) => r.score) });
-  retry = Retry.init({ $, esc, host: $('#vRetry'), makeBoard, prefs, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('review'),
+  retry = Retry.init({ choosePromotion, $, esc, host: $('#vRetry'), makeBoard, prefs, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('review'),
     // score of the position after these moves, for the side then to move
     evaluate: (startFen, moves) => coachW.req({ cmd: 'analyze', startFen, moves, depth: 4, timeMs: 900 }).then((r) => r.score) });
-  train = Train.init({ $, esc, host: $('#vTrain'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('puzzles'),
+  train = Train.init({ choosePromotion, $, esc, host: $('#vTrain'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('puzzles'),
     playDrill: (d) => { showTab('play'); newGame({ human: d.fen.split(' ')[1] === 'b' ? 1 : 0, level: 5, tc: '0+0', startFen: d.fen, drill: d.id }); } });
   guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab(guideFrom), backLabel: () => (guideFrom === 'masters' ? masters.title() : '') });
-  puzzles = Puzzles.init({ $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry() + train.entry(), openExtra: () => showTab('masters'),
+  puzzles = Puzzles.init({ choosePromotion, $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry() + train.entry(), openExtra: () => showTab('masters'),
     wireExtra: (el) => el.querySelectorAll('[data-train]').forEach((b) => b.onclick = () => { train.open(b.dataset.train); showTab('train'); }) });
   applyTheme();
   Extras.setEnabled(() => prefs.sound);

@@ -23,7 +23,7 @@
   };
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller, extra, openExtra, wireExtra } = api;
+    const { $, esc, host, makeBoard, prefs, LS, sheet, choosePromotion, closeSheet, pieceText, scroller, extra, openExtra, wireExtra } = api;
     const L = () => T[prefs.lang] || T.en;
     const st = Object.assign({ rating: 1200, tried: 0, solved: 0, streak: 0, theme: 'all', done: [], cur: null }, LS.get('gmc2.puz', {}));
     const save = () => LS.set('gmc2.puz', st);
@@ -151,9 +151,8 @@
       const cands = P.targets.filter((m) => mTo(m) === sq);
       if (P.sel >= 0 && cands.length) {
         if (cands.length > 1 && mPromo(cands[0])) {
-          sheet(`<div class="row promo">${cands.slice().sort((a, b) => mPromo(b) - mPromo(a)).map((m, i) => `<button data-i="${i}" data-u="${uci(m)}" style="font-size:2.4rem">${pieceText(prefs.pieces | 0, mPromo(m) | (P.me << 3))}</button>`).join('')}</div>`, (el) => {
-            el.querySelectorAll('[data-u]').forEach((b) => b.onclick = () => { closeSheet(); tryMove(cands.find((m) => uci(m) === b.dataset.u)); });
-          });
+          const at = P;
+          choosePromotion(cands, P.me, (m) => { if (P === at && !P.over && !(run && run.over)) tryMove(m); });
           return;
         }
         tryMove(cands[0]); return;

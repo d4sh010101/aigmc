@@ -38,7 +38,7 @@
   const newId = () => Array.from(rnd(8), (x) => x.toString(16).padStart(2, '0')).join('');
 
   function init(api) {
-    const { $, esc, host, LS, makeBoard, pieceText, prefs, sheet, closeSheet, toast, shareText, cleanName } = api;
+    const { $, esc, host, LS, makeBoard, pieceText, prefs, sheet, choosePromotion, closeSheet, toast, shareText, cleanName } = api;
     const L = () => T[prefs.lang] || T.en;
     const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
     let games = LS.get('gmc2.daily', []);
@@ -262,8 +262,7 @@
         const choose = (m) => { pending = m; sel = -1; draw(); };
         if (moves.length === 1) { choose(moves[0]); return; }
         if (moves.length > 1) {
-          sheet(`<h2>${L().promo}</h2><div class="row">${moves.map((m, i) => `<button data-p="${i}"><span class="pc ${game.pos.side ? 'b' : 'w'}" style="font-size:2.2rem">${pieceText(prefs.pieces | 0, mPromo(m) | (game.pos.side << 3))}</span></button>`).join('')}</div>`, (el) =>
-            el.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { closeSheet(); choose(moves[+b.dataset.p]); }));
+          choosePromotion(moves, game.pos.side, choose);
           return;
         }
       }

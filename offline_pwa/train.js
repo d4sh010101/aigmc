@@ -3,16 +3,16 @@
   const { Game, START_FEN, mFrom, mTo, mPromo, uci, WHITE } = root.Chess;
   const T = {
     en: { lessons: 'Lessons', endgames: 'Endgames', openings: 'Openings', back: 'Puzzles', done: '✓ Done', lessonNote: 'Short steps on the board, from the rook to the fork.', endNote: 'Play each ending against the computer at full strength. These games are not rated or kept in History.', openNote: 'Learn a line, then play your side of it from memory.',
-      step: 'Step {i} of {n}', right: 'Right!', wrong: 'Not that. Try again.', next: 'Next', finish: 'Lesson finished.', nextLesson: 'Next lesson', again: 'Start again', start: 'Play it', goalWin: 'Goal: checkmate.', goalDraw: 'Goal: draw the game.', cancel: 'Cancel',
+      step: 'Step {i} of {n}', right: 'Right!', wrong: 'Not that. Try again.', otherPiece: 'You may promote to that piece, but this step asks for another one. Try again.', next: 'Next', finish: 'Lesson finished.', nextLesson: 'Next lesson', again: 'Start again', start: 'Play it', goalWin: 'Goal: checkmate.', goalDraw: 'Goal: draw the game.', cancel: 'Cancel',
       learn: 'Learn', practise: 'Practise', white: 'White', black: 'Black', you: 'You practise {c}.', yourMove: 'Your move.', main: 'The main move is {san}.', complete: 'Line complete!', show: 'Show the move' },
     es: { lessons: 'Lecciones', endgames: 'Finales', openings: 'Aperturas', back: 'Ejercicios', done: '✓ Hecho', lessonNote: 'Pasos cortos en el tablero, de la torre al tenedor.', endNote: 'Juega cada final contra la computadora a máxima fuerza. Estas partidas no puntúan ni quedan en el Historial.', openNote: 'Aprende una línea y luego juega tu lado de memoria.',
-      step: 'Paso {i} de {n}', right: '¡Correcto!', wrong: 'Esa no. Inténtalo otra vez.', next: 'Siguiente', finish: 'Lección terminada.', nextLesson: 'Siguiente lección', again: 'Empezar de nuevo', start: 'Jugar', goalWin: 'Meta: dar jaque mate.', goalDraw: 'Meta: hacer tablas.', cancel: 'Cancelar',
+      step: 'Paso {i} de {n}', right: '¡Correcto!', wrong: 'Esa no. Inténtalo otra vez.', otherPiece: 'Puedes coronar esa pieza, pero este paso pide otra. Inténtalo otra vez.', next: 'Siguiente', finish: 'Lección terminada.', nextLesson: 'Siguiente lección', again: 'Empezar de nuevo', start: 'Jugar', goalWin: 'Meta: dar jaque mate.', goalDraw: 'Meta: hacer tablas.', cancel: 'Cancelar',
       learn: 'Aprender', practise: 'Practicar', white: 'blancas', black: 'negras', you: 'Practicas con las {c}.', yourMove: 'Tu turno.', main: 'La jugada principal es {san}.', complete: '¡Línea completa!', show: 'Ver la jugada' }
   };
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller, leave, playDrill } = api;
+    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, choosePromotion, scroller, leave, playDrill } = api;
     const D = root.TRAIN;
     const done = Object.assign({ lessons: {}, drills: {}, openings: {} }, LS.get('gmc2.train', {}));
     const save = () => LS.set('gmc2.train', done);
@@ -21,17 +21,13 @@
     const loc = (o) => o[prefs.lang] || o.en;
 
     /* ----- moving on the board (lessons and openings) ----- */
-    function pickPromotion(cands, then) {
-      sheet(`<div class="row">${cands.slice().sort((a, b) => mPromo(b) - mPromo(a)).map((m) => `<button data-u="${uci(m)}" style="font-size:2.4rem">${pieceText(prefs.pieces | 0, mPromo(m) | (P.me << 3))}</button>`).join('')}</div>`, (el) => {
-        el.querySelectorAll('[data-u]').forEach((b) => b.onclick = () => { closeSheet(); then(cands.find((m) => uci(m) === b.dataset.u)); });
-      });
-    }
     function onTap(sq) {
       if (!P || P.over || P.wait || P.g.turn !== P.me || (P.type === 'open' && !P.practise)) return;
       const cands = P.targets.filter((m) => mTo(m) === sq);
       if (P.sel >= 0 && cands.length) {
         const go = P.type === 'lesson' ? tryLesson : tryOpening;
-        if (cands.length > 1 && mPromo(cands[0])) pickPromotion(cands, go); else go(cands[0]);
+        const at = P;
+        if (cands.length > 1 && mPromo(cands[0])) choosePromotion(cands, P.me, (m) => { if (P === at && !P.over) go(m); }); else go(cands[0]);
         return;
       }
       const p = P.g.pos.b[sq];
@@ -61,7 +57,8 @@
     function tryLesson(m) {
       let ok;
       if (P.step.want === 'mate') { const g = new Game(P.step.fen); g.play(m); ok = g.reason === 'checkmate'; } else ok = P.step.want.includes(uci(m));
-      if (!ok) { P.msg = 'wrong'; P.sel = -1; P.targets = []; Extras.play('bad'); draw(); return; }
+      if (!ok) {                                        // right pawn and square, other piece: say so
+        P.msg = mPromo(m) && P.step.want !== 'mate' && P.step.want.some((u) => u.slice(0, 4) === uci(m).slice(0, 4)) ? 'otherPiece' : 'wrong'; P.sel = -1; P.targets = []; Extras.play('bad'); draw(); return; }
       play(m); P.over = true; P.msg = 'right';
       if (P.i === P.l.steps.length - 1) { done.lessons[P.l.id] = true; save(); setTimeout(() => Extras.play('good'), 200); }
       draw();
@@ -130,7 +127,7 @@
       const after = D.LESSONS[at + 1];
       host.innerHTML = head(x.lessons, `${esc(loc(l.title))} · ${fill(x.step, { i: P.i + 1, n: l.steps.length })}`)
         + `<div class="card"><p style="margin:0;line-height:1.45">${esc(loc(P.step.text))}</p></div><div id="trBoard"></div>
-        ${P.msg ? `<div class="card"><b class="${P.msg === 'wrong' ? 'neg' : 'pos'}">${x[P.msg]}${P.over && last ? ' ' + x.finish : ''}</b></div>` : ''}
+        ${P.msg ? `<div class="card"><b class="${P.msg === 'right' ? 'pos' : 'neg'}">${x[P.msg]}${P.over && last ? ' ' + x.finish : ''}</b></div>` : ''}
         ${P.over ? (last ? (after ? `<button class="primary" id="trNext" style="width:100%">${x.nextLesson}: ${esc(loc(after.title))} ›</button>` : '') : `<button class="primary" id="trNext" style="width:100%">${x.next} ›</button>`) : ''}`;
       board = makeBoard($('#trBoard', host), onTap); paint();
       $('#trBack', host).onclick = back;

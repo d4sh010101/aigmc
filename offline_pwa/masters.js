@@ -32,7 +32,7 @@
   const OWN_MAX = 20;
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller, evaluate, leave, resources, toast } = api;
+    const { $, esc, host, makeBoard, prefs, LS, sheet, choosePromotion, closeSheet, pieceText, scroller, evaluate, leave, resources, toast } = api;
     let own = LS.get('gmc2.gmown', []), temp = [];          // temp: opened without saving, forgotten when the app closes
     const at = { temp: '', own: '' };                         // the game each picker is showing
     const L = () => T[prefs.lang] || T.en;
@@ -136,8 +136,10 @@
       if (!P || P.over || P.busy || !myTurn()) return;
       const cands = P.targets.filter((m) => mTo(m) === sq);
       if (P.sel >= 0 && cands.length) {
-        const want = P.moves[P.at].m;
-        tryMove(cands.find((m) => m === want) || cands.slice().sort((a, b) => mPromo(b) - mPromo(a))[0]); return;
+        const at = P;
+        if (cands.length > 1 && mPromo(cands[0])) choosePromotion(cands, me(), (m) => { if (P === at && !P.over && !P.busy) tryMove(m); });
+        else tryMove(cands[0]);
+        return;
       }
       const p = P.pos.pos.b[sq];
       if (p && (p >> 3) === me()) { P.sel = sq; P.targets = P.pos.legal().filter((m) => mFrom(m) === sq); }

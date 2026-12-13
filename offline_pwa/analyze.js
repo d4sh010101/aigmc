@@ -27,7 +27,7 @@
   };
 
   function init(api) {
-    const { $, esc, host, makeBoard, pieceText, prefs, sheet, closeSheet, toast, copyText, worker, mate } = api;
+    const { $, esc, host, makeBoard, pieceText, prefs, sheet, choosePromotion, closeSheet, toast, copyText, worker, mate } = api;
     const L = () => T[prefs.lang] || T.en;
     const A = { b: new Int8Array(128), side: WHITE, castle: 15, mode: 'edit', brush: 0, sel: -1, flip: false, base: '', game: null, rec: null, lines: null, threat: null, tok: 0, busy: false, fail: false };
     let board = null;
@@ -145,8 +145,8 @@
         const moves = g.find(A.sel, sq);
         if (moves.length === 1) { playMove(moves[0]); return; }
         if (moves.length > 1) {
-          sheet(`<h2>${L().promo}</h2><div class="row">${moves.map((m, i) => `<button data-p="${i}"><span class="pc ${pos.side ? 'b' : 'w'}" style="font-size:2.2rem">${pieceText(prefs.pieces | 0, mPromo(m) | (pos.side << 3))}</span></button>`).join('')}</div>`, (el) =>
-            el.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { closeSheet(); playMove(moves[+b.dataset.p]); }));
+          const at = A.game, fen = at.pos.fen();
+          choosePromotion(moves, pos.side, (m) => { if (A.game === at && at.pos.fen() === fen) playMove(m); });
           return;
         }
       }

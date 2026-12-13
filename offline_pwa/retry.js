@@ -9,7 +9,7 @@
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, sheet, closeSheet, pieceText, scroller, evaluate, leave } = api;
+    const { $, esc, host, makeBoard, prefs, sheet, choosePromotion, closeSheet, pieceText, scroller, evaluate, leave } = api;
     let list = [], startFen = '', moves = [], P = null, board = null, visible = false, token = 0, solved = 0;
     const t = () => T[prefs.lang] || T.en;
 
@@ -49,9 +49,8 @@
       const cands = P.targets.filter((m) => mTo(m) === sq);
       if (P.sel >= 0 && cands.length) {
         if (cands.length > 1 && mPromo(cands[0])) {
-          sheet(`<div class="row">${cands.slice().sort((a, b) => mPromo(b) - mPromo(a)).map((m) => `<button data-u="${uci(m)}" style="font-size:2.4rem">${pieceText(prefs.pieces | 0, mPromo(m) | (P.me << 3))}</button>`).join('')}</div>`, (el) => {
-            el.querySelectorAll('[data-u]').forEach((b) => b.onclick = () => { closeSheet(); tryMove(cands.find((m) => uci(m) === b.dataset.u)); });
-          });
+          const at = P;
+          choosePromotion(cands, P.me, (m) => { if (P === at && !P.over) tryMove(m); });
           return;
         }
         tryMove(cands[0]); return;
