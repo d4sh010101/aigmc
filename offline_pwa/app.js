@@ -1120,6 +1120,7 @@
 
   /* ---------- review / post-mortem ---------- */
   let analysis = null, daily = null, puzzles = null, masters = null, guide = null;
+  let guideFrom = 'settings';   // where the guide's back button returns to
   const R = { entry: null, snaps: [], idx: 0, rows: null, info: null, board: null, accW: 0, accB: 0 };
   /* the reviewed game played automatically, at the speed set in Settings */
   let autoT = 0;
@@ -1307,8 +1308,8 @@
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p><p class="muted">${t('aboutLicense')}</p><p class="muted"><a href="${SOURCE_URL}" target="_blank" rel="noopener" style="color:var(--accent,#34d399)">${esc(SOURCE_URL)}</a></p></div>
       <div class="card"><button class="danger" id="sReset" style="width:100%">${t('settingsReset')}</button></div>`;
     engineW.warm().then((ok) => { const n = $('#engState'); if (n) n.textContent = ok ? t('engineSF') : t('engineOwn'); });
-    $('#sGuide', el).onclick = () => { guide.pick('guide'); showTab('guide'); };
-    $('#sRules', el).onclick = () => { guide.pick('rules'); showTab('guide'); };
+    $('#sGuide', el).onclick = () => { guideFrom = 'settings'; guide.pick('guide'); showTab('guide'); };
+    $('#sRules', el).onclick = () => { guideFrom = 'settings'; guide.pick('rules'); showTab('guide'); };
     el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { prefs.lang = b.dataset.l; I18N.setLang(prefs.lang); savePrefs(); applyLang(); renderSettings(); });
     pieceCarousel(el.querySelector('#pCar'));
     el.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { prefs.theme = +b.dataset.th; savePrefs(); applyTheme(); renderSettings(); renderBoardPlay(); });
@@ -1334,7 +1335,7 @@
     S.tab = tab;
     if (tab !== 'review') stopAuto();
     for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['masters', '#vMasters'], ['guide', '#vGuide'], ['daily', '#vDaily'], ['settings', '#vSettings']]) $(id).hidden = k !== tab;
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? 'settings' : tab)));
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? (guideFrom === 'masters' ? 'puzzles' : 'settings') : tab)));
     if (tab === 'history') renderHistory();
     if (tab === 'settings') renderSettings();
     if (tab === 'play') renderAll();
@@ -1344,6 +1345,7 @@
     if (tab === 'masters') masters.show(); else masters.hide();
     if (tab === 'guide') guide.show(); else guide.hide();
     $('#views').scrollTop = 0;
+    if (tab === 'guide') guide.jump();          // open at the section asked for
   }
   function applyLang() {
     document.documentElement.lang = prefs.lang;
@@ -1413,7 +1415,7 @@
     if (S.tab === 'review') { leaveReview(); return 'handled'; }
     if (S.tab === 'analyze' && analysis.back()) return 'handled';
     if (S.tab === 'daily' && daily.back()) return 'handled';
-    if (S.tab === 'guide') { showTab('settings'); return 'handled'; }
+    if (S.tab === 'guide') { showTab(guideFrom); return 'handled'; }
     if (S.tab === 'masters') { if (!masters.back()) showTab('puzzles'); return 'handled'; }
     if (S.tab !== 'play') { showTab('play'); return 'handled'; }
     if (S.view >= 0) { S.view = -1; renderAll(); return 'handled'; }
@@ -1448,10 +1450,11 @@
     play: (fen, human, level) => { showTab('play'); newGame({ human, level, tc: '0+0', startFen: fen }); }
   });
   masters = Masters.init({ $, esc, host: $('#vMasters'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, toast, scroller: () => $('#views'), leave: () => showTab('puzzles'),
+    resources: () => { guideFrom = 'masters'; guide.pick('guide', 'pgnmentor'); showTab('guide'); },
     analyse: (game) => openReview(Object.assign({ own: true, imported: true, date: new Date().toISOString(), level: 1, tc: '0+0', reason: '', online: false }, game)),
     // score of the position after these moves, for the side then to move
     evaluate: (moves) => coachW.req({ cmd: 'analyze', startFen: Chess.START_FEN, moves, depth: 4, timeMs: 700 }).then((r) => r.score) });
-  guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab('settings') });
+  guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab(guideFrom), backLabel: () => (guideFrom === 'masters' ? masters.title() : '') });
   puzzles = Puzzles.init({ $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry(), openExtra: () => showTab('masters') });
   applyTheme();
   Extras.setEnabled(() => prefs.sound);

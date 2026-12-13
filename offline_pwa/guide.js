@@ -139,19 +139,24 @@
 
   function init(api) {
     const { $, esc, host, prefs, scroller, leave } = api;
-    let visible = false, doc = 'guide';
+    let visible = false, doc = 'guide', find = '';
     const rich = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
       .replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     function draw() {
       if (!visible) return;
       const ui = GUIDE[prefs.lang] || GUIDE.en, g = doc === 'rules' ? RULES[prefs.lang] || RULES.en : ui;
-      host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="ugBack" style="flex:0 0 auto">‹ ${ui.back}</button><b style="text-align:right">${g.title}</b></div>
+      host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="ugBack" style="flex:0 0 auto">‹ ${(api.backLabel && api.backLabel()) || ui.back}</button><b style="text-align:right">${g.title}</b></div>
         <div class="card guide"><h3>${ui.contents}</h3>${g.sections.map(([h], i) => `<button type="button" class="ugtoc" data-i="${i}">${esc(h)}</button>`).join('')}</div>`
         + g.sections.map(([h, body], i) => `<div class="card guide" id="ug${i}"><h3>${esc(h)}</h3>${body.map((x) => (Array.isArray(x) ? `<ul>${x.map((li) => `<li>${rich(li)}</li>`).join('')}</ul>` : `<p>${rich(x)}</p>`)).join('')}</div>`).join('');
       $('#ugBack', host).onclick = leave;
       host.querySelectorAll('.ugtoc').forEach((b) => b.onclick = () => $('#ug' + b.dataset.i, host).scrollIntoView({ block: 'start', behavior: 'smooth' }));
     }
-    return { pick(name) { doc = name; }, show() { visible = true; draw(); scroller().scrollTop = 0; }, hide() { visible = false; }, redraw: draw };
+    // pick(name, text): which document to show, and the section to open at (the first one containing text)
+    function jump() {
+      const g = GUIDE[prefs.lang] || GUIDE.en, i = find ? g.sections.findIndex(([, body]) => JSON.stringify(body).includes(find)) : -1;
+      if (i >= 0) $('#ug' + i, host).scrollIntoView({ block: 'start' });
+    }
+    return { pick(name, text) { doc = name; find = text || ''; }, show() { visible = true; draw(); scroller().scrollTop = 0; }, jump, hide() { visible = false; }, redraw: draw };
   }
 
   root.Guide = { init };

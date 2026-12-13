@@ -12,7 +12,7 @@
       second: 'Found it: {m}.', strong: 'Your move {a} looks about as good to the engine. The move played was {m}.', shown: 'The move played was {m}.',
       show: 'Show the move', score: 'Score', move: 'Move {n}', over: 'End of the game', done: 'You scored {p}%', points: '{a} of {b} points', restart: 'Start again',
       start: 'Press › to begin.', turn: 'Your move.',
-      add: 'Open a game from a file', addNote: 'Choose a PGN file, or paste the game below. Save it to keep it in your list (up to {n}, on this phone only), or play it without saving.', file: 'Choose a file', nameIt: 'Name (optional)', ana: 'Analyze', addBtn: 'Save', once: 'Play without saving', keep: 'Save', notSaved: 'Not saved (gone when you close the app)', saved: 'Saved', cancel: 'Cancel',
+      add: 'Open a game from a file', resources: 'See User Guide for game resources', addNote: 'Choose a PGN file, or paste the game below. Save it to keep it in your list (up to {n}, on this phone only), or play it without saving.', file: 'Choose a file', nameIt: 'Name (optional)', ana: 'Analyze', addBtn: 'Save', once: 'Play without saving', keep: 'Save', notSaved: 'Not saved (gone when you close the app)', saved: 'Saved', cancel: 'Cancel',
       yours: 'Your games', added: '{n} added', bad: '{n} could not be read', none: 'No game could be read.', big: 'That file is too big.', full: 'You already have {n} games. Delete one first.',
       del: 'Delete', delAsk: 'Delete this game?', guessW: 'Guess White', guessB: 'Guess Black', from: 'Guessing from move {n}.', thinking: 'Checking your move…', result: 'Result {r}'
     },
@@ -23,7 +23,7 @@
       second: 'La encontraste: {m}.', strong: 'Tu jugada {a} le parece casi igual de buena al motor. Se jugó {m}.', shown: 'Se jugó {m}.',
       show: 'Ver la jugada', score: 'Puntos', move: 'Jugada {n}', over: 'Fin de la partida', done: 'Has sacado {p}%', points: '{a} de {b} puntos', restart: 'Empezar de nuevo',
       start: 'Pulsa › para empezar.', turn: 'Te toca.',
-      add: 'Abrir una partida desde un archivo', addNote: 'Elige un archivo PGN o pega la partida abajo. Guárdala para tenerla en tu lista (hasta {n}, solo en este teléfono) o juégala sin guardar.', file: 'Elegir archivo', nameIt: 'Nombre (opcional)', ana: 'Analizar', addBtn: 'Guardar', once: 'Jugar sin guardar', keep: 'Guardar', notSaved: 'Sin guardar (desaparecen al cerrar la app)', saved: 'Guardada', cancel: 'Cancelar',
+      add: 'Abrir una partida desde un archivo', resources: 'Ver en la Guía de usuario dónde conseguir partidas', addNote: 'Elige un archivo PGN o pega la partida abajo. Guárdala para tenerla en tu lista (hasta {n}, solo en este teléfono) o juégala sin guardar.', file: 'Elegir archivo', nameIt: 'Nombre (opcional)', ana: 'Analizar', addBtn: 'Guardar', once: 'Jugar sin guardar', keep: 'Guardar', notSaved: 'Sin guardar (desaparecen al cerrar la app)', saved: 'Guardada', cancel: 'Cancelar',
       yours: 'Tus partidas', added: '{n} añadidas', bad: '{n} no se pudieron leer', none: 'No se pudo leer ninguna partida.', big: 'Ese archivo es demasiado grande.', full: 'Ya tienes {n} partidas. Borra una primero.',
       del: 'Borrar', delAsk: '¿Borrar esta partida?', guessW: 'Adivinar blancas', guessB: 'Adivinar negras', from: 'Adivinas desde la jugada {n}.', thinking: 'Comprobando tu jugada…', result: 'Resultado {r}'
     }
@@ -32,7 +32,7 @@
   const OWN_MAX = 20;
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller, evaluate, leave, toast } = api;
+    const { $, esc, host, makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller, evaluate, leave, resources, toast } = api;
     let own = LS.get('gmc2.gmown', []), temp = [];          // temp: opened without saving, forgotten when the app closes
     const at = { temp: '', own: '' };                         // the game each picker is showing
     const L = () => T[prefs.lang] || T.en;
@@ -243,7 +243,7 @@
     function drawList() {
       const t = L();
       host.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button id="gmBack" style="flex:0 0 auto">‹ ${t.back}</button><b style="text-align:right">${t.title}</b></div>
-        <p class="muted">${t.sub}</p>` + root.MASTERS.map((g) => `<div class="card gmcard">
+        <p class="muted">${t.sub}</p><p style="margin:0 0 10px"><a href="#" id="gmRes" class="gmres">📖 ${t.resources} ›</a></p>` + root.MASTERS.map((g) => `<div class="card gmcard">
           <b>${esc(loc(g.title))}</b><div class="muted">${esc(g.white)} – ${esc(g.black)} · ${esc(loc(g.place))} ${g.year}</div>
           <p>${esc(loc(g.intro))}</p>
           <div class="muted">${fill(t.as, { c: g.side === 'w' ? t.white : t.black, n: g.from })}${best[g.id] != null ? ` · <span class="pos">${fill(t.best, { p: best[g.id] })}</span>` : ''}</div>
@@ -253,6 +253,7 @@
         + (own.length ? `<h3 id="gmYours">${t.yours}</h3>` + wheel('own', own, t) : '');
       $('#gmBack', host).onclick = leave;
       $('#gmAdd', host).onclick = addSheet;
+      $('#gmRes', host).onclick = (e) => { e.preventDefault(); resources(); };
       wireWheel('temp', temp); wireWheel('own', own);
       host.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => removeSheet(b.dataset.del));
       host.querySelectorAll('[data-ana]').forEach((b) => b.onclick = () => analyseGame(b.dataset.ana));
