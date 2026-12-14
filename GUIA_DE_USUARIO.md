@@ -129,8 +129,9 @@ En **Ejercicios**, encuentra la mejor jugada. Elige un tema, como tenedor, clava
 Los tres botones están arriba en **Ejercicios**.
 
 - **Lecciones:** pasos cortos en el tablero, desde cómo se mueven las piezas hasta el jaque mate y el tenedor.
-- **Finales:** juega un final preparado contra la computadora a máxima fuerza, como el mate con torre. Queda hecho cuando cumples la meta. Estas partidas no puntúan ni quedan en el Historial.
-- **Aperturas:** 14 aperturas conocidas. Recorre las jugadas con **Aprender** y luego juega tu lado de memoria con **Practicar**.
+- **Finales:** juega un final preparado contra la computadora a máxima fuerza, como el mate con torre. Queda hecho cuando cumples la meta desde el principio. Estas partidas no puntúan ni quedan en el Historial. Hay 13 finales, desde el mate de dama hasta el de alfil y caballo, agrupados en Principiante, Intermedio y Avanzado.
+- **Ver cómo se hace:** antes de jugar un final, mira el método jugada a jugada, con notas cortas. Usa las flechas o ▶, y toca **Probar desde aquí** para jugar desde la posición en pantalla (solo práctica; no marca el final como hecho).
+- **Aperturas:** 14 aperturas conocidas, cada una con tres líneas: la principal y dos alternativas frecuentes. Elige una línea arriba, recórrela con **Aprender** (cada jugada trae una razón corta) y luego juega tu lado de memoria con **Practicar**. **Todas las líneas**, en Practicar, deja que la computadora elija, así que tienes que responder a lo que juegue. Una apertura queda hecha cuando practicas todas sus líneas; la lista muestra cuántas llevas. Cuando la línea está completa, **Seguir jugando** continúa la partida contra la computadora con la fuerza que elijas; no puntúa ni queda en el Historial. La app pregunta antes si ya tienes una partida en curso.
 
 ## Partidas famosas
 

@@ -1,0 +1,541 @@
+# Opening lines and the reason under each move. Built into offline_pwa/train-data.js by tools/build_openings.py.
+# == opening | line | name EN | name ES | moves shared with the main line
+# move | reason EN | reason ES
+
+== italian|main|Quiet Italian|Italiana tranquila|0
+e4|Takes the centre and opens lines for the queen and a bishop.|Toma el centro y abre líneas para la dama y un alfil.
+e5|Black takes an equal share of the centre.|Las negras toman su parte del centro.
+Nf3|Develops a knight and attacks the e5 pawn.|Desarrolla un caballo y ataca el peón de e5.
+Nc6|Defends e5 and develops.|Defiende e5 y se desarrolla.
+Bc4|The bishop aims at f7, the weakest point near the black king.|El alfil apunta a f7, el punto más débil junto al rey negro.
+Bc5|Black does the same, aiming at f2.|Las negras hacen lo mismo y apuntan a f2.
+c3|Prepares d4, to build a big pawn centre.|Prepara d4 para formar un gran centro de peones.
+Nf6|Develops and attacks the e4 pawn.|Se desarrolla y ataca el peón de e4.
+d3|Defends e4 and opens the way for the other bishop. The calm choice.|Defiende e4 y abre paso al otro alfil. La opción tranquila.
+d6|Supports e5 and opens the way for the c8 bishop.|Sostiene e5 y abre paso al alfil de c8.
+O-O|The king goes to safety and the rook comes towards the centre.|El rey se pone a salvo y la torre se acerca al centro.
+O-O|Black’s king is safe too. Now the slow fight for the centre begins.|El rey negro también está a salvo. Empieza la lenta lucha por el centro.
+
+== italian|twoknights|Two Knights|Dos caballos|5
+Nf6|Black attacks e4 at once instead of copying the bishop move.|Las negras atacan e4 enseguida en lugar de copiar la jugada del alfil.
+d3|Calmly defends e4.|Defiende e4 con calma.
+Be7|A safe square for the bishop, avoiding early tactics.|Una casilla segura para el alfil, sin tácticas tempranas.
+O-O|King safety first.|Primero, la seguridad del rey.
+O-O|Black also gets the king out of the centre.|Las negras también sacan el rey del centro.
+Re1|The rook backs up the e4 pawn.|La torre respalda el peón de e4.
+d6|Holds e5 firmly and frees the c8 bishop.|Sostiene e5 con firmeza y libera el alfil de c8.
+
+== italian|hungarian|Hungarian Defence|Defensa húngara|5
+Be7|A cautious move: the bishop stays at home, out of reach of tricks.|Una jugada prudente: el alfil se queda cerca, lejos de trucos.
+d4|With Black playing quietly, White strikes in the centre at once.|Como las negras juegan con calma, las blancas golpean el centro enseguida.
+d6|Black holds on to e5 instead of trading.|Las negras sostienen e5 en lugar de cambiar.
+d5|Gains space and drives the knight back.|Gana espacio y hace retroceder al caballo.
+Nb8|The knight goes home, to come out again by d7.|El caballo vuelve a casa para salir de nuevo por d7.
+Bd3|The bishop drops back to defend e4.|El alfil retrocede para defender e4.
+Nf6|Develops and attacks e4.|Se desarrolla y ataca e4.
+
+== ruy|main|Closed Ruy Lopez|Española cerrada|0
+e4|Takes the centre and opens lines for the queen and a bishop.|Toma el centro y abre líneas para la dama y un alfil.
+e5|Black takes an equal share of the centre.|Las negras toman su parte del centro.
+Nf3|Develops a knight and attacks the e5 pawn.|Desarrolla un caballo y ataca el peón de e5.
+Nc6|Defends e5 and develops.|Defiende e5 y se desarrolla.
+Bb5|Puts pressure on the knight that defends e5.|Presiona al caballo que defiende e5.
+a6|Asks the bishop what it wants to do.|Le pregunta al alfil qué quiere hacer.
+Ba4|Keeps the pressure on the knight.|Mantiene la presión sobre el caballo.
+Nf6|Develops and attacks e4.|Se desarrolla y ataca e4.
+O-O|White castles. If Black takes on e4, White can win the pawn back.|Las blancas enrocan. Si las negras toman en e4, se puede recuperar el peón.
+Be7|Shields the king and gets ready to castle.|Protege al rey y se prepara para enrocar.
+Re1|Now e4 is defended, so taking on c6 and then e5 is a real threat.|Ahora e4 está defendido, así que tomar en c6 y luego e5 es una amenaza real.
+b5|Drives the bishop away and removes that threat.|Echa al alfil y quita esa amenaza.
+Bb3|The bishop is safe and now aims at f7.|El alfil queda a salvo y ahora apunta a f7.
+d6|Supports e5 and frees the c8 bishop.|Sostiene e5 y libera el alfil de c8.
+
+== ruy|berlin|Berlin Defence|Defensa berlinesa|5
+Nf6|The Berlin: Black attacks e4 at once.|La berlinesa: las negras atacan e4 enseguida.
+O-O|White castles and leaves the e4 pawn to be taken.|Las blancas enrocan y dejan que tomen el peón de e4.
+Nxe4|Black accepts.|Las negras aceptan.
+d4|Opens the centre while Black’s king is still there.|Abre el centro mientras el rey negro sigue allí.
+Nd6|The knight steps back and attacks the bishop.|El caballo retrocede y ataca al alfil.
+Bxc6|White gives up the bishop for the knight.|Las blancas entregan el alfil por el caballo.
+dxc6|Black takes back, opening lines for the queen and a bishop.|Las negras recuperan y abren líneas para la dama y un alfil.
+dxe5|Wins back the pawn and attacks the knight on d6.|Recupera el peón y ataca el caballo de d6.
+Nf5|The knight finds a safe, active square.|El caballo encuentra una casilla segura y activa.
+Qxd8+|Trades queens, so Black has to take back with the king.|Cambia las damas y obliga al rey negro a recuperar.
+Kxd8|Black can no longer castle, but keeps the two bishops.|Las negras ya no pueden enrocar, pero conservan la pareja de alfiles.
+
+== ruy|exchange|Exchange Variation|Variante del cambio|6
+Bxc6|White trades at once to double Black’s pawns.|Las blancas cambian enseguida para doblar los peones negros.
+dxc6|Takes with the d-pawn, opening lines for the queen and bishop.|Toma con el peón de d y abre líneas para la dama y el alfil.
+O-O|Castles. Now White really does threaten to take on e5.|Enroca. Ahora sí amenaza tomar en e5.
+f6|Defends e5 with a pawn.|Defiende e5 con un peón.
+d4|Opens the centre.|Abre el centro.
+exd4|Black trades in the centre.|Las negras cambian en el centro.
+Nxd4|White has the healthier pawns on the king’s side.|Las blancas quedan con mejores peones en el flanco de rey.
+c5|Chases the knight and gains space.|Echa al caballo y gana espacio.
+
+== scotch|main|Mieses line|Línea Mieses|0
+e4|Takes the centre and opens lines for the queen and a bishop.|Toma el centro y abre líneas para la dama y un alfil.
+e5|Black takes an equal share of the centre.|Las negras toman su parte del centro.
+Nf3|Develops a knight and attacks the e5 pawn.|Desarrolla un caballo y ataca el peón de e5.
+Nc6|Defends e5 and develops.|Defiende e5 y se desarrolla.
+d4|Opens the centre at once.|Abre el centro enseguida.
+exd4|Black takes, rather than let White press on e5.|Las negras toman, antes que dejar presionar e5.
+Nxd4|The knight takes back and stands well in the centre.|El caballo recupera y queda bien en el centro.
+Nf6|Develops and attacks e4.|Se desarrolla y ataca e4.
+Nxc6|Trades knights so that e5 can follow.|Cambia caballos para poder jugar e5.
+bxc6|Takes back towards the centre.|Recupera hacia el centro.
+e5|Pushes at the knight before Black settles.|Empuja al caballo antes de que las negras se ordenen.
+Qe7|Pins the e5 pawn to the white king, so it cannot take the knight.|Clava el peón de e5 contra el rey blanco: ya no puede tomar el caballo.
+Qe2|Steps in front of the king, freeing the pawn again.|Se pone delante del rey y libera de nuevo el peón.
+Nd5|The knight jumps to a strong square in the middle.|El caballo salta a una casilla fuerte en el centro.
+
+== scotch|classical|Classical: 4...Bc5|Clásica: 4...Ac5|7
+Bc5|Develops with an attack on the knight on d4.|Se desarrolla atacando el caballo de d4.
+Be3|Defends the knight and develops.|Defiende el caballo y se desarrolla.
+Qf6|Piles up on d4.|Aumenta la presión sobre d4.
+c3|Gives d4 another defender.|Da a d4 otro defensor.
+Nge7|Develops the other knight without blocking the queen.|Desarrolla el otro caballo sin estorbar a la dama.
+Bc4|Brings out the bishop, aiming at f7.|Saca el alfil apuntando a f7.
+
+== scotch|d6|3...d6|3...d6|5
+d6|Black tries to hold e5 with a pawn.|Las negras intentan sostener e5 con un peón.
+dxe5|White trades in the centre.|Las blancas cambian en el centro.
+dxe5|Black takes back.|Las negras recuperan.
+Qxd8+|Trading queens catches the black king in the centre.|Cambiar damas deja al rey negro en el centro.
+Kxd8|The king takes, so the knight keeps guarding e5.|Toma el rey para que el caballo siga defendiendo e5.
+Bc4|Attacks f7 and gains time.|Ataca f7 y gana tiempo.
+Be6|Blocks the bishop’s path to f7.|Tapa el camino del alfil hacia f7.
+Bxe6|Trades, to leave Black with doubled pawns.|Cambia para dejar peones doblados a las negras.
+fxe6|Black takes back; the e-pawns are doubled.|Las negras recuperan; quedan peones doblados en la columna e.
+
+== kingsgambit|main|Kieseritzky|Kieseritzky|0
+e4|Takes the centre and opens lines for the queen and a bishop.|Toma el centro y abre líneas para la dama y un alfil.
+e5|Black takes an equal share of the centre.|Las negras toman su parte del centro.
+f4|Offers a pawn to pull Black’s pawn from the centre and open the f-file.|Ofrece un peón para sacar el peón negro del centro y abrir la columna f.
+exf4|Black accepts the gambit.|Las negras aceptan el gambito.
+Nf3|Develops and stops the check on h4.|Se desarrolla e impide el jaque en h4.
+g5|Protects the extra pawn on f4.|Protege el peón de más en f4.
+h4|Hits the pawn chain before Black can fix it.|Golpea la cadena de peones antes de que se asiente.
+g4|Pushes on and attacks the knight.|Avanza y ataca al caballo.
+Ne5|The knight jumps into the centre.|El caballo salta al centro.
+Nf6|Develops and attacks e4.|Se desarrolla y ataca e4.
+Bc4|Aims at f7, together with the knight.|Apunta a f7, junto con el caballo.
+d5|Blocks the bishop’s path to f7 and hits back in the centre.|Tapa el camino del alfil hacia f7 y contraataca en el centro.
+
+== kingsgambit|declined|Declined: 2...Bc5|Rehusado: 2...Ac5|3
+Bc5|Declines. Taking e5 now would allow a strong queen check on h4.|Rehúsa. Tomar en e5 ahora permitiría un fuerte jaque de dama en h4.
+Nf3|Develops and covers h4.|Se desarrolla y cubre h4.
+d6|Defends e5 and frees the c8 bishop.|Defiende e5 y libera el alfil de c8.
+c3|Prepares d4 to hit the bishop.|Prepara d4 para atacar al alfil.
+Nf6|Develops and attacks e4.|Se desarrolla y ataca e4.
+d4|Takes the centre and gains time on the bishop.|Toma el centro y gana tiempo sobre el alfil.
+exd4|Black trades in the centre.|Las negras cambian en el centro.
+cxd4|White keeps two central pawns side by side.|Las blancas quedan con dos peones centrales juntos.
+Bb6|The bishop drops back but still watches d4.|El alfil retrocede pero sigue vigilando d4.
+Nc3|Develops and defends e4.|Se desarrolla y defiende e4.
+
+== kingsgambit|falkbeer|Falkbeer: 2...d5|Falkbeer: 2...d5|3
+d5|Black strikes back in the centre instead of taking.|Las negras contraatacan en el centro en lugar de tomar.
+exd5|White takes. Taking e5 instead would lose to a queen check on h4.|Las blancas toman aquí. Tomar en e5 perdería por un jaque de dama en h4.
+e4|The pawn advances and keeps the knight out of f3.|El peón avanza e impide que el caballo vaya a f3.
+d3|Challenges that pawn at once.|Desafía ese peón enseguida.
+Nf6|Develops and supports e4.|Se desarrolla y apoya e4.
+dxe4|White removes the advanced pawn.|Las blancas eliminan el peón avanzado.
+Nxe4|The knight takes back and sits strongly in the centre.|El caballo recupera y queda fuerte en el centro.
+Nf3|Develops and stops the queen check.|Se desarrolla e impide el jaque de dama.
+Bc5|Aims at f2 and makes it hard for White to castle short.|Apunta a f2 y dificulta el enroque corto blanco.
+Qe2|Pins the knight against the black king.|Clava el caballo contra el rey negro.
+Bf5|Defends the knight.|Defiende el caballo.
+
+== qgd|main|Declined: 2...e6|Rehusado: 2...e6|0
+d4|Takes space in the centre; the queen already protects this pawn.|Gana espacio en el centro; la dama ya protege este peón.
+d5|Black answers in the centre.|Las negras responden en el centro.
+c4|Attacks d5 from the side, offering a pawn Black cannot easily keep.|Ataca d5 de flanco y ofrece un peón difícil de conservar.
+e6|Declines the pawn and supports d5.|Rehúsa el peón y sostiene d5.
+Nc3|Adds pressure on d5.|Suma presión sobre d5.
+Nf6|Defends d5 and develops.|Defiende d5 y se desarrolla.
+Bg5|Pins the knight that defends d5.|Clava el caballo que defiende d5.
+Be7|Breaks the pin.|Deshace la clavada.
+e3|Opens the way for the f1 bishop and supports d4.|Abre paso al alfil de f1 y sostiene d4.
+O-O|The black king is safe.|El rey negro está a salvo.
+Nf3|Develops and controls e5.|Se desarrolla y controla e5.
+h6|Asks the bishop to decide.|Obliga al alfil a decidir.
+Bh4|Keeps the bishop on the same line.|Mantiene el alfil en la misma diagonal.
+b6|Prepares ...Bb7, to find a home for the c8 bishop.|Prepara ...Ab7 para dar sitio al alfil de c8.
+
+== qgd|accepted|Accepted: 2...dxc4|Aceptado: 2...dxc4|3
+dxc4|Black takes the pawn, giving up the centre for now.|Las negras toman el peón y ceden el centro por ahora.
+Nf3|Develops and stops ...e5.|Se desarrolla e impide ...e5.
+Nf6|Develops.|Se desarrolla.
+e3|Gets ready to take the pawn back with the bishop.|Se prepara para recuperar el peón con el alfil.
+e6|Opens the way for the dark-squared bishop.|Abre paso al alfil de casillas negras.
+Bxc4|White has the pawn back.|Las blancas recuperan el peón.
+c5|Black strikes at d4.|Las negras golpean d4.
+O-O|King safety first.|Primero, la seguridad del rey.
+a6|Prepares ...b5 to gain space on the queen’s side.|Prepara ...b5 para ganar espacio en el flanco de dama.
+
+== qgd|slav|Slav set-up: 2...c6|Esquema eslavo: 2...c6|3
+c6|Supports d5 without shutting in the c8 bishop.|Sostiene d5 sin encerrar el alfil de c8.
+Nf3|Develops.|Se desarrolla.
+Nf6|Develops and defends d5.|Se desarrolla y defiende d5.
+Nc3|More pressure on d5.|Más presión sobre d5.
+e6|Now d5 is very solid.|Ahora d5 queda muy sólido.
+e3|Protects c4 and opens the way for the bishop.|Protege c4 y abre paso al alfil.
+Nbd7|Develops and supports ...e5 or ...c5.|Se desarrolla y apoya ...e5 o ...c5.
+Bd3|The bishop goes to an active square.|El alfil va a una casilla activa.
+dxc4|Black takes now that the bishop has moved, gaining a move.|Las negras toman ahora que el alfil ya movió, y ganan un tiempo.
+Bxc4|White takes back.|Las blancas recuperan.
+b5|Gains space and chases the bishop.|Gana espacio y echa al alfil.
+
+== london|main|Against 1...d5 and ...c5|Contra 1...d5 y ...c5|0
+d4|Takes space in the centre; the queen already protects this pawn.|Gana espacio en el centro; la dama ya protege este peón.
+d5|Black answers in the centre.|Las negras responden en el centro.
+Bf4|Brings the bishop out before e3 would shut it in.|Saca el alfil antes de que e3 lo encierre.
+Nf6|Develops and controls e4.|Se desarrolla y controla e4.
+e3|Supports d4 and opens the way for the other bishop.|Sostiene d4 y abre paso al otro alfil.
+c5|Challenges d4.|Desafía d4.
+c3|Keeps the centre firm.|Mantiene firme el centro.
+Nc6|More pressure on d4.|Más presión sobre d4.
+Nd2|Develops and watches e4.|Se desarrolla y vigila e4.
+e6|Solid; opens the way for the f8 bishop.|Sólida; abre paso al alfil de f8.
+Ngf3|Another defender for d4.|Otro defensor para d4.
+Bd6|Offers to trade off White’s good bishop.|Propone cambiar el buen alfil blanco.
+Bg3|Steps back; if Black takes, the h-file opens for White.|Retrocede; si las negras toman, se abre la columna h para las blancas.
+O-O|The black king is safe.|El rey negro está a salvo.
+
+== london|kingsindian|Against a King’s Indian set-up|Contra el esquema indio de rey|1
+Nf6|Black does not commit the d-pawn yet.|Las negras aún no comprometen el peón de d.
+Bf4|The same set-up as always.|El mismo esquema de siempre.
+g6|Black will put the bishop on g7.|Las negras llevarán el alfil a g7.
+e3|Supports d4 and opens the way for the f1 bishop.|Sostiene d4 y abre paso al alfil de f1.
+Bg7|The bishop takes the long diagonal.|El alfil ocupa la diagonal larga.
+Nf3|Develops and controls e5.|Se desarrolla y controla e5.
+O-O|The black king is safe.|El rey negro está a salvo.
+Be2|A quiet square for the bishop; White can now castle.|Una casilla tranquila para el alfil; las blancas ya pueden enrocar.
+d6|Prepares ...c5 or ...e5.|Prepara ...c5 o ...e5.
+h3|Gives the f4 bishop a retreat on h2.|Da al alfil de f4 una retirada en h2.
+c5|Challenges d4.|Desafía d4.
+c3|Holds the centre.|Sostiene el centro.
+
+== london|bf5|Black copies: 2...Bf5|Las negras copian: 2...Af5|3
+Bf5|Black also brings the bishop out before ...e6.|Las negras también sacan el alfil antes de ...e6.
+e3|Supports d4.|Sostiene d4.
+e6|Supports d5 and frees the f8 bishop.|Sostiene d5 y libera el alfil de f8.
+c4|Now hits d5, while Black’s bishop is away from the queen’s side.|Ahora golpea d5, con el alfil negro lejos del flanco de dama.
+c6|Supports d5.|Sostiene d5.
+Nc3|More pressure on d5.|Más presión sobre d5.
+Nf6|Develops and defends d5.|Se desarrolla y defiende d5.
+Qb3|Attacks b7, left without its bishop.|Ataca b7, que se quedó sin su alfil.
+Qb6|Defends b7 and offers to trade queens.|Defiende b7 y propone cambiar damas.
+c5|Gains space and attacks the queen.|Gana espacio y ataca a la dama.
+Qxb3|Black trades queens.|Las negras cambian damas.
+axb3|Takes back towards the centre and opens the a-file.|Recupera hacia el centro y abre la columna a.
+
+== english|main|Reversed Sicilian: 1...e5|Siciliana invertida: 1...e5|0
+c4|Controls d5 from the side.|Controla d5 desde el flanco.
+e5|Black takes the centre.|Las negras toman el centro.
+Nc3|Adds control of d5.|Refuerza el control de d5.
+Nf6|Develops.|Se desarrolla.
+Nf3|Develops and attacks e5.|Se desarrolla y ataca e5.
+Nc6|Defends e5.|Defiende e5.
+g3|Prepares the bishop for the long diagonal.|Prepara el alfil para la diagonal larga.
+d5|Black opens the centre.|Las negras abren el centro.
+cxd5|White trades the side pawn for a centre pawn.|Las blancas cambian el peón lateral por uno central.
+Nxd5|The knight takes back.|El caballo recupera.
+Bg2|The bishop takes the long diagonal and presses d5.|El alfil ocupa la diagonal larga y presiona d5.
+Nb6|The knight steps back out of the bishop’s line.|El caballo se aparta de la línea del alfil.
+O-O|The white king is safe.|El rey blanco está a salvo.
+Be7|Develops and prepares to castle.|Se desarrolla y prepara el enroque.
+
+== english|symmetrical|Symmetrical: 1...c5|Simétrica: 1...c5|1
+c5|Black mirrors White.|Las negras imitan a las blancas.
+Nc3|Develops and controls d5 and e4.|Se desarrolla y controla d5 y e4.
+Nc6|The same for Black.|Lo mismo para las negras.
+g3|The bishop will go to g2.|El alfil irá a g2.
+g6|Black copies the idea.|Las negras copian la idea.
+Bg2|The bishop takes the long diagonal.|El alfil ocupa la diagonal larga.
+Bg7|So does Black’s.|El de las negras también.
+Nf3|Develops and prepares to castle.|Se desarrolla y prepara el enroque.
+Nf6|Black does the same.|Las negras hacen lo mismo.
+O-O|The white king is safe.|El rey blanco está a salvo.
+O-O|Both sides are ready. The fight for the centre comes next.|Ambos están listos. Ahora viene la lucha por el centro.
+
+== english|e6|1...e6|1...e6|1
+e6|Prepares ...d5.|Prepara ...d5.
+Nf3|Develops and keeps options open.|Se desarrolla sin comprometerse.
+d5|Black takes the centre.|Las negras toman el centro.
+g3|The bishop will go to g2.|El alfil irá a g2.
+Nf6|Develops and defends d5.|Se desarrolla y defiende d5.
+Bg2|The bishop looks along the long diagonal at d5.|El alfil mira hacia d5 por la diagonal larga.
+Be7|Develops and prepares to castle.|Se desarrolla y prepara el enroque.
+O-O|The white king is safe.|El rey blanco está a salvo.
+O-O|And the black king.|Y el rey negro.
+b3|Prepares the other bishop for b2.|Prepara el otro alfil para b2.
+c5|Black claims more of the centre.|Las negras reclaman más centro.
+
+== najdorf|main|English Attack: 6.Be3|Ataque inglés: 6.Ae3|0
+e4|White takes the centre.|Las blancas toman el centro.
+c5|Fights for d4 with a side pawn, so the centre stays unbalanced.|Lucha por d4 con un peón lateral y desequilibra el centro.
+Nf3|Develops and prepares d4.|Se desarrolla y prepara d4.
+d6|Controls e5 and opens the way for the c8 bishop.|Controla e5 y abre paso al alfil de c8.
+d4|White opens the centre.|Las blancas abren el centro.
+cxd4|Black trades a side pawn for a centre pawn.|Las negras cambian un peón lateral por uno central.
+Nxd4|The knight takes back.|El caballo recupera.
+Nf6|Attacks e4.|Ataca e4.
+Nc3|Defends e4.|Defiende e4.
+a6|The Najdorf: keeps pieces off b5 and prepares ...e5 or ...b5.|La Najdorf: impide que entren en b5 y prepara ...e5 o ...b5.
+Be3|Develops and supports the knight.|Se desarrolla y apoya el caballo.
+e5|Takes space and chases the knight.|Gana espacio y echa al caballo.
+Nb3|The knight steps back.|El caballo retrocede.
+Be6|Develops and controls d5.|Se desarrolla y controla d5.
+
+== najdorf|bg5|6.Bg5|6.Ag5|10
+Bg5|Attacks the f6 knight, a key defender.|Ataca el caballo de f6, un defensor clave.
+e6|Supports the centre and opens the way for the f8 bishop.|Sostiene el centro y abre paso al alfil de f8.
+f4|Grabs space and threatens to push e5.|Gana espacio y amenaza avanzar e5.
+Be7|Breaks the pin.|Deshace la clavada.
+Qf3|Prepares to castle long.|Prepara el enroque largo.
+Qc7|The queen goes to the half-open c-file.|La dama va a la columna c, semiabierta.
+O-O-O|Castles long; the rook comes straight to d1.|Enroque largo; la torre llega directa a d1.
+Nbd7|Develops and supports the f6 knight.|Se desarrolla y apoya el caballo de f6.
+
+== najdorf|alapin|Alapin: 2.c3|Alapin: 2.c3|2
+c3|White prepares d4, to make a full pawn centre.|Las blancas preparan d4 para formar un centro completo.
+d5|Strike at once.|Golpea enseguida.
+exd5|White trades.|Las blancas cambian.
+Qxd5|Take with the queen: the c3 pawn keeps the white knight from chasing it.|Toma con la dama: el peón de c3 impide que el caballo la persiga.
+d4|White takes the centre.|Las blancas toman el centro.
+Nf6|Develop.|Desarrolla.
+Nf3|White develops.|Las blancas se desarrollan.
+Bg4|Pin the knight against the queen.|Clava el caballo contra la dama.
+Be2|White breaks the pin.|Las blancas deshacen la clavada.
+e6|Solid; the f8 bishop can come out.|Sólida; el alfil de f8 ya puede salir.
+
+== french|main|Classical: 3.Nc3|Clásica: 3.Cc3|0
+e4|White takes the centre.|Las blancas toman el centro.
+e6|Prepares ...d5.|Prepara ...d5.
+d4|White takes the whole centre.|Las blancas toman todo el centro.
+d5|Strike at e4.|Golpea e4.
+Nc3|White defends e4.|Las blancas defienden e4.
+Nf6|Attack e4 again.|Ataca e4 otra vez.
+e5|White advances and chases the knight.|Las blancas avanzan y echan al caballo.
+Nfd7|Step back; from here the knight helps to hit the centre.|Retrocede; desde aquí el caballo ayuda a golpear el centro.
+f4|White props up e5.|Las blancas apuntalan e5.
+c5|Attack d4, the base of the pawn chain.|Ataca d4, la base de la cadena de peones.
+Nf3|White defends d4.|Las blancas defienden d4.
+Nc6|More pressure on d4.|Más presión sobre d4.
+Be3|Another defender for d4.|Otro defensor para d4.
+a6|Prepare ...b5 and keep white pieces off b5.|Prepara ...b5 y cierra esa casilla a las piezas blancas.
+
+== french|advance|Advance: 3.e5|Avance: 3.e5|4
+e5|White gains space at once.|Las blancas ganan espacio enseguida.
+c5|Attack d4, the base of the pawn chain.|Ataca d4, la base de la cadena.
+c3|White supports d4.|Las blancas sostienen d4.
+Nc6|More pressure on d4.|Más presión sobre d4.
+Nf3|White defends it again.|Las blancas lo defienden otra vez.
+Qb6|A third attacker on d4; the queen also looks at b2.|Un tercer atacante sobre d4; la dama además mira a b2.
+a3|White prepares b4.|Las blancas preparan b4.
+c4|Close the queen’s side; b3 becomes weak.|Cierra el flanco de dama; b3 queda débil.
+Nbd2|White develops and watches b3.|Las blancas se desarrollan y vigilan b3.
+Na5|The knight heads for b3.|El caballo se dirige a b3.
+
+== french|exchange|Exchange: 3.exd5|Cambio: 3.exd5|4
+exd5|White trades in the centre.|Las blancas cambian en el centro.
+exd5|Take back: now the c8 bishop is free.|Recupera: ahora el alfil de c8 queda libre.
+Nf3|White develops.|Las blancas se desarrollan.
+Nf6|Develop and watch e4.|Desarrolla y vigila e4.
+Bd3|The white bishop takes a good diagonal.|El alfil blanco toma una buena diagonal.
+Bd6|Do the same.|Haz lo mismo.
+O-O|White castles.|Las blancas enrocan.
+O-O|Castle too. The position is level and open.|Enroca también. La posición es igualada y abierta.
+
+== carokann|main|Classical: 4...Bf5|Clásica: 4...Af5|0
+e4|White takes the centre.|Las blancas toman el centro.
+c6|Prepares ...d5 and leaves the c8 bishop free.|Prepara ...d5 y deja libre el alfil de c8.
+d4|White takes the whole centre.|Las blancas toman todo el centro.
+d5|Strike at e4.|Golpea e4.
+Nc3|White defends e4.|Las blancas defienden e4.
+dxe4|Give up the centre pawn to free the pieces.|Cede el peón central para liberar las piezas.
+Nxe4|The knight takes back.|El caballo recupera.
+Bf5|The bishop gets outside the pawns and attacks the knight.|El alfil sale de los peones y ataca al caballo.
+Ng3|White attacks the bishop.|Las blancas atacan al alfil.
+Bg6|Keep it safe.|Ponlo a salvo.
+h4|White threatens h5 to trap the bishop.|Las blancas amenazan h5 para encerrar el alfil.
+h6|Give the bishop a retreat on h7.|Da al alfil una retirada en h7.
+Nf3|White develops.|Las blancas se desarrollan.
+Nd7|Prepare ...Ngf6 and keep the knight out of e5.|Prepara ...Cgf6 e impide que el caballo entre en e5.
+
+== carokann|advance|Advance: 3.e5|Avance: 3.e5|4
+e5|White gains space.|Las blancas ganan espacio.
+Bf5|Bring the bishop out before playing ...e6.|Saca el alfil antes de jugar ...e6.
+Nf3|White develops.|Las blancas se desarrollan.
+e6|Support d5 and open the way for the f8 bishop.|Sostén d5 y abre paso al alfil de f8.
+Be2|White develops quietly.|Las blancas se desarrollan con calma.
+c5|Attack d4.|Ataca d4.
+Be3|White defends d4.|Las blancas defienden d4.
+Nd7|Develop and add pressure on the centre.|Desarrolla y suma presión sobre el centro.
+O-O|White castles.|Las blancas enrocan.
+Ne7|The knight comes out this way, heading for c6 or f5.|El caballo sale por aquí, rumbo a c6 o f5.
+
+== carokann|panov|Exchange and c4: 3.exd5|Cambio y c4: 3.exd5|4
+exd5|White trades in the centre.|Las blancas cambian en el centro.
+cxd5|Take back with the pawn.|Recupera con el peón.
+c4|White attacks d5.|Las blancas atacan d5.
+Nf6|Defend d5 and develop.|Defiende d5 y desarrolla.
+Nc3|White adds pressure.|Las blancas suman presión.
+e6|Support d5.|Sostén d5.
+Nf3|White develops.|Las blancas se desarrollan.
+Be7|Develop and prepare to castle.|Desarrolla y prepara el enroque.
+cxd5|White trades.|Las blancas cambian.
+Nxd5|Take with the knight: White’s d-pawn is now alone, a target.|Toma con el caballo: el peón de d blanco queda aislado, un blanco.
+Bd3|White develops.|Las blancas se desarrollan.
+Nc6|Press the lone d4 pawn.|Presiona el peón aislado de d4.
+
+== scandi|main|3...Qa5|3...Da5|0
+e4|White takes the centre.|Las blancas toman el centro.
+d5|Strike at e4 on move one.|Golpea e4 desde la primera jugada.
+exd5|White takes.|Las blancas toman.
+Qxd5|Take back with the queen.|Recupera con la dama.
+Nc3|White develops and gains time on the queen.|Las blancas se desarrollan y ganan tiempo sobre la dama.
+Qa5|A safe square, watching c3.|Una casilla segura que vigila c3.
+d4|White takes the centre.|Las blancas toman el centro.
+Nf6|Develop.|Desarrolla.
+Nf3|White develops.|Las blancas se desarrollan.
+c6|Gives the queen a way back and controls d5.|Da a la dama un camino de vuelta y controla d5.
+Bc4|The white bishop aims at f7.|El alfil blanco apunta a f7.
+Bf5|Bring the bishop out before playing ...e6.|Saca el alfil antes de jugar ...e6.
+Bd2|White frees the knight to move with an attack on the queen.|Las blancas liberan el caballo para que mueva atacando la dama.
+e6|Solid, and the f8 bishop can come out.|Sólida, y el alfil de f8 ya puede salir.
+
+== scandi|e5|2.e5|2.e5|2
+e5|White pushes past instead of taking.|Las blancas avanzan en lugar de tomar.
+Bf5|The bishop gets out before ...e6.|El alfil sale antes de ...e6.
+d4|White supports e5.|Las blancas sostienen e5.
+e6|Support d5.|Sostén d5.
+Nf3|White develops.|Las blancas se desarrollan.
+c5|Attack d4.|Ataca d4.
+Be3|White defends it.|Las blancas lo defienden.
+Nc6|More pressure on d4.|Más presión sobre d4.
+
+== scandi|nc3|2.Nc3|2.Cc3|2
+Nc3|White defends e4.|Las blancas defienden e4.
+d4|Gain space and chase the knight.|Gana espacio y echa al caballo.
+Nce2|The knight steps back.|El caballo retrocede.
+e5|Support d4.|Sostén d4.
+Ng3|White re-places the knight.|Las blancas recolocan el caballo.
+Nc6|Develop and defend e5.|Desarrolla y defiende e5.
+Bc4|The white bishop aims at f7.|El alfil blanco apunta a f7.
+Nf6|Develop and attack e4.|Desarrolla y ataca e4.
+d3|White defends e4.|Las blancas defienden e4.
+
+== slav|main|Main line: 4...dxc4|Línea principal: 4...dxc4|0
+d4|White takes the centre.|Las blancas toman el centro.
+d5|Answer in the centre.|Responde en el centro.
+c4|White attacks d5.|Las blancas atacan d5.
+c6|Support d5 without shutting in the c8 bishop.|Sostén d5 sin encerrar el alfil de c8.
+Nf3|White develops.|Las blancas se desarrollan.
+Nf6|Develop and defend d5.|Desarrolla y defiende d5.
+Nc3|White adds pressure on d5.|Las blancas suman presión sobre d5.
+dxc4|Now take: you threaten to hold the pawn with ...b5.|Ahora toma: amenazas conservar el peón con ...b5.
+a4|White stops ...b5.|Las blancas impiden ...b5.
+Bf5|The bishop comes out freely and controls e4.|El alfil sale con libertad y controla e4.
+e3|White prepares to take back on c4.|Las blancas preparan recuperar en c4.
+e6|Open the way for the f8 bishop.|Abre paso al alfil de f8.
+Bxc4|White has the pawn back.|Las blancas recuperan el peón.
+Bb4|Pin the knight and fight for e4.|Clava el caballo y lucha por e4.
+
+== slav|exchange|Exchange: 3.cxd5|Cambio: 3.cxd5|4
+cxd5|White trades at once.|Las blancas cambian enseguida.
+cxd5|Take back and keep a pawn in the centre.|Recupera y mantén un peón en el centro.
+Nc3|White develops.|Las blancas se desarrollan.
+Nf6|Develop.|Desarrolla.
+Bf4|The white bishop comes out.|Sale el alfil blanco.
+Nc6|Develop and watch d4.|Desarrolla y vigila d4.
+e3|White supports d4.|Las blancas sostienen d4.
+Bf5|Your bishop comes out too.|Tu alfil también sale.
+Nf3|White develops.|Las blancas se desarrollan.
+e6|A solid, level position.|Una posición sólida e igualada.
+
+== slav|quiet|Quiet: 4.e3|Tranquila: 4.e3|6
+e3|White protects c4 first.|Las blancas protegen c4 primero.
+Bf5|Bring the bishop out before playing ...e6.|Saca el alfil antes de jugar ...e6.
+Nc3|White develops.|Las blancas se desarrollan.
+e6|Support d5 and open the way for the f8 bishop.|Sostén d5 y abre paso al alfil de f8.
+Nh4|White goes after your good bishop.|Las blancas van por tu buen alfil.
+Bg6|Step back.|Retrocede.
+Nxg6|White takes it and keeps two bishops.|Las blancas lo capturan y conservan la pareja de alfiles.
+hxg6|Take back towards the centre; your rook gets the h-file.|Recupera hacia el centro; tu torre gana la columna h.
+
+== kid|main|Classical|Clásica|0
+d4|White takes the centre.|Las blancas toman el centro.
+Nf6|Stops White playing e4 for now.|Impide e4 por ahora.
+c4|White gains space.|Las blancas ganan espacio.
+g6|Prepare the bishop for g7.|Prepara el alfil para g7.
+Nc3|White prepares e4.|Las blancas preparan e4.
+Bg7|The bishop takes the long diagonal.|El alfil ocupa la diagonal larga.
+e4|White builds a big centre.|Las blancas forman un gran centro.
+d6|Stop e5 and prepare your own ...e5.|Impide e5 y prepara tu propio ...e5.
+Nf3|White develops.|Las blancas se desarrollan.
+O-O|Get the king safe before the fight.|Pon el rey a salvo antes de la lucha.
+Be2|White develops.|Las blancas se desarrollan.
+e5|Now hit the centre.|Ahora golpea el centro.
+O-O|White castles.|Las blancas enrocan.
+Nc6|More pressure on d4. If it advances, the knight goes to e7.|Más presión sobre d4. Si avanza, el caballo va a e7.
+
+== kid|fianchetto|Fianchetto: g3|Fianchetto: g3|4
+Nf3|White develops first.|Las blancas se desarrollan primero.
+Bg7|The bishop takes the long diagonal.|El alfil ocupa la diagonal larga.
+g3|White will put a bishop on g2.|Las blancas llevarán un alfil a g2.
+O-O|Get the king safe.|Pon el rey a salvo.
+Bg2|The white bishop takes the other long diagonal.|El alfil blanco toma la otra diagonal larga.
+d6|Prepare ...e5.|Prepara ...e5.
+O-O|White castles.|Las blancas enrocan.
+Nbd7|Support ...e5 with the knight.|Apoya ...e5 con el caballo.
+Nc3|White develops.|Las blancas se desarrollan.
+e5|Strike at the centre.|Golpea el centro.
+
+== kid|samisch|Sämisch: f3|Sämisch: f3|8
+f3|White props up e4 firmly.|Las blancas apuntalan e4 con firmeza.
+O-O|Get the king safe.|Pon el rey a salvo.
+Be3|White develops and supports d4.|Las blancas se desarrollan y apoyan d4.
+e5|Strike at d4.|Golpea d4.
+d5|White closes the centre.|Las blancas cierran el centro.
+Nh5|Clear the way for ...f5.|Deja paso a ...f5.
+Qd2|White prepares to castle long.|Las blancas preparan el enroque largo.
+f5|Attack the pawn chain on e4.|Ataca la cadena de peones en e4.
+
+== nimzo|main|Rubinstein: 4.e3|Rubinstein: 4.e3|0
+d4|White takes the centre.|Las blancas toman el centro.
+Nf6|Stops White playing e4 for now.|Impide e4 por ahora.
+c4|White gains space.|Las blancas ganan espacio.
+e6|Open the way for the f8 bishop.|Abre paso al alfil de f8.
+Nc3|White prepares e4.|Las blancas preparan e4.
+Bb4|Pin the knight, so e4 is not possible.|Clava el caballo para que e4 no sea posible.
+e3|White develops calmly.|Las blancas se desarrollan con calma.
+O-O|Get the king safe.|Pon el rey a salvo.
+Bd3|White develops.|Las blancas se desarrollan.
+d5|Take your share of the centre.|Toma tu parte del centro.
+Nf3|White develops.|Las blancas se desarrollan.
+c5|Attack d4.|Ataca d4.
+O-O|White castles.|Las blancas enrocan.
+Nc6|Develop with more pressure on d4.|Desarrolla con más presión sobre d4.
+
+== nimzo|qc2|Classical: 4.Qc2|Clásica: 4.Dc2|6
+Qc2|White supports e4 and avoids doubled pawns.|Las blancas apoyan e4 y evitan peones doblados.
+O-O|Get the king safe.|Pon el rey a salvo.
+a3|White asks the bishop to decide.|Las blancas obligan al alfil a decidir.
+Bxc3+|Trade the bishop for the knight.|Cambia el alfil por el caballo.
+Qxc3|The queen takes back, so White’s pawns stay whole.|Recupera la dama y los peones blancos quedan enteros.
+b6|Prepare ...Bb7.|Prepara ...Ab7.
+Bg5|White pins your knight against the queen.|Las blancas clavan tu caballo contra la dama.
+Bb7|The bishop controls e4.|El alfil controla e4.
+
+== nimzo|nf3|3.Nf3|3.Cf3|4
+Nf3|White avoids the pin.|Las blancas evitan la clavada.
+b6|Prepare ...Ba6 or ...Bb7.|Prepara ...Aa6 o ...Ab7.
+g3|White will put a bishop on g2.|Las blancas llevarán un alfil a g2.
+Ba6|Attack c4.|Ataca c4.
+b3|White defends it.|Las blancas lo defienden.
+Bb4+|A check that pulls a white piece to an awkward square.|Un jaque que lleva una pieza blanca a una casilla incómoda.
+Bd2|White blocks.|Las blancas cubren.
+Be7|Step back: the white bishop on d2 is now in the way.|Retrocede: el alfil blanco en d2 ahora estorba.

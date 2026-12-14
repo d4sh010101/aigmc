@@ -408,6 +408,7 @@
     const [base, inc] = opts.tc.split('+').map(Number);
     S.clock = { w: base * 1000, b: base * 1000, inc, timed: base > 0, running: false, last: Date.now() };
     S.snaps = [snap(S.game.pos, null)]; S.view = -1; S.sel = -1; S.selMoves = []; S.pre = null; S.flipExtra = false;
+    for (const m of opts.moves || []) { S.game.play(m); S.snaps.push(snap(S.game.pos, [mFrom(m), mTo(m)])); }   // moves already made
     S.thinking = false; S.hintUsed = false; S.takebacks = 0; S.hint = null; S.bestHere = null; S.coachMsg = null;
     S.foe = opts.online || opts.two || opts.startFen || !prefs.personas ? '' : (opts.foe !== undefined ? opts.foe : prefs.foe) || ''; S.foeSay = '';
     if (!Characters.byId(S.foe)) S.foe = '';
@@ -681,7 +682,8 @@
     const score = G.result === '1/2-1/2' ? 0.5 : ((G.result === '1-0') === (S.human === WHITE) ? 1 : 0);
     let entry = null, delta = 0, note = '';
     const drill = S.drill && TRAIN.ENDGAMES.find((d) => d.id === S.drill);
-    if (drill) {                                               // endgame practice is not a game in History
+    if (S.drill && !drill) note = t('notKept');               // playing on, or practice from the middle: not kept
+    else if (drill) {                                               // endgame practice is not a game in History
       const met = drill.goal === 'win' ? score === 1 : score >= 0.5;
       if (met) train.drillDone(drill.id);
       note = t(met ? 'drillMet' : 'drillNot');
@@ -1682,7 +1684,19 @@
     // score of the position after these moves, for the side then to move
     evaluate: (startFen, moves) => coachW.req({ cmd: 'analyze', startFen, moves, depth: 4, timeMs: 900 }).then((r) => r.score) });
   train = Train.init({ choosePromotion, $, esc, host: $('#vTrain'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), leave: () => showTab('puzzles'),
-    playDrill: (d) => { showTab('play'); newGame({ human: d.fen.split(' ')[1] === 'b' ? 1 : 0, level: 5, tc: '0+0', startFen: d.fen, drill: d.id }); } });
+    levels: () => t('levels'), autoMs: () => Math.max(1, prefs.autoSec || 2) * 1000,
+    // from the start of an ending it counts when you succeed; from a later position it is practice only
+    playDrill: (d, from) => overGame(() => { showTab('play'); newGame({ human: d.fen.split(' ')[1] === 'b' ? 1 : 0, level: 5, tc: '0+0', startFen: from || d.fen, drill: from ? 'from:' + d.id : d.id }); }),
+    playLine: (o, moves, level) => overGame(() => { showTab('play'); newGame({ human: o.side === 'b' ? 1 : 0, level, tc: '0+0', moves, foe: '', drill: 'line:' + o.id }); }) });
+  /* ask before a game in progress is thrown away */
+  function overGame(go) {
+    const G = S.game;
+    if (!G || G.over() || !G.moves.length || S.drill) { go(); return; }
+    sheet(`<h2>${t('replaceTitle')}</h2><p class="muted">${t('replaceText')}</p><div class="row"><button id="no">${t('cancel')}</button><button class="primary" id="yes">${t('replaceYes')}</button></div>`, (el) => {
+      $('#no', el).onclick = closeSheet;
+      $('#yes', el).onclick = () => { closeSheet(); go(); };
+    });
+  }
   guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab(guideFrom), backLabel: () => (guideFrom === 'masters' ? masters.title() : '') });
   puzzles = Puzzles.init({ choosePromotion, $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry() + train.entry(), openExtra: () => showTab('masters'),
     wireExtra: (el) => el.querySelectorAll('[data-train]').forEach((b) => b.onclick = () => { train.open(b.dataset.train); showTab('train'); }) });

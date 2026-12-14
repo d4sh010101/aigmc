@@ -129,8 +129,9 @@ In **Puzzles**, find the best move. Choose a theme such as fork, pin or mate in 
 The three buttons are at the top of **Puzzles**.
 
 - **Lessons:** short steps on the board, from how the pieces move to checkmate and the fork.
-- **Endgames:** play a set ending against the computer at full strength, such as mate with a rook. It is marked done when you reach the goal. These games are not rated or kept in History.
-- **Openings:** 14 well-known openings. Step through the moves with **Learn**, then play your side from memory with **Practise**.
+- **Endgames:** play a set ending against the computer at full strength, such as mate with a rook. It is marked done when you reach the goal from the start. These games are not rated or kept in History. There are 13 endings, from the queen mate to bishop and knight, grouped as Beginner, Intermediate and Advanced.
+- **Show me how:** before playing an ending, watch the method move by move, with short notes. Use the arrows or ▶, and tap **Try from here** to play on from the position on screen (practice only; it does not mark the ending done).
+- **Openings:** 14 well-known openings, each with three lines: the main one and two common alternatives. Pick a line at the top, step through it with **Learn** (a short reason appears for every move), then play your side from memory with **Practise**. **All lines** in Practise lets the computer choose, so you have to answer whatever it plays. An opening is marked done when you have practised all its lines; the list shows how many you have done. When the line is complete, **Keep playing** continues the game against the computer at the strength you pick; it is not rated or kept in History. The app asks first if you already have a game in progress.
 
 ## Famous games
 
