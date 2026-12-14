@@ -138,11 +138,12 @@
 
   /* The rules in our own words, following the FIDE Laws of Chess. The official text is FIDE's, so it is linked, not copied. */
   const FIDE = 'https://handbook.fide.com/chapter/E012023';
+  const FEDA = 'https://feda.org/feda2k16/wp-content/uploads/LEYES-2023-bilingues.pdf';   // Spanish Chess Federation: Spanish and English side by side
   const RULES = {
     en: {
       title: 'Chess rules',
       sections: [
-        ['The official rules', ['These are the main rules in plain words. They are a summary, not the official text.', 'The official rules are the **FIDE Laws of Chess**. Tap to read them: [FIDE Laws of Chess (official, in English)](' + FIDE + '). If anything here differs, FIDE’s text is the one that counts.']],
+        ['The official rules', ['These are the main rules in plain words. They are a summary, not the official text.', 'The official rules are the **FIDE Laws of Chess**. Tap to read them: [FIDE Laws of Chess (official, in English)](' + FIDE + '). If anything here differs, FIDE’s text is the one that counts.', 'Also in Spanish and English side by side, from the Spanish Chess Federation (FEDA): [FIDE Laws of Chess, bilingual (PDF)](' + FEDA + ')']],
         ['The board and the start', ['Two players use a board of 64 squares. Each has 16 pieces: 1 king, 1 queen, 2 rooks, 2 bishops, 2 knights and 8 pawns.', 'There is a light square in each player’s right-hand corner. Each queen starts on a square of its own colour.', '**White moves first**, then the players take turns. You cannot pass.']],
         ['How the pieces move', ['A piece cannot move onto a square held by its own side. Moving onto an opponent’s piece captures it. Only the knight can jump over pieces.',
           ['**King:** one square in any direction, never into check.', '**Queen:** any distance in a straight line or diagonal.', '**Rook:** any distance along a row or column.', '**Bishop:** any distance along a diagonal.', '**Knight:** an L shape: two squares one way and one to the side.', '**Pawn:** one square forward, or two from its starting square. It captures one square diagonally forward. It never moves backwards.']]],
@@ -160,7 +161,7 @@
     es: {
       title: 'Reglas del ajedrez',
       sections: [
-        ['Las reglas oficiales', ['Estas son las reglas principales con palabras sencillas. Son un resumen, no el texto oficial.', 'Las reglas oficiales son las **Leyes del Ajedrez de la FIDE**. Toca para leerlas: [Leyes del Ajedrez de la FIDE (oficial, en inglés)](' + FIDE + '). Si algo aquí es distinto, vale el texto de la FIDE.']],
+        ['Las reglas oficiales', ['Estas son las reglas principales con palabras sencillas. Son un resumen, no el texto oficial.', 'Las reglas oficiales son las **Leyes del Ajedrez de la FIDE**. Toca para leerlas: [Leyes del Ajedrez de la FIDE (oficial, en inglés)](' + FIDE + '). Si algo aquí es distinto, vale el texto de la FIDE.', 'También en español e inglés lado a lado, de la Federación Española de Ajedrez (FEDA): [Leyes del Ajedrez de la FIDE, bilingüe (PDF)](' + FEDA + ')']],
         ['El tablero y el comienzo', ['Dos jugadores usan un tablero de 64 casillas. Cada uno tiene 16 piezas: 1 rey, 1 dama, 2 torres, 2 alfiles, 2 caballos y 8 peones.', 'Hay una casilla clara en la esquina derecha de cada jugador. Cada dama empieza en una casilla de su color.', '**Mueven primero las blancas** y luego se alternan. No se puede pasar el turno.']],
         ['Cómo se mueven las piezas', ['Ninguna pieza puede ir a una casilla ocupada por su propio bando. Al ir sobre una pieza rival, la captura. Solo el caballo puede saltar.',
           ['**Rey:** una casilla en cualquier dirección, nunca hacia un jaque.', '**Dama:** cualquier distancia en línea recta o diagonal.', '**Torre:** cualquier distancia por filas o columnas.', '**Alfil:** cualquier distancia en diagonal.', '**Caballo:** en forma de L: dos casillas hacia un lado y una hacia el costado.', '**Peón:** una casilla hacia delante, o dos desde su casilla inicial. Captura una casilla en diagonal hacia delante. Nunca retrocede.']]],
