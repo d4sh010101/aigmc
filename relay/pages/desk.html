@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Club desk · AI Grandmaster Chess</title>
+<style>
+:root{--bg:#0b1120;--card:#141c2e;--line:#27324a;--tx:#e8eef9;--mut:#93a0ba;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:760px;margin:0 auto;padding:16px 16px 60px}h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.muted{color:var(--mut);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}
+input,button,select{font:inherit;color:var(--tx);background:#0e1627;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input[type=text],input[type=password],input[type=date],input[type=number]{width:100%}input[type=checkbox]{width:auto;margin-right:6px}
+button{cursor:pointer}button.p{background:var(--ok);color:#052e22;border-color:var(--ok);font-weight:700}button.d{border-color:var(--bad);color:#fca5a5}
+label{display:block;margin:8px 0 3px;color:var(--mut);font-size:14px}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tag{font-size:12px;border-radius:8px;padding:1px 7px;border:1px solid var(--line)}
+.warn{border-color:var(--warn);color:#fcd34d}.lnk{word-break:break-all;font-size:13px;background:#0e1627;border:1px solid var(--line);border-radius:10px;padding:8px}
+</style></head><body><main id="app"></main>
+<script>/*CRYPTO*/</script>
+<script>
+'use strict';
+const C = ClubCrypto, $ = (s, e) => (e || document).querySelector(s);
+const T = { en: {
+  title: 'Club desk', sub: 'Run your chess club\'s member cards. Nothing here costs anything.', create: 'Create a club', clubName: 'Club name', make: 'Create', restore: 'Restore from a backup',
+  file: 'Backup file', pass: 'Passphrase', open: 'Open', clubs: 'Your clubs', none: 'No clubs on this device yet.', back: '‹ All clubs',
+  needBackup: 'Make a backup first. If this device is lost, every card of this club would have to be reissued.', passNew: 'Choose a passphrase (at least 8 characters)', backup: 'Download a backup',
+  backedUp: 'Backup saved. Keep the file and the passphrase safe, in two places.', links: 'Links', joinLink: 'Join link: send it to people who want a card', scanLink: 'Scanner link: open it once on each organizer\'s phone',
+  copy: 'Copy', copied: 'Copied', requests: 'Requests', refresh: 'Refresh', noReq: 'No requests waiting.', approve: 'Approve', decline: 'Decline', seen: 'I have seen this person (and checked their payment)',
+  until: 'Valid until', number: 'Member number', members: 'Members', name: 'Name', status: 'Status', cancel: 'Cancel card', active: 'Active', expired: 'Expired', cancelled: 'Cancelled',
+  confirmCancel: 'Cancel this card? It stops working at the next check.', adult: 'adult or parent\'s permission', noAdult: 'NO adult or parent permission ticked', fide: 'FIDE ID', sent: 'Card sent.',
+  badPass: 'That passphrase does not open the file.', short: 'Use at least 8 characters.', failed: 'Could not reach the server. Try again.', changes: 'The member list changed since your last backup. Download a new backup.',
+  fees: 'Fees', feesNote: 'Optional. Players see the fee and a payment reference when they join. You are paid by your own payment provider or in person; this page never handles money. You confirm each payment yourself.', feeTitle: 'Fee name', feeAmt: 'Amount shown to players', feePay: 'Payment link (https://…) or instructions', feeAdd: 'Add this fee', feeRm: 'Remove', noFees: 'No fees. Joining is free.', feeSaved: 'Fees published.', fee: 'Fee', ref: 'Reference', paid: 'Payment received (checked in my own payment account)', unpaid: 'Payment not ticked. Approve anyway?', events: 'Tournaments', eventsNote: 'Players with a card can enter and pay the entry fee here. You confirm each payment, then issue an entry pass; the scanner shows it next to the member card.', evTitle: 'Tournament name', evFrom: 'First day', evUntil: 'Last day', evAdd: 'Add this tournament', noEvents: 'No tournaments.', entries: 'entries', entry: 'Entry', issue: 'Issue entry pass', notMember: 'This card is not an active member of the club, or the signature does not match.', passSent: 'Entry pass sent.', payHelpT: 'Which payment links work?', payHelp: '<p>Any link that starts with https:// works. What matters is whether the payer can add your reference code to the payment. Checked in December 2026 on the providers\' own pages; check yours before relying on it.</p><ul><li><b>PayPal.Me</b>: the payer can add an optional note. A PayPal account is needed.</li><li><b>Ko-fi</b>: the payer can leave a message, no account needed. Made for tips, so it may not suit fixed dues.</li><li><b>Stripe Payment Link</b>: add a custom text field called Reference (Dashboard, Options, Add custom fields).</li><li><b>Wompi (Colombia)</b>: add a custom field to the link (up to 2).</li><li><b>Mercado Pago</b>: a payer note is not confirmed.</li><li><b>Bizum</b>: there is no standalone link. Some banks and gateways make a pay link; a payer note is not confirmed.</li><li><b>PSE</b>: a button used through a gateway or your bank, not a link.</li><li><b>Bank transfer or cash</b>: write plain instructions, for example: Transfer to account XXXX and put the reference in the concept.</li></ul><p>If the payer cannot add the reference, match payments by amount and name.</p>', noMembers: 'No members yet.', wait: 'Working…', received: 'received', deleteLocal: 'Remove this club from this device', confirmDelete: 'Remove from this device? You need the backup file to get it back.' },
+ es: {
+  title: 'Mesa del club', sub: 'Gestiona los carnés de socios de tu club de ajedrez. Nada de esto cuesta.', create: 'Crear un club', clubName: 'Nombre del club', make: 'Crear', restore: 'Restaurar desde una copia',
+  file: 'Archivo de copia', pass: 'Frase de paso', open: 'Abrir', clubs: 'Tus clubes', none: 'Aún no hay clubes en este dispositivo.', back: '‹ Todos los clubes',
+  needBackup: 'Haz primero una copia de seguridad. Si se pierde este dispositivo, habría que emitir de nuevo todos los carnés de este club.', passNew: 'Elige una frase de paso (mínimo 8 caracteres)', backup: 'Descargar una copia',
+  backedUp: 'Copia guardada. Guarda el archivo y la frase en dos lugares.', links: 'Enlaces', joinLink: 'Enlace para unirse: envíalo a quien quiera un carné', scanLink: 'Enlace del lector: ábrelo una vez en el teléfono de cada organizador',
+  copy: 'Copiar', copied: 'Copiado', requests: 'Solicitudes', refresh: 'Actualizar', noReq: 'No hay solicitudes pendientes.', approve: 'Aprobar', decline: 'Rechazar', seen: 'He visto a esta persona (y comprobado su pago)',
+  until: 'Válido hasta', number: 'Número de socio', members: 'Socios', name: 'Nombre', status: 'Estado', cancel: 'Anular carné', active: 'Activo', expired: 'Vencido', cancelled: 'Anulado',
+  confirmCancel: '¿Anular este carné? Dejará de valer en la próxima comprobación.', adult: 'mayor de edad o permiso de padre/madre', noAdult: 'SIN permiso de adulto o de padre/madre marcado', fide: 'ID FIDE', sent: 'Carné enviado.',
+  badPass: 'Esa frase no abre el archivo.', short: 'Usa al menos 8 caracteres.', failed: 'No se pudo conectar con el servidor. Inténtalo otra vez.', changes: 'La lista de socios cambió desde tu última copia. Descarga una nueva.',
+  fees: 'Cuotas', feesNote: 'Opcional. Los jugadores ven la cuota y una referencia de pago al unirse. Cobras con tu propio proveedor de pagos o en persona; esta página nunca maneja dinero. Tú confirmas cada pago.', feeTitle: 'Nombre de la cuota', feeAmt: 'Importe que verán los jugadores', feePay: 'Enlace de pago (https://…) o instrucciones', feeAdd: 'Añadir esta cuota', feeRm: 'Quitar', noFees: 'Sin cuotas. Unirse es gratis.', feeSaved: 'Cuotas publicadas.', fee: 'Cuota', ref: 'Referencia', paid: 'Pago recibido (comprobado en mi propia cuenta de pagos)', unpaid: 'Pago sin marcar. ¿Aprobar de todos modos?', events: 'Torneos', eventsNote: 'Quien tiene carné puede inscribirse y pagar la cuota aquí. Tú confirmas cada pago y emites un pase de entrada; el lector lo muestra junto al carné.', evTitle: 'Nombre del torneo', evFrom: 'Primer día', evUntil: 'Último día', evAdd: 'Añadir este torneo', noEvents: 'Sin torneos.', entries: 'inscritos', entry: 'Inscripción', issue: 'Emitir pase de entrada', notMember: 'Este carné no es de un socio activo del club, o la firma no coincide.', passSent: 'Pase de entrada enviado.', payHelpT: '¿Qué enlaces de pago sirven?', payHelp: '<p>Sirve cualquier enlace que empiece por https://. Lo importante es si quien paga puede añadir tu código de referencia al pago. Comprobado en diciembre de 2026 en las páginas de cada proveedor; comprueba el tuyo antes de fiarte.</p><ul><li><b>PayPal.Me</b>: quien paga puede añadir una nota opcional. Hace falta una cuenta PayPal.</li><li><b>Ko-fi</b>: quien paga puede dejar un mensaje, sin cuenta. Está hecho para propinas, así que puede no servir para cuotas fijas.</li><li><b>Enlace de pago de Stripe</b>: añade un campo de texto llamado Referencia (Panel, Opciones, Añadir campos personalizados).</li><li><b>Wompi (Colombia)</b>: añade un campo personalizado al enlace (hasta 2).</li><li><b>Mercado Pago</b>: no está confirmado que se pueda añadir una nota.</li><li><b>Bizum</b>: no hay un enlace independiente. Algunos bancos y pasarelas crean un enlace de pago; la nota de quien paga no está confirmada.</li><li><b>PSE</b>: es un botón que se usa mediante una pasarela o tu banco, no un enlace.</li><li><b>Transferencia o efectivo</b>: escribe instrucciones, por ejemplo: Transfiere a la cuenta XXXX y pon la referencia en el concepto.</li></ul><p>Si quien paga no puede añadir la referencia, empareja los pagos por importe y nombre.</p>', noMembers: 'Aún no hay socios.', wait: 'Trabajando…', received: 'recibida', deleteLocal: 'Quitar este club de este dispositivo', confirmDelete: '¿Quitarlo de este dispositivo? Necesitas el archivo de copia para recuperarlo.' } };
+const L = () => T[(navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEY = 'gmclub.desk';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { clubs: [] }; } catch (e) { return { clubs: [] }; } };
+let db = load(), view = null, note = '', inbox = [];
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const club = () => db.clubs.find((c) => c.id === view);
+const url = (c) => location.origin + '/club/' + c;
+async function post(id, body) { const r = await fetch(url(id), { method: 'POST', body: JSON.stringify(body) }); return r.json(); }
+async function signed(c, op, extra, more) { const ts = Date.now(); return post(c.id, { op, ts, sig: C.b64u(await C.sign(c.sign.priv, C.authText(op, c.id, ts, extra))), ...more }); }
+const pack = (c) => C.packClub({ name: c.name, signPub: c.sign.pub, encPub: c.enc.pub });
+const joinLink = (c) => `${location.origin}/k/${c.id}/${pack(c)}`;
+const scanLink = (c) => `${location.origin}/s/${c.id}/${pack(c)}`;
+const fmtDay = (n) => C.dayDate(n).toISOString().slice(0, 10);
+async function publishList(c) {
+  const list = C.b64u(C.enc.encode(JSON.stringify({ id: c.id, ids: c.members.filter((m) => m.cancelled).map((m) => m.serial), t: Date.now() })));
+  return post(c.id, { op: 'revoke', list, sig: C.b64u(await C.sign(c.sign.priv, C.unb64u(list))) });
+}
+
+async function publishFees(c) {
+  const list = C.b64u(C.enc.encode(JSON.stringify({ id: c.id, items: c.fees || [], t: Date.now() })));
+  return post(c.id, { op: 'setoffers', list, sig: C.b64u(await C.sign(c.sign.priv, C.unb64u(list))) });
+}
+function feesBox(c) {
+  const l = L(), box = $('#fees'), fees = c.fees || [];
+  eventsBox(c);
+  box.innerHTML = `<p class="muted">${l.feesNote}</p><details><summary>${l.payHelpT}</summary><div class="muted">${l.payHelp}</div></details>${fees.some((f) => !f.ev) ? fees.map((f, i) => f.ev ? '' : `<div class="row"><div style="flex:1"><b>${esc(f.title)}</b> · ${esc(f.amt)}<div class="muted">${esc(f.link)}</div></div><button class="d" data-f="${i}">${l.feeRm}</button></div>`).join('') : `<p class="muted">${l.noFees}</p>`}
+    <label>${l.feeTitle}</label><input id="ft" maxlength="40" autocomplete="off"><label>${l.feeAmt}</label><input id="fa" maxlength="24" autocomplete="off"><label>${l.feePay}</label><input id="fl" maxlength="300" autocomplete="off" autocapitalize="none">
+    <p><button class="p" id="fadd">${l.feeAdd}</button></p>`;
+  const push = async (next) => { const old = c.fees; c.fees = next; try { const r = await publishFees(c); if (!r.ok) throw 0; c.dirty = true; save(); note = l.feeSaved; } catch (e) { c.fees = old; note = l.failed; } render(); };
+  box.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => push(fees.filter((x, i) => i !== +b.dataset.f)));
+  $('#fadd').onclick = () => {
+    const title = $('#ft').value.trim().slice(0, 40), amt = $('#fa').value.trim().slice(0, 24), link = $('#fl').value.trim().slice(0, 300);
+    if (!title || !amt || !link || fees.length >= 10) return;
+    push(fees.concat([{ k: C.randomId(6), title, amt, link }]));
+  };
+}
+async function pushFees(c, next) { const l = L(), old = c.fees; c.fees = next; try { const r = await publishFees(c); if (!r.ok) throw 0; c.dirty = true; save(); note = l.feeSaved; } catch (e) { c.fees = old; note = l.failed; } render(); }
+function eventsBox(c) {
+  const l = L(), box = $('#events'), fees = c.fees || [], evs = fees.filter((f) => f.ev), today = fmtDay(C.dayNo());
+  box.innerHTML = `<p class="muted">${l.eventsNote}</p>${evs.length ? evs.map((f) => `<div class="row"><div style="flex:1"><b>${esc(f.title)}</b> · ${esc(f.from)}${f.until !== f.from ? ' → ' + esc(f.until) : ''} · ${esc(f.amt)}<div class="muted">${(c.passes || []).filter((p) => p.k === f.k).length} ${l.entries}</div></div><button class="d" data-e="${esc(f.k)}">${l.feeRm}</button></div>`).join('') : `<p class="muted">${l.noEvents}</p>`}
+    <label>${l.evTitle}</label><input id="et" maxlength="30" autocomplete="off"><div class="row"><div><label>${l.evFrom}</label><input type="date" id="ef" value="${today}"></div><div><label>${l.evUntil}</label><input type="date" id="eu" value="${today}"></div></div>
+    <label>${l.feeAmt}</label><input id="ea" maxlength="24" autocomplete="off"><label>${l.feePay}</label><input id="el" maxlength="300" autocomplete="off" autocapitalize="none">
+    <p><button class="p" id="eadd">${l.evAdd}</button></p>`;
+  box.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => pushFees(c, fees.filter((x) => x.k !== b.dataset.e)));
+  $('#eadd').onclick = () => {
+    const title = $('#et').value.trim().slice(0, 30), from = $('#ef').value, until = $('#eu').value || from, amt = $('#ea').value.trim().slice(0, 24), link = $('#el').value.trim().slice(0, 300);
+    if (!title || !from || until < from || !amt || !link || fees.length >= 10) return;
+    pushFees(c, fees.concat([{ k: C.randomId(6), title, amt, link, ev: 1, from, until }]));
+  };
+}
+
+function render() {
+  const l = L(), app = $('#app'); document.documentElement.lang = navigator.language.startsWith('es') ? 'es' : 'en';
+  document.title = l.title;
+  const c = view && club();
+  if (!c) { view = null; return home(app, l); }
+  app.innerHTML = `<p><button id="back">${l.back}</button></p><h1>${esc(c.name)}</h1>${note ? `<div class="card warn">${esc(note)}</div>` : ''}
+    ${!c.backedUp ? `<div class="card warn"><h2>${l.backup}</h2><p>${l.needBackup}</p><label>${l.passNew}</label><input type="password" id="bpass" autocomplete="new-password"><p><button class="p" id="bdo">${l.backup}</button></p></div>`
+      : c.dirty ? `<div class="card warn"><p>${l.changes}</p><label>${l.pass}</label><input type="password" id="bpass" autocomplete="current-password"><p><button class="p" id="bdo">${l.backup}</button></p></div>` : ''}
+    <div class="card"><h2>${l.links}</h2><p class="muted">${l.joinLink}</p><div class="lnk" id="jl">${esc(joinLink(c))}</div><p><button id="cj">${l.copy}</button></p>
+      <p class="muted">${l.scanLink}</p><div class="lnk" id="sl">${esc(scanLink(c))}</div><p><button id="cs">${l.copy}</button></p></div>
+    <div class="card"><h2>${l.fees}</h2><div id="fees"></div></div>
+    <div class="card"><h2>${l.events}</h2><div id="events"></div></div>
+    <div class="card"><div class="row"><h2 style="margin:0;flex:1">${l.requests}</h2><button id="ref">${l.refresh}</button></div><div id="reqs" class="muted">${l.wait}</div></div>
+    <div class="card"><h2>${l.members}</h2><div id="mem"></div></div>
+    <p><button class="d" id="del">${l.deleteLocal}</button></p>`;
+  $('#back').onclick = () => { view = null; note = ''; render(); };
+  $('#cj').onclick = (e) => copy(joinLink(c), e.target); $('#cs').onclick = (e) => copy(scanLink(c), e.target);
+  $('#ref').onclick = refresh;
+  const b = $('#bdo'); if (b) b.onclick = () => backup(c);
+  $('#del').onclick = () => { if (confirm(l.confirmDelete)) { db.clubs = db.clubs.filter((x) => x !== c); save(); view = null; render(); } };
+  feesBox(c); members(c); refresh();
+}
+function copy(text, btn) { const done = () => { const o = btn.textContent; btn.textContent = L().copied; setTimeout(() => { btn.textContent = o; }, 1200); };
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { const r = document.createRange(); r.selectNodeContents(btn.parentNode.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); }); }
+
+function home(app, l) {
+  app.innerHTML = `<h1>${l.title}</h1><p class="muted">${l.sub}</p>${note ? `<div class="card warn">${esc(note)}</div>` : ''}
+    <div class="card"><h2>${l.clubs}</h2>${db.clubs.length ? db.clubs.map((c) => `<p><button data-c="${c.id}">${esc(c.name)}</button></p>`).join('') : `<p class="muted">${l.none}</p>`}</div>
+    <div class="card"><h2>${l.create}</h2><label>${l.clubName}</label><input type="text" id="cn" maxlength="50" autocomplete="off"><p><button class="p" id="mk">${l.make}</button></p></div>
+    <div class="card"><h2>${l.restore}</h2><label>${l.file}</label><input type="file" id="rf"><label>${l.pass}</label><input type="password" id="rp"><p><button id="ro">${l.open}</button></p></div>`;
+  app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { view = b.dataset.c; note = ''; render(); });
+  $('#mk').onclick = async () => {
+    const name = $('#cn').value.trim().slice(0, 50); if (!name) return;
+    const c = { id: C.randomId(12), name, sign: await C.genKey('sign'), enc: await C.genKey('enc'), members: [], backedUp: false, dirty: false };
+    try { const r = await post(c.id, { op: 'reg', s: c.sign.pub }); if (!r.ok) throw 0; await publishList(c); } catch (e) { note = l.failed; return render(); }
+    db.clubs.push(c); save(); view = c.id; note = ''; render();
+  };
+  $('#ro').onclick = async () => {
+    const f = $('#rf').files[0]; if (!f) return;
+    const o = await C.unlock(await f.text(), $('#rp').value);
+    if (!o || !o.id) { note = l.badPass; return render(); }
+    db.clubs = db.clubs.filter((x) => x.id !== o.id).concat([{ ...o, backedUp: true, dirty: false }]); save(); view = o.id; note = ''; render();
+  };
+}
+
+async function backup(c) {
+  const l = L(), p = $('#bpass').value;
+  if (p.length < 8) { note = l.short; return render(); }
+  const { backedUp, dirty, ...data } = c;
+  const text = await C.lock(data, p), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = `club-${c.name.replace(/[^\w]+/g, '-').slice(0, 30)}-${new Date().toISOString().slice(0, 10)}.gmclub`;
+  document.body.appendChild(a); a.click(); a.remove();
+  c.backedUp = true; c.dirty = false; save(); note = l.backedUp; render();
+}
+
+async function refresh() {
+  const l = L(), c = club(), box = $('#reqs'); if (!c || !box) return;
+  box.textContent = l.wait;
+  let r; try { r = await signed(c, 'inbox'); if (!r.ok) throw 0; } catch (e) { box.textContent = l.failed; return; }
+  inbox = [];
+  for (const q of r.requests) { const o = await C.openJson(c.enc.priv, q.box); if (o && typeof o.n === 'string' && typeof o.sp === 'string' && typeof o.ep === 'string') inbox.push({ mb: q.mb, t: q.t, o, fee: o.p && typeof o.p.r === 'string' ? (c.fees || []).find((f) => f.k === o.p.k) || { title: '?', amt: '' } : null }); }
+  if (!inbox.length) { box.textContent = l.noReq; return; }
+  const next = Math.max(0, ...c.members.map((m) => m.number)) + 1, year = fmtDay(C.dayNo() + 365);
+  box.className = ''; box.innerHTML = inbox.map((q, i) => q.o.ev ? entryCard(q, i, c, l) : `<div class="card" data-i="${i}"><b>${esc(q.o.n.slice(0, 40))}</b> ${q.o.f ? `<span class="muted">· ${l.fide} ${esc(String(q.o.f).slice(0, 9))}</span>` : ''}
+    <div class="muted">${new Date(q.t).toLocaleString()} · <span class="tag ${q.o.a ? '' : 'warn'}">${q.o.a ? l.adult : l.noAdult}</span></div>
+    <div class="row"><div><label>${l.number}</label><input type="number" min="1" max="65000" value="${next + i}" class="no"></div><div><label>${l.until}</label><input type="date" value="${year}" class="un"></div></div>
+    ${q.fee ? `<div class="card"><b>${l.fee}: ${esc(q.fee.title)} · ${esc(q.fee.amt)}</b><div>${l.ref}: <b>${esc(String(q.o.p.r).slice(0, 12))}</b></div><label style="color:var(--tx)"><input type="checkbox" class="pd"> ${l.paid}</label></div>` : ''}
+    <p><label style="color:var(--tx)"><input type="checkbox" class="sn"> ${l.seen}</label></p>
+    <div class="row"><button class="p ap">${l.approve}</button><button class="d dc">${l.decline}</button></div></div>`).join('');
+  box.querySelectorAll('[data-i]').forEach((el) => {
+    const q = inbox[+el.dataset.i];
+    if (q.o.ev) { wireEntry(el, q, c, l); return; }
+    $('.ap', el).onclick = async () => {
+      const until = Date.parse($('.un', el).value + 'T12:00:00Z'), number = Math.max(1, Math.min(65000, +$('.no', el).value | 0));
+      if (!until || !q.o.a && !confirm(l.noAdult + '. OK?')) return;
+      if (q.fee && !$('.pd', el).checked && !confirm(l.unpaid)) return;
+      const serial = new DataView(C.randomBytes(4).buffer).getUint32(0), seen = $('.sn', el).checked;
+      const f = { clubId: c.id, serial, number, issued: C.dayNo(), expires: C.dayNo(until), seen, fide: Math.max(0, parseInt(q.o.f, 10) || 0) % 4294967296, sigPub: q.o.sp, name: q.o.n.slice(0, 40) };
+      try {
+        const cardBytes = await C.issueCard(c.sign.priv, f);
+        const sealed = await C.sealJson(q.o.ep, { club: c.name, card: C.b64u(cardBytes) });
+        const r = await signed(c, 'card', q.mb, { mb: q.mb, box: sealed }); if (!r.ok) throw 0;
+        c.members.push({ sp: q.o.sp, number, serial, name: f.name, fide: f.fide, issued: f.issued, expires: f.expires, seen, cancelled: false }); c.dirty = true; save(); note = l.sent; render();
+      } catch (e) { box.insertAdjacentHTML('afterbegin', `<p class="warn">${l.failed}</p>`); }
+    };
+    $('.dc', el).onclick = async () => { try { await signed(c, 'drop', q.mb, { mb: q.mb }); } catch (e) { /* ignore */ } el.remove(); };
+  });
+}
+
+const memberOf = (c, q) => (c.members || []).find((m) => m.serial === q.o.cs);
+const eventOf = (c, q) => (c.fees || []).find((f) => f.ev && q.o.ev && f.k === q.o.ev.k);
+function entryCard(q, i, c, l) {
+  const m = memberOf(c, q), ev = eventOf(c, q), ok = m && !m.cancelled && m.expires >= C.dayNo() && m.sp === q.o.sp && ev;
+  return `<div class="card" data-i="${i}"><b>${l.entry}: ${ev ? esc(ev.title) : '?'}</b>${ev ? ` <span class="muted">· ${esc(ev.from)}${ev.until !== ev.from ? ' → ' + esc(ev.until) : ''} · ${esc(ev.amt)}</span>` : ''}
+    <div>${m ? `#${m.number} ${esc(m.name)}` : esc(String(q.o.n || '?').slice(0, 40))}</div>
+    <div class="muted">${new Date(q.t).toLocaleString()}${ok ? '' : ` · <span class="tag warn">${l.notMember}</span>`}</div>
+    <div class="card"><div>${l.ref}: <b>${esc(String(q.o.ev.r || '').slice(0, 12))}</b></div><label style="color:var(--tx)"><input type="checkbox" class="pd"> ${l.paid}</label></div>
+    <div class="row"><button class="p ap">${l.issue}</button><button class="d dc">${l.decline}</button></div></div>`;
+}
+function wireEntry(el, q, c, l) {
+  $('.ap', el).onclick = async () => {
+    const m = memberOf(c, q), ev = eventOf(c, q);
+    let good = !!(m && ev && !m.cancelled && m.expires >= C.dayNo() && m.sp === q.o.sp && typeof q.o.sg === 'string');
+    if (good) good = await C.verify(m.sp, C.enc.encode(`entry|${q.mb}|${q.o.ev.k}`), C.unb64u(q.o.sg));
+    if (!good) { alert(l.notMember); return; }
+    if (!$('.pd', el).checked && !confirm(l.unpaid)) return;
+    try {
+      const bytes = await C.issuePass(c.sign.priv, { clubId: c.id, serial: m.serial, from: C.dayNo(Date.parse(ev.from + 'T12:00:00Z')), until: C.dayNo(Date.parse(ev.until + 'T12:00:00Z')), title: ev.title });
+      const sealed = await C.sealJson(q.o.ep, { club: c.name, pass: C.b64u(bytes) });
+      const r = await signed(c, 'card', q.mb, { mb: q.mb, box: sealed }); if (!r.ok) throw 0;
+      (c.passes = c.passes || []).push({ k: ev.k, serial: m.serial, name: m.name, number: m.number }); c.dirty = true; save(); note = l.passSent; render();
+    } catch (e) { el.insertAdjacentHTML('afterbegin', `<p class="warn">${l.failed}</p>`); }
+  };
+  $('.dc', el).onclick = async () => { try { await signed(c, 'drop', q.mb, { mb: q.mb }); } catch (e) { /* ignore */ } el.remove(); };
+}
+
+function members(c) {
+  const l = L(), box = $('#mem'), today = C.dayNo();
+  if (!c.members.length) { box.innerHTML = `<p class="muted">${l.noMembers}</p>`; return; }
+  box.innerHTML = `<table><tr><th>#</th><th>${l.name}</th><th>${l.until}</th><th>${l.status}</th><th></th></tr>${c.members.slice().sort((a, b) => a.number - b.number).map((m) => {
+    const st = m.cancelled ? l.cancelled : m.expires < today ? l.expired : l.active;
+    return `<tr><td>${m.number}</td><td>${esc(m.name)}${m.fide ? `<div class="muted">${l.fide} ${m.fide}</div>` : ''}</td><td>${fmtDay(m.expires)}</td><td>${st}</td><td>${m.cancelled ? '' : `<button class="d" data-s="${m.serial}">${l.cancel}</button>`}</td></tr>`;
+  }).join('')}</table>`;
+  box.querySelectorAll('[data-s]').forEach((b) => b.onclick = async () => {
+    if (!confirm(l.confirmCancel)) return;
+    const m = c.members.find((x) => x.serial === +b.dataset.s); m.cancelled = true;
+    try { const r = await publishList(c); if (!r.ok) throw 0; c.dirty = true; save(); } catch (e) { m.cancelled = false; note = l.failed; }
+    render();
+  });
+}
+render();
+</script></body></html>

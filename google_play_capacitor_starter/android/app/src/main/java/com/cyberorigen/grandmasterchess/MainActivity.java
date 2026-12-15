@@ -72,7 +72,9 @@ public class MainActivity extends BridgeActivity {
             // grandmasterchess://join/CODE, or https://<relay>/j/CODE (live) and /d/CODE (daily)
             String code = data.getLastPathSegment();
             boolean daily = "daily".equals(data.getHost()) || (data.getPath() != null && data.getPath().startsWith("/d/"));
-            if (code != null && code.matches("[A-Z2-9]{6}")) invite = (daily ? "daily:" : "live:") + code;
+            String path = data.getPath();
+            if (path != null && path.matches("/k/[A-Z2-9]{12}/[A-Za-z0-9_-]{20,2000}")) invite = "club:" + path;       // a club's join link
+            else if (code != null && code.matches("[A-Z2-9]{6}")) invite = (daily ? "daily:" : "live:") + code;
         }
     }
 

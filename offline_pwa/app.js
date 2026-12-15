@@ -295,6 +295,7 @@
   }
   function takeInvite(invite) {
     const [kind, code] = String(invite).split(':');
+    if (kind === 'club') { closeSheet(); showTab('settings'); club.join(code); return; }
     if (!/^[A-Z2-9]{6}$/.test(code || '')) return;
     closeSheet();
     if (kind === 'daily') { daily.join(code); return; }
@@ -1267,7 +1268,7 @@
   }
 
   /* ---------- review / post-mortem ---------- */
-  let analysis = null, daily = null, puzzles = null, masters = null, guide = null, retry = null, train = null;
+  let club = null, cardAwake = false, analysis = null, daily = null, puzzles = null, masters = null, guide = null, retry = null, train = null;
   let guideFrom = 'settings';   // where the guide's back button returns to
   const R = { entry: null, snaps: [], idx: 0, rows: null, info: null, board: null, accW: 0, accB: 0 };
   /* the reviewed game played automatically, at the speed set in Settings */
@@ -1475,6 +1476,7 @@
       <div class="card"><h3 style="margin-top:0">${t('settingsAuto')}</h3><p class="muted" style="margin:0 0 8px">${t('settingsAutoNote')}</p><div class="row seg">${[0.5, 1, 2, 3, 5, 10].map((n) => `<button data-as="${n}" class="${prefs.autoSec === n ? 'on' : ''}" style="min-width:0;padding-left:0;padding-right:0">${prefs.lang === 'es' ? String(n).replace('.', ',') : n}</button>`).join('')}</div></div>
       <div class="card"><h3 style="margin-top:0">${t('remindTitle')}</h3><p class="muted" style="margin:0 0 8px">${t('remindNote')}</p>${tg('sRemind', t('remindOn'), !!prefs.pzRemind)}
         <label class="toggle"><span>${t('remindAt')}</span><select id="sRemindAt">${REMIND_TIMES.map((v) => `<option${v === (prefs.pzTime || '19:00') ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      ${club.settingsCard()}
       <div class="card">${tg('sLegal', t('settingsLegal'), prefs.legal)}${tg('sPre', t('settingsPremove'), prefs.premove)}${tg('sSound', t('settingsSound'), prefs.sound)}${tg('sVib', t('settingsVibrate'), prefs.vibrate)}${tg('sFoes', t('settingsPersonas'), prefs.personas)}</div>
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p></div>
       <div class="card lic" id="licCard" role="button" tabindex="0"><h3 style="margin:0">${t('licenseTitle')}</h3></div>
@@ -1517,6 +1519,7 @@
       prefs.pzRemind = box.checked = ok; savePrefs(); syncReminder();
     };
     $('#sRemindAt', el).onchange = (e) => { prefs.pzTime = e.target.value; savePrefs(); syncReminder(); };
+    club.wire(el, renderSettings);
     $('#sReset', el).onclick = () => sheet(`<h2>${t('settingsReset')}</h2><p class="muted">${t('resetConfirm')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (s) => {
       $('#no', s).onclick = closeSheet;
       $('#yes', s).onclick = () => { archive = []; delete prof.base; recalc(); closeSheet(); renderAll(); toast(t('ok')); };
@@ -1583,7 +1586,7 @@
     for (const [k, id] of [['play', '#vPlay'], ['history', '#vHistory'], ['review', '#vReview'], ['analyze', '#vAnalyze'], ['puzzles', '#vPuzzles'], ['masters', '#vMasters'], ['guide', '#vGuide'], ['daily', '#vDaily'], ['settings', '#vSettings'], ['stats', '#vStats'], ['retry', '#vRetry'], ['train', '#vTrain']]) $(id).hidden = k !== tab;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab === 'review' ? (R.entry && R.entry.own ? 'puzzles' : 'history') : tab === 'daily' ? 'play' : tab === 'stats' || (tab === 'retry' && !(R.entry && R.entry.own)) ? 'history' : tab === 'retry' || tab === 'train' ? 'puzzles' : tab === 'masters' ? 'puzzles' : tab === 'guide' ? (guideFrom === 'masters' ? 'puzzles' : 'settings') : tab)));
     if (tab === 'history') renderHistory();
-    if (tab === 'settings') renderSettings();
+    if (tab === 'settings') { renderSettings(); club.refresh().then((c) => { if (c && S.tab === 'settings') renderSettings(); }); }
     if (tab === 'play') renderAll();
     if (tab === 'analyze') analysis.show(); else analysis.hide();
     if (tab === 'daily') daily.show(); else daily.hide();
@@ -1667,14 +1670,14 @@
   let awake = false;
   setInterval(() => {
     const O = S.online; if (O && !O.since) O.since = Date.now();
-    const want = !!O && (O.started ? !!S.game && !S.game.over() : Date.now() - O.since < 600000);
+    const want = cardAwake || (!!O && (O.started ? !!S.game && !S.game.over() : Date.now() - O.since < 600000));
     if (want === awake) return;
     awake = want;
     const p = reminderPlugin(); if (p) p.keepAwake({ on: want }).catch(() => {});
   }, 1000);
 
   if (!isInstalled()) $('#installBtn').hidden = false;
-  window.__gmShared = () => { checkShared(); daily.checkOpened(); };
+  window.__gmShared = () => { checkShared(); daily.checkOpened(); club.refresh(); };
   setTimeout(checkShared, 600);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
@@ -1759,6 +1762,9 @@
   applyTheme();
   Extras.setEnabled(() => prefs.sound);
   recalc();
+  club = ClubCards.init({ $, esc, prefs, sheet, closeSheet, toast, LS, me: () => me, base: () => RELAY_URL.replace(/^ws/, 'http'),
+    changed: () => { club.button(); if (S.tab === 'settings') renderSettings(); }, keepAwake: (on) => { cardAwake = on; } });
+  club.button(); setTimeout(() => club.refresh(), 3000);
   dailyBadge(); daily.start();
   const cur = LS.get('gmc2.cur', null);
   if (cur && cur.moves && cur.startFen) {

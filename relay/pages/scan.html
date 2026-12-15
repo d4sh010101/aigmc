@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Card check · AI Grandmaster Chess</title>
+<style>
+:root{--bg:#0b1120;--card:#141c2e;--line:#27324a;--tx:#e8eef9;--mut:#93a0ba;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:560px;margin:0 auto;padding:16px 16px 60px}h1{font-size:20px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.muted{color:var(--mut);font-size:14px}
+button{font:inherit;color:var(--tx);background:#0e1627;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.p{background:var(--ok);color:#052e22;border-color:var(--ok);font-weight:700}button.d{border-color:var(--bad);color:#fca5a5}
+.big{border-radius:18px;padding:26px 16px;text-align:center;font-size:28px;font-weight:800;margin:12px 0}.big.ok{background:var(--ok);color:#052e22}.big.bad{background:var(--bad);color:#fff}.big.warn{background:var(--warn);color:#2b1a00}
+.who{font-size:22px;font-weight:700;margin:4px 0}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 3px;border-bottom:1px solid var(--line)}
+</style></head><body><main id="app"></main>
+<script>/*CRYPTO*/</script>
+<script>
+'use strict';
+const C = ClubCrypto, $ = (s) => document.querySelector(s);
+const T = { en: {
+  title: 'Card check', hint: 'Scan a member\'s card with the camera of this phone. The result shows here.', clubs: 'Clubs this phone trusts', none: 'None yet. The club gives you a link to open once.', remove: 'Stop trusting',
+  trustQ: 'Trust this club?', trustT: 'Cards signed by this club will show as valid on this phone.', trust: 'Trust this club', trusted: 'Done. Scan member cards with the camera of this phone.', badLink: 'This link is damaged.',
+  entryPaid: 'ENTRY PAID', entryNo: 'NO ENTRY PASS FOR TODAY', entryBad: 'ENTRY PASS NOT VALID', entryEarly: 'Entry pass is for a later day', entryOld: 'Entry pass has ended', valid: 'VALID MEMBER', unknown: 'UNKNOWN CLUB', unknownT: 'This phone does not trust that club yet. Ask the club for its scanner link.', forged: 'NOT A GENUINE CARD', old: 'CODE TOO OLD', oldT: 'Ask the member to show the card again and scan the new code.',
+  expired: 'EXPIRED', cancelled: 'CARD CANCELLED', early: 'NOT VALID YET', damaged: 'CODE NOT READABLE', damagedT: 'Scan again.', number: 'Member', until: 'Valid until', fide: 'FIDE ID', seen: 'Identity seen in person by the club', notSeen: 'Not checked in person',
+  listOk: 'Cancelled list checked', listOld: 'Could not reach the server. The cancelled list from', listNone: 'No cancelled list could be checked.', checkin: 'Check in', checkedIn: 'Checked in', already: 'Already checked in today',
+  tonight: 'Checked in today', empty: 'Nobody yet.', copyList: 'Copy the list', clear: 'Clear', time: 'time' },
+ es: {
+  title: 'Comprobar carné', hint: 'Escanea el carné de un socio con la cámara de este teléfono. El resultado aparece aquí.', clubs: 'Clubes en los que confía este teléfono', none: 'Ninguno aún. El club te da un enlace para abrir una vez.', remove: 'Dejar de confiar',
+  trustQ: '¿Confiar en este club?', trustT: 'Los carnés firmados por este club se mostrarán como válidos en este teléfono.', trust: 'Confiar en este club', trusted: 'Listo. Escanea los carnés con la cámara de este teléfono.', badLink: 'Este enlace está dañado.',
+  entryPaid: 'ENTRADA PAGADA', entryNo: 'SIN PASE DE ENTRADA PARA HOY', entryBad: 'PASE DE ENTRADA NO VÁLIDO', entryEarly: 'El pase es para un día posterior', entryOld: 'El pase ya terminó', valid: 'SOCIO VÁLIDO', unknown: 'CLUB DESCONOCIDO', unknownT: 'Este teléfono aún no confía en ese club. Pide al club su enlace del lector.', forged: 'CARNÉ NO AUTÉNTICO', old: 'CÓDIGO MUY ANTIGUO', oldT: 'Pide al socio que muestre el carné otra vez y escanea el código nuevo.',
+  expired: 'VENCIDO', cancelled: 'CARNÉ ANULADO', early: 'AÚN NO VÁLIDO', damaged: 'CÓDIGO ILEGIBLE', damagedT: 'Escanea otra vez.', number: 'Socio', until: 'Válido hasta', fide: 'ID FIDE', seen: 'Identidad vista en persona por el club', notSeen: 'No comprobada en persona',
+  listOk: 'Lista de anulados comprobada', listOld: 'No se pudo conectar. Lista de anulados del', listNone: 'No se pudo comprobar la lista de anulados.', checkin: 'Registrar entrada', checkedIn: 'Entrada registrada', already: 'Ya registrado hoy',
+  tonight: 'Registrados hoy', empty: 'Nadie aún.', copyList: 'Copiar la lista', clear: 'Borrar', time: 'hora' } };
+const L = () => T[(navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const app = $('#app'), l = L();
+const today = () => new Date().toISOString().slice(0, 10);
+
+function home() {
+  const tr = get('gmclub.trusted', {}), ids = Object.keys(tr);
+  const rows = []; for (const id of ids) for (const r of get('gmclub.in.' + id, []).filter((x) => x.day === today())) rows.push({ ...r, club: tr[id].name });
+  app.innerHTML = `<h1>${l.title}</h1><p class="muted">${l.hint}</p>
+    <div class="card"><h2>${l.clubs}</h2>${ids.length ? ids.map((id) => `<p>${esc(tr[id].name)} <button class="d" data-r="${id}">${l.remove}</button></p>`).join('') : `<p class="muted">${l.none}</p>`}</div>
+    <div class="card"><h2>${l.tonight} (${rows.length})</h2>${rows.length ? `<table>${rows.map((r) => `<tr><td>${r.number}</td><td>${esc(r.name)}</td><td class="muted">${esc(r.club)}${r.event ? ' · 🏆 ' + esc(r.event) : ''} · ${r.time}</td></tr>`).join('')}</table>
+      <p><button id="cp">${l.copyList}</button> <button class="d" id="cl">${l.clear}</button></p>` : `<p class="muted">${l.empty}</p>`}</div>`;
+  app.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { const t = get('gmclub.trusted', {}); delete t[b.dataset.r]; put('gmclub.trusted', t); home(); });
+  const cp = $('#cp'); if (cp) { cp.onclick = () => navigator.clipboard && navigator.clipboard.writeText(rows.map((r) => [r.number, r.name, r.club, r.event || '', r.time].join('\t')).join('\n')); $('#cl').onclick = () => { for (const id of ids) put('gmclub.in.' + id, get('gmclub.in.' + id, []).filter((x) => x.day !== today())); home(); }; }
+}
+
+function trustPage(id, payload) {
+  const c = C.unpackClub(payload || '');
+  if (!c || !/^[A-Z2-9]{12}$/.test(id)) { app.innerHTML = `<h1>${l.title}</h1><div class="card">${l.badLink}</div>`; return; }
+  app.innerHTML = `<h1>${l.trustQ}</h1><div class="card"><div class="who">${esc(c.name)}</div><p class="muted">${l.trustT}</p><p><button class="p" id="tr">${l.trust}</button></p></div>`;
+  $('#tr').onclick = () => { const t = get('gmclub.trusted', {}); t[id] = { signPub: c.signPub, name: c.name }; put('gmclub.trusted', t); app.innerHTML = `<h1>${esc(c.name)}</h1><div class="big ok">✓</div><p>${l.trusted}</p>`; };
+}
+
+/* the list of cancelled cards: the newest one the club signed; a saved copy when the server cannot be reached */
+async function cancelledList(id, signPub) {
+  const key = 'gmclub.rev.' + id, saved = get(key, null);
+  try {
+    const r = await (await fetch(location.origin + '/club/' + id, { method: 'POST', body: JSON.stringify({ op: 'revoked' }) })).json();
+    if (r.ok && r.list && await C.verify(signPub, C.unb64u(r.list), C.unb64u(r.sig))) {
+      const o = JSON.parse(C.dec.decode(C.unb64u(r.list)));
+      if (o.id === id && (!saved || o.t >= saved.t)) { put(key, { ids: o.ids, t: o.t }); return { ids: o.ids, fresh: true }; }
+    } else if (r.ok && r.list === null) return { ids: [], fresh: true };
+  } catch (e) { /* offline */ }
+  return saved ? { ids: saved.ids, fresh: false, t: saved.t } : { ids: null, fresh: false };
+}
+
+async function result(code) {
+  const tr = get('gmclub.trusted', {});
+  let id = ''; try { id = C.dec.decode(C.unb64u(code).subarray(1, 13)); } catch (e) { /* damaged */ }
+  const list = tr[id] ? await cancelledList(id, tr[id].signPub) : { ids: null };
+  const r = await C.check(code, tr, list.ids);
+  const name = (c) => `<div class="who">${esc(c.name)}</div>`;
+  if (r.ok) {
+    const c = r.card;
+    const listLine = list.ids === null ? l.listNone : list.fresh ? l.listOk : `${l.listOld} ${new Date(list.t).toLocaleString()}`;
+    const log = get('gmclub.in.' + c.clubId, []), done = log.some((x) => x.serial === c.serial && x.day === today());
+    app.innerHTML = `<h1>${esc(r.club.name)}</h1><div class="big ${list.ids === null || !list.fresh ? 'warn' : 'ok'}">✓ ${l.valid}</div>
+      <div class="card">${name(c)}<div>${l.number} ${c.number}${c.fide ? ` · ${l.fide} ${c.fide}` : ''}</div><div>${l.until} ${C.dayDate(c.expires).toISOString().slice(0, 10)}</div>
+      <div class="muted">${c.seen ? '✓ ' + l.seen : l.notSeen}</div><div class="muted">${listLine}</div></div>
+      ${r.entry ? (r.entry.valid ? `<div class="big ok" style="font-size:1.1rem">🏆 ${l.entryPaid}: ${esc(r.entry.title)}</div>` : `<div class="big warn" style="font-size:1.1rem">${r.entry.why === 'early' ? l.entryEarly : r.entry.why === 'old' ? l.entryOld : l.entryBad}: ${esc(r.entry.title)}</div>`) : ''}
+      <p><button class="p" id="ci">${done ? l.already : l.checkin}</button> <button id="hm">${l.tonight}</button></p>`;
+    $('#ci').onclick = () => { if (!done) { log.push({ serial: c.serial, number: c.number, name: c.name, event: r.entry && r.entry.valid ? r.entry.title : '', day: today(), time: new Date().toTimeString().slice(0, 5) }); put('gmclub.in.' + c.clubId, log); } $('#ci').textContent = l.checkedIn; };
+  } else {
+    const why = { unknown: [l.unknown, l.unknownT], forged: [l.forged, ''], old: [l.old, l.oldT], expired: [l.expired, ''], cancelled: [l.cancelled, ''], early: [l.early, ''], damaged: [l.damaged, l.damagedT] }[r.why];
+    app.innerHTML = `<h1>${l.title}</h1><div class="big bad">✗ ${why[0]}</div>${r.card && r.why !== 'forged' && r.why !== 'unknown' ? `<div class="card">${name(r.card)}<div>${l.number} ${r.card.number}</div></div>` : ''}
+      ${why[1] ? `<p>${esc(why[1])}</p>` : ''}<p><button id="hm">${l.tonight}</button></p>`;
+  }
+  $('#hm').onclick = () => { history.replaceState(null, '', '/c'); home(); };
+}
+
+(function route() {
+  const p = location.pathname, s = /^\/s\/([A-Z2-9]{12})\/([A-Za-z0-9_-]+)$/.exec(p);
+  if (s) return trustPage(s[1], s[2]);
+  if (p === '/c' && location.hash.length > 20) return result(location.hash.slice(1));
+  home();
+})();
+</script></body></html>

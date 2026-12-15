@@ -21,6 +21,8 @@
 - [Compartir y leer tableros](#compartir-y-leer-tableros)
 - [Comparte el tablero en juego](#comparte-el-tablero-en-juego)
 - [Tablero desde una foto o imagen](#tablero-desde-una-foto-o-imagen)
+- [Carné de club](#carné-de-club)
+- [Para clubes: carnés de socio y cuotas](#para-clubes-carnés-de-socio-y-cuotas)
 - [Copia de seguridad](#copia-de-seguridad)
 - [Privacidad y ayuda](#privacidad-y-ayuda)
 
@@ -205,6 +207,44 @@ Abre **Analizar** y toca **Hacer una foto** o **Desde una imagen**.
 Una foto puede leerse mal. Compara cada pieza con tu foto, elige quién juega y toca **Analizar posición**. Si las negras están abajo en la imagen y las piezas se ven al revés, toca **Girar las piezas**.
 
 Una imagen da una sola posición, no las jugadas que llevaron a ella. Para guardar la partida entera, compártela como archivo .pgn.
+
+## Carné de club
+
+Un club de ajedrez puede darte un carné de socio dentro de la app. Es gratis y es opcional.
+
+- **Unirse:** tu club te envía un enlace. Ábrelo, o pégalo en **Ajustes → Carnés de club → Unirse a un club**. Escribe tu nombre (y tu ID FIDE si lo tienes) y marca la casilla de que eres mayor de 18 años, o que un padre, madre o tutor lo permite. Esto necesita internet una vez.
+- **Cuota:** si el club cobra una cuota, la pantalla de unión la muestra con un botón **Pagar al club** y un código de referencia. Pon el código en la nota del pago. La app nunca maneja dinero: pagas al club con su propio proveedor de pagos o en persona.
+- **Torneos:** abre tu carné y mira **Torneos**. Toca **Inscribirme**, paga al club con el código de referencia y envía la inscripción. Cuando el club confirma tu pago, llega un pase de entrada. El organizador ve entonces "entrada pagada" junto a tu carné al escanearlo.
+- **Aprobación:** el club te aprueba, a menudo después de verte en persona. Entonces el carné llega a la app y aparece un botón de carné arriba en la pantalla.
+- **Usarlo:** abre el carné y muestra el código al organizador. Cambia cada 30 segundos, así que una captura de pantalla no sirve. El organizador lo escanea con la cámara del teléfono y ve si eres socio válido.
+- **Cancelado o vencido:** un club puede cancelar un carné. El escáner lo muestra en rojo. Puedes quitar un carné de tu teléfono cuando quieras.
+
+Tu nombre y tu ID FIDE van al club, sellados para que solo el club los lea. El carné y sus claves se quedan en tu teléfono.
+
+## Para clubes: carnés de socio y cuotas
+
+Un club gestiona sus carnés desde una página web, la **mesa del club**, en un ordenador o teléfono. No cuesta nada al club y los socios usan los carnés dentro de esta app. La mesa del club y el lector son páginas web del mismo servidor del juego en línea; pide su dirección web al correo de soporte de la app.
+
+- **Crear el club:** abre la mesa del club, escribe el nombre y toca **Crear**. Luego **descarga la copia de seguridad** y guarda el archivo y su frase en dos lugares. Si se pierde el dispositivo sin copia, hay que emitir de nuevo todos los carnés.
+- **Invitar socios:** copia el **enlace para unirse** y envíalo a tus socios. Lo abren en la app y envían una solicitud.
+- **Aprobar:** abre **Solicitudes**, elige el número de socio y la fecha hasta la que vale el carné, marca que has visto a la persona si es así y toca **Aprobar**. El carné llega a su app.
+- **Comprobar carnés en la puerta:** abre el **enlace del lector** una vez en el teléfono de cada organizador y toca **Confiar en este club**. Después escanea el código de un socio con la cámara del teléfono. Verde es socio válido; rojo es anulado, vencido o no auténtico. **Registrar entrada** guarda una lista del día en ese teléfono.
+- **Anular un carné:** en **Socios** toca **Anular carné**. Deja de valer en el siguiente escaneo.
+- **Cuotas:** en **Cuotas** añade una cuota de socio con un nombre, el importe que se mostrará y un enlace de pago o instrucciones. La app nunca maneja dinero: tus socios te pagan con tu propio proveedor de pagos o en persona. Cada solicitud muestra la cuota y un código de referencia; comprueba tu propia cuenta de pagos, marca **Pago recibido** y aprueba.
+- **Torneos:** en **Torneos** añade un torneo con sus días, la cuota de inscripción y el enlace de pago. Los socios se inscriben desde su carné. Cuando hayas confirmado el pago, toca **Emitir pase de entrada**; el lector mostrará entonces **entrada pagada** junto al carné.
+
+**¿Qué enlaces de pago sirven?** Sirve cualquier enlace que empiece por https://. Lo importante es si quien paga puede añadir tu código de referencia al pago. Se comprobó en diciembre de 2026 en las páginas de cada proveedor; comprueba el tuyo antes de fiarte.
+
+- **PayPal.Me:** quien paga puede añadir una nota opcional. Hace falta una cuenta PayPal.
+- **Ko-fi:** quien paga puede dejar un mensaje, sin cuenta. Está hecho para propinas, así que puede no servir para cuotas fijas.
+- **Enlace de pago de Stripe:** añade un campo de texto llamado Referencia (Panel, Opciones, Añadir campos personalizados).
+- **Wompi (Colombia):** añade un campo personalizado al enlace (hasta 2).
+- **Mercado Pago:** no está confirmado que se pueda añadir una nota.
+- **Bizum:** no hay un enlace independiente. Algunos bancos y pasarelas crean un enlace de pago; la nota de quien paga no está confirmada.
+- **PSE:** es un botón que se usa mediante una pasarela o tu banco, no un enlace.
+- **Transferencia o efectivo:** escribe instrucciones, por ejemplo: Transfiere a la cuenta XXXX y pon la referencia en el concepto.
+
+Si quien paga no puede añadir la referencia, empareja los pagos por importe y nombre.
 
 ## Copia de seguridad
 

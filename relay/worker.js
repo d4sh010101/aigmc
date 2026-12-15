@@ -5,6 +5,8 @@
 // phones stay connected. So nothing may live only in memory: each socket carries its own state as an
 // "attachment", and the room's two seats are in storage (a random player id and when they dropped; never moves,
 // names or pictures). The seats are deleted HOLD_MS after both players have left.
+import { handle as clubHandle, sweep as clubSweep, CLUB } from './club.js';
+import { pageFor } from './clubpages.js';
 const CODE = /^[A-Z2-9]{6}$/, ID = /^[0-9a-f]{16}$/, MAX_BYTES = 12288, HOLD_MS = 10 * 60 * 1000;
 const PING = '{"t":"ping"}', PONG = '{"t":"pong"}';
 
@@ -32,6 +34,14 @@ export default {
     if (url.pathname === '/.well-known/assetlinks.json') {
       return new Response(JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'],
         target: { namespace: 'android_app', package_name: APP_ID, sha256_cert_fingerprints: APP_CERTS } }]), { headers: { 'Content-Type': 'application/json' } });
+    }
+    const page = pageFor(url.pathname, url.host);
+    if (page) return new Response(page.body, { headers: page.headers });
+    const club = /^\/club\/([A-Z2-9]{12})$/.exec(url.pathname);
+    if (club) {
+      if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+      if (request.method !== 'POST') return reply({ e: 'bad' }, 405);
+      return env.CLUB.get(env.CLUB.idFromName(club[1])).fetch(request);
     }
     const d = /^\/daily\/([A-Z2-9]{6})$/.exec(url.pathname);
     if (d) {
@@ -216,5 +226,26 @@ export class Daily {
       return;
     }
     await this.state.storage.deleteAll();              // never joined, or long finished
+  }
+}
+
+/* ---------- Club cards: one object per club passes sealed requests and cards (see club.js) ---------- */
+export class Club {
+  constructor(state) { this.state = state; }
+  async fetch(request) {
+    const text = await request.text();
+    if (text.length > 30000) return reply({ e: 'bad' }, 400);
+    let m; try { m = JSON.parse(text); } catch (e) { return reply({ e: 'bad' }, 400); }
+    const st = this.state.storage, now = Date.now();
+    const store = { get: (k) => st.get(k), put: (k, v) => st.put(k, v), del: (k) => st.delete(k), list: (p) => st.list({ prefix: p }) };
+    const id = new URL(request.url).pathname.split('/').pop();
+    const r = await clubHandle(store, id, m, now);
+    if (r.body && r.body.ok && !(await st.getAlarm())) await st.setAlarm(now + DAY);
+    return reply(r.body, r.status);
+  }
+  async alarm() {
+    const st = this.state.storage;
+    const store = { get: (k) => st.get(k), put: (k, v) => st.put(k, v), del: (k) => st.delete(k), list: (p) => st.list({ prefix: p }) };
+    if (await clubSweep(store, Date.now())) await st.deleteAll(); else await st.setAlarm(Date.now() + DAY);
   }
 }

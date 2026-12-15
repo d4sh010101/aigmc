@@ -44,9 +44,15 @@ The app contains no ads, no analytics, no crash reporting and no third-party tra
 
 If you choose **Share**, **Share as file**, **Share picture** or **Copy PGN**, the text, file or picture of that game or position is handed to the app you pick (for example a messaging app) or copied to your clipboard. Only you decide whether to do this and where it goes. This is governed by the app you share to. Anything another app shares into this app is read on your phone only.
 
+## Club membership cards (optional)
+
+A chess club can give you a member card inside the app. If you choose to join a club, the app sends the club your name, your FIDE ID (optional) and a statement that you are 18 or older or have a parent's or guardian's permission. This is sealed on your phone so that only the club can read it; our relay server only passes the sealed message along and cannot read it. Your card and its keys are stored on your phone. The club can cancel a card, and you can remove it at any time. When an organizer scans your code, the scanner checks it on the organizer's own phone. The relay keeps sealed messages for at most 30 days. The app contacts the server for this only when you join a club or open the card list. If the club charges a fee, the app shows the club's payment link or instructions and a short reference code, which is sent to the club with your request. The payment link opens in your browser and the payment happens outside this app; we do not process payments and never see payment details.
+To enter a tournament, the app sends the club a sealed entry request with your member number and a reference code; the club replies with a sealed entry pass that is stored on your phone.
+Nothing is sold or used for advertising.
+
 ## Children
 
-The app is a general-audience chess game. It does not ask anyone, including children, for personal information; online play sends only what is described above.
+The app is a general-audience chess game. It does not ask anyone, including children, for personal information, except the optional club card described above, which asks for a statement that you are 18 or older or have a parent's or guardian's permission; online play sends only what is described above.
 
 ## Your rights
 

@@ -21,6 +21,8 @@
 - [Sharing and reading boards](#sharing-and-reading-boards)
 - [Share the board you are playing](#share-the-board-you-are-playing)
 - [Board from a photo or picture](#board-from-a-photo-or-picture)
+- [Club card](#club-card)
+- [For clubs: running member cards and fees](#for-clubs-running-member-cards-and-fees)
 - [Backup and restore](#backup-and-restore)
 - [Privacy and help](#privacy-and-help)
 
@@ -205,6 +207,44 @@ Open **Analyze**, then tap **Take a photo** or **From a picture**.
 A photo can be misread. Compare every piece with your photo, choose who moves, then tap **Analyze position**. If Black is at the bottom of the picture and the pieces look upside down, tap **Turn the pieces round**.
 
 A picture gives one position, not the moves that led to it. To keep a whole game, share it as a .pgn file.
+
+## Club card
+
+A chess club can give you a member card inside the app. It is free, and it is optional.
+
+- **Join:** your club sends you a link. Open it, or paste it in **Settings → Club cards → Join a club**. Enter your name (and your FIDE ID if you have one) and tick the box that you are 18 or older, or that a parent or guardian allows this. This needs the internet once.
+- **Fee:** if the club charges a fee, the join screen shows it with a **Pay the club** button and a reference code. Put the code in the payment note. The app never handles money: you pay the club through its own payment provider or in person.
+- **Tournaments:** open your card and look under **Tournaments**. Tap **Enter**, pay the club with the reference code, and send the entry request. When the club confirms your payment, an entry pass arrives. The organizer then sees "entry paid" next to your card when they scan it.
+- **Approval:** the club approves you, often after seeing you in person. The card then arrives in the app, and a card button appears at the top of the screen.
+- **Use it:** open the card and show the code to the organizer. It changes every 30 seconds, so a screenshot cannot be reused. The organizer scans it with the phone camera and sees whether you are a valid member.
+- **Cancelled or expired:** a club can cancel a card. The scanner then shows it in red. You can remove a card from your phone at any time.
+
+Your name and FIDE ID go to the club, sealed so only the club can read them. The card and its keys stay on your phone.
+
+## For clubs: running member cards and fees
+
+A club runs its cards from a web page, the **club desk**, on a computer or phone. It costs the club nothing, and members use the cards inside this app. The club desk and scanner are web pages on the same server as online play; ask the app's support address for their web address.
+
+- **Create the club:** open the club desk, type the club name and tap **Create**. Then **download the backup** and keep the file and its passphrase in two places. If the device is lost without a backup, every card has to be issued again.
+- **Invite members:** copy the **join link** and send it to your members. They open it in the app and send a request.
+- **Approve:** open **Requests**, choose the member number and the date the card is valid until, tick that you have seen the person if you have, and tap **Approve**. The card arrives in their app.
+- **Check cards at the door:** open the **scanner link** once on each organizer's phone and tap **Trust this club**. Then scan a member's code with the phone camera. Green means a valid member, red means cancelled, expired or not genuine. **Check in** keeps a list for the day on that phone.
+- **Cancel a card:** in **Members** tap **Cancel card**. It stops working at the next scan.
+- **Fees:** under **Fees** add a membership fee with a name, the amount to show and a payment link or plain instructions. The app never handles money: your members pay you through your own payment provider or in person. Each join request shows the fee and a reference code; check your own payment account, tick **Payment received** and approve.
+- **Tournaments:** under **Tournaments** add a tournament with its days, entry fee and payment link. Members enter from their card. When you have confirmed the payment, tap **Issue entry pass**; the scanner then shows **entry paid** next to the member card.
+
+**Which payment links work?** Any link that starts with https:// works. What matters is whether the payer can add your reference code to the payment. This was checked in December 2026 on the providers' own pages; check yours before relying on it.
+
+- **PayPal.Me:** the payer can add an optional note. A PayPal account is needed.
+- **Ko-fi:** the payer can leave a message, no account needed. It is made for tips, so it may not suit fixed dues.
+- **Stripe Payment Link:** add a custom text field called Reference (Dashboard, Options, Add custom fields).
+- **Wompi (Colombia):** add a custom field to the link (up to 2).
+- **Mercado Pago:** a payer note is not confirmed.
+- **Bizum:** there is no standalone link. Some banks and gateways make a pay link; a payer note is not confirmed.
+- **PSE:** a button used through a gateway or your bank, not a link.
+- **Bank transfer or cash:** write plain instructions, for example: Transfer to account XXXX and put the reference in the concept.
+
+If the payer cannot add the reference, match payments by amount and name.
 
 ## Backup and restore
 

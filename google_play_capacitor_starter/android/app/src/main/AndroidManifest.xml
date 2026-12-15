@@ -82,6 +82,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="grandmaster-relay.gmchess-play.workers.dev" android:pathPrefix="/j/" />
                 <data android:pathPrefix="/d/" />
+                <data android:pathPrefix="/k/" />
             </intent-filter>
 
         </activity>
