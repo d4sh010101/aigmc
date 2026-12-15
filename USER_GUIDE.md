@@ -43,6 +43,7 @@ In **New game** choose your colour, an opponent and a time control, then tap **S
 - **Computer levels:** 1 Beginner to 5 Master.
 - **Characters:** Nico Spark, Grandma Rosa, Don Ramiro and Professor Brandt each have a rating, strengths, weaknesses and favourite openings. They talk while you play.
 - **Time:** bullet, blitz, rapid, classical or no clock. Clocks start after both sides have moved.
+- **Low time:** two short beeps and a vibration when your clock reaches 20 seconds, once a game. They follow the **Sounds** and **Vibrate** switches in **Settings**.
 
 You can switch the characters off in **Settings** with **Opponent personalities**.
 
@@ -93,16 +94,22 @@ Both of you need the app and an internet connection.
 
 You can offer a draw, resign or ask for a rematch. Online games are not rated. Tap your friend’s name to block or report them.
 
+A draw or rematch offer makes a tone and a vibration, and so does your friend arriving, losing the connection or coming back, if those are on in **Settings**.
+
+The screen stays on while the game is being played, and for up to ten minutes while you wait for your friend.
+
 ## Daily games
 
 One move every 1, 3 or 7 days, so you do not both need to be online at once. Open them with the **Daily games** button in **New game**.
 
 You can run several Daily games at once, each with its own friend and code. A number on the **Play** tab shows how many are waiting for your move.
 
-- **Phone alerts** are set per game with **🔔 Alert me when it is my turn**: when you create or join it, or later by opening the game. The games list shows 🔔 or 🔕.
-- You get a notification when your friend has moved or the game has ended. Tapping it opens that game.
+**Nudge a friend:** your move reaches them by itself. If you also want to tell them, tick **Remind me to nudge** (their name) in the game. After your move a **Nudge** button opens your phone’s share menu (WhatsApp, text message, email and so on) with the move written in the message; pick your friend there and send. It is off until you tick it, applies to all your Daily games with that player, and there is none against the computer.
+
+- **Phone alerts** are set per game with **🔔 Alerts for this game**: when you create or join it, or later by opening the game. The games list shows 🔔 or 🔕.
+- You get a notification when your friend has moved, joins and you are White, offers a draw, or the game has ended, and once when less than 6 hours remain to move. Tapping it opens that game.
 - It needs notifications allowed for the app, an internet connection and the app not being on screen. The phone checks about every 30 minutes, and Android can delay it to save battery.
-- There is no notification when a friend only joins, and none for live **Play a friend** games.
+- In the app, time left turns red under 6 hours, and a draw offer is counted on the **Play** tab. Live **Play a friend** games have no phone notifications.
 
 ## History and game review
 
@@ -118,11 +125,15 @@ Every finished game against the computer is listed in **History** and counts for
 
 In **Analyze**, set up a position by placing pieces, or copy your current game, then tap **Analyze position**. You get the three best lines and an explanation, and can **Play from here** (not rated).
 
+While you are playing another person (live, Daily, or two on one phone), that game’s positions get no analysis, including the moves just ahead. Everything else can be analyzed as usual, and the game itself once it ends.
+
 ## Puzzles
 
 In **Puzzles**, find the best move. Choose a theme such as fork, pin or mate in 2. A hint or the solution counts against your puzzle rating.
 
 **Daily puzzle:** one puzzle for each day. **3-minute run:** solve as many as you can; three mistakes end it. Neither changes your puzzle rating.
+
+**Daily puzzle reminder:** in **Settings**, turn on **Remind me** and pick a time. You get one notification on days you have not solved the puzzle; tapping it opens the puzzle. It is off until you turn it on, works without internet, and Android can delay it to save battery.
 
 ## Lessons, endgames and openings
 

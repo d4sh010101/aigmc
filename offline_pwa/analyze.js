@@ -10,7 +10,7 @@
       thinking: 'Analyzing…', lines: 'Engine lines', coach: 'Coach', engineFail: 'The engine could not analyze this position.',
       bad: 'That is not a valid position code.', kings: 'Each side needs exactly one king.', many: 'Too many pieces for one side.', pawns: 'Pawns cannot be on the first or last rank.',
       check: 'The side that just moved cannot be in check. Change who is to move.',
-      onlineNo: 'Analysis is off while you are playing a friend online.', cancel: 'Cancel',
+      onlineNo: 'No analysis here: this position belongs to a game you are still playing against a person. It can be analysed when that game ends.', cancel: 'Cancel',
       prevMove: 'Previous move', nextMove: 'Next move', moveOf: 'Step {i} of {n}', inGame: 'In the game: {m}', gameEnd: 'End of the game', toGame: 'Back to the game', review: 'Game review', board: 'Play board',
       youPlay: 'You play', level: 'Level', startBtn: 'Start', practice: 'A practice game from this position. It does not change your rating.', toPlay: '{s} to move', sides: ['White', 'Black'], promo: 'Promote to'
     },
@@ -20,7 +20,7 @@
       thinking: 'Analizando…', lines: 'Líneas del motor', coach: 'Entrenador', engineFail: 'El motor no pudo analizar esta posición.',
       bad: 'Ese código de posición no es válido.', kings: 'Cada bando necesita exactamente un rey.', many: 'Demasiadas piezas en un bando.', pawns: 'No puede haber peones en la primera o la última fila.',
       check: 'El bando que acaba de jugar no puede estar en jaque. Cambia quién juega.',
-      onlineNo: 'El análisis está desactivado mientras juegas en línea con un amigo.', cancel: 'Cancelar',
+      onlineNo: 'Sin análisis: esta posición pertenece a una partida que aún juegas contra una persona. Podrás analizarla cuando termine.', cancel: 'Cancelar',
       prevMove: 'Jugada anterior', nextMove: 'Jugada siguiente', moveOf: 'Paso {i} de {n}', inGame: 'En la partida: {m}', gameEnd: 'Final de la partida', toGame: 'Volver a la partida', review: 'Revisión de la partida', board: 'Tablero de juego',
       youPlay: 'Juegas con', level: 'Nivel', startBtn: 'Empezar', practice: 'Una partida de práctica desde esta posición. No cambia tu puntuación.', toPlay: 'Juegan las {s}', sides: ['Blancas', 'Negras'], promo: 'Coronar en'
     }
@@ -184,6 +184,7 @@
       A.lines = null; A.threat = null; A.fail = false;
       const legal = A.game.legal();
       worker.kill();
+      if (api.offLimits(fen)) { halt(); A.busy = false; renderGo(); return; }
       if (!legal.length) { A.lines = []; A.busy = false; renderGo(); return; }
       A.busy = true; renderGo();
       try {
@@ -212,11 +213,13 @@
     }
     function renderGo() {
       if (A.mode !== 'go') return;
-      const l = L(), g = A.game, pos = g.pos, fen = pos.fen(), top = A.lines && A.lines[0];
+      const l = L(), g = A.game, pos = g.pos, fen = pos.fen(), off = api.offLimits(fen);
+      if (off) { A.lines = null; A.threat = null; }
+      const top = A.lines && A.lines[0];
       let w = top ? PosCoach.whiteView(top.score, pos.side, mate) : null;
       if (!g.legal().length) w = pos.inCheck() ? { sign: pos.side ? 1 : -1, cp: pos.side ? 10000 : -10000, mate: 0 } : { sign: 0, cp: 0 };
       const pct = w ? Math.max(3, Math.min(97, 50 + 50 * (2 / (1 + Math.exp(-0.004 * Math.max(-1000, Math.min(1000, w.cp)))) - 1))) : 50;
-      const evalTxt = !g.legal().length ? (pos.inCheck() ? '#' : '½') : (w ? PosCoach.fmtEval(w) : '…');
+      const evalTxt = !g.legal().length ? (pos.inCheck() ? '#' : '½') : (w ? PosCoach.fmtEval(w) : off ? '—' : '…');
       const seen = [A.base], replay = new Game(A.base);
       for (const m of g.moves) { replay.play(m); seen.push(replay.pos.fen()); }
       const sections = A.lines ? PosCoach.explain(fen, { lang: prefs.lang, lines: A.lines, threat: A.threat, mate, opening: Openings.find(seen) }) : [];
@@ -236,10 +239,10 @@
         <div class="evalbar"><i style="width:${pct}%"></i></div><div id="aBoard"></div>${shareRow()}${nav}${rec}
         <div class="navb"><button id="aBack" ${g.moves.length ? '' : 'disabled'}>↶ ${l.back}</button><button id="aReset" ${g.moves.length ? '' : 'disabled'}>⟲ ${l.reset}</button><button id="aFlip">⇅ ${l.flip}</button><button id="aEdit">✎ ${l.edit}</button></div>
         ${g.sans.length && !(A.rec && following()) ? `<div class="muted" style="margin:4px 0">${esc(g.sans.join(' '))}</div>` : ''}
-        ${A.busy ? `<div class="card muted">${l.thinking}</div>` : ''}${A.fail ? `<div class="card muted">${l.engineFail}</div>` : ''}
+        ${off ? `<div class="card">${l.onlineNo}</div>` : ''}${A.busy ? `<div class="card muted">${l.thinking}</div>` : ''}${A.fail ? `<div class="card muted">${l.engineFail}</div>` : ''}
         ${A.lines && A.lines.length ? `<div class="card"><h3 style="margin-top:0">${l.lines}</h3>${A.lines.map((ln, i) => `<button class="eline" data-l="${i}"><b>${esc(PosCoach.fmtEval(PosCoach.whiteView(ln.score, pos.side, mate)))}</b><span>${esc(PosCoach.sanLine(fen, ln.pv, 8))}</span></button>`).join('')}</div>` : ''}
         ${sections.length ? `<div class="card"><h3 style="margin-top:0">🎓 ${l.coach}</h3>${sections.map((s) => `<div class="csec"><b>${esc(s.h)}</b>${s.items.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>` : ''}
-        ${g.legal().length && !g.over() ? `<p><button class="primary" id="aPlay" style="width:100%">♟ ${l.play}</button></p>` : ''}`;
+        ${!off && g.legal().length && !g.over() ? `<p><button class="primary" id="aPlay" style="width:100%">♟ ${l.play}</button></p>` : ''}`;
       mountBoard($('#aBoard', host)); paint();
       api.scroller().scrollTop = y;
       // the model only gets the verdict, best move, tactics and warnings (no move list), so it has less to muddle
@@ -307,7 +310,6 @@
       openGame,
       loadPosition(fen, flip, note) { stop(); A.photo = ''; A.rec = null; A.mode = 'edit'; loadFen(fen); A.flip = !!flip; A.sel = -1; A.brush = 0; A.note = note; },
       show() {
-        if (api.online()) { stop(); A.mode = 'edit'; board = null; host.innerHTML = `<div class="card">${L().onlineNo}</div>`; return; }
         draw();
         if (A.mode === 'go' && !A.lines && !A.busy) analyze();
       },

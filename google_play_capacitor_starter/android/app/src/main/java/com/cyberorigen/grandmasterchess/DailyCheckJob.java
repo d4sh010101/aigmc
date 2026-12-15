@@ -24,12 +24,13 @@ import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** About every 30 minutes, asks the relay whether it is the player's turn in a daily game with alerts on. */
+/** About every 30 minutes, asks the relay what is new in the daily games with alerts on. */
 public class DailyCheckJob extends JobService {
     static final String PREFS = "daily";
     private static final String CHANNEL = "turns";
     private static final int JOB_ID = 4101;
     private static final long PERIOD_MS = 30 * 60 * 1000L;
+    private static final long WARN_MS = 6 * 60 * 60 * 1000L;      // the page uses the same six hours
 
     static void schedule(Context c, boolean wanted) {
         JobScheduler s = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
@@ -72,11 +73,31 @@ public class DailyCheckJob extends JobService {
             int moves = s.getJSONArray("moves").length();
             String name = g.optString("name");
             if (!s.optString("result").isEmpty()) {
-                notify(c, g.getString("code"), cfg.optString("title"), cfg.optString("endTitle", cfg.optString("title")), cfg.optString("end").replace("{name}", name));
+                notify(c, "turn", cfg, g, cfg.optString("endTitle"), cfg.optString("end"), name);
                 g.put("done", true);
-            } else if (moves > g.optInt("seen") && moves % 2 == g.getInt("color")) {
-                notify(c, g.getString("code"), cfg.optString("title"), cfg.optString("title"), cfg.optString("turn").replace("{name}", name));
+                continue;
+            }
+            int color = g.getInt("color");
+            boolean started = s.optBoolean("started"), mine = started && moves % 2 == color;
+            // the friend's name is only known once they have joined
+            JSONObject opp = s.optJSONObject("opp");
+            if (name.isEmpty() || !g.optBoolean("joined")) name = opp == null ? name : opp.optString("name", name);
+            if (started && !g.optBoolean("joined")) {
+                if (color == 0 && moves == 0) notify(c, "turn", cfg, g, cfg.optString("joinTitle"), cfg.optString("join"), name);
+                g.put("joined", true);
+            }
+            if (mine && moves > g.optInt("seen")) {
+                notify(c, "turn", cfg, g, cfg.optString("title"), cfg.optString("turn"), name);
                 g.put("seen", moves);
+            }
+            boolean offered = !s.isNull("drawBy") && s.optInt("drawBy", -1) == (color ^ 1);
+            if (offered && !g.optBoolean("drawSeen")) notify(c, "draw", cfg, g, cfg.optString("drawTitle"), cfg.optString("draw"), name);
+            g.put("drawSeen", offered);
+            // one warning for each move's deadline, in its last hours
+            long deadline = s.optLong("deadline"), left = deadline - s.optLong("now", System.currentTimeMillis());
+            if (mine && deadline > 0 && left > 0 && left <= WARN_MS && g.optLong("warned") != deadline) {
+                notify(c, "late", cfg, g, cfg.optString("lateTitle"), cfg.optString("late"), name);
+                g.put("warned", deadline);
             }
         }
         // the app may have saved newer settings while the check ran; keep those
@@ -104,7 +125,9 @@ public class DailyCheckJob extends JobService {
         }
     }
 
-    private static void notify(Context c, String code, String channelName, String title, String text) {
+    private static void notify(Context c, String tag, JSONObject cfg, JSONObject g, String title, String text, String name) {
+        String code = g.optString("code"), channelName = cfg.optString("title");
+        if (title.isEmpty() || text.isEmpty()) return;
         NotificationManagerCompat m = NotificationManagerCompat.from(c);
         if (!m.areNotificationsEnabled()) return;
         if (Build.VERSION.SDK_INT >= 26) {
@@ -117,11 +140,11 @@ public class DailyCheckJob extends JobService {
         Notification n = new NotificationCompat.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_daily)
             .setContentTitle(title)
-            .setContentText(text)
+            .setContentText(text.replace("{name}", name))
             .setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, code.hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
             .build();
-        try { m.notify(code.hashCode(), n); } catch (SecurityException ignored) { /* permission withdrawn */ }
+        try { m.notify(tag, code.hashCode(), n); } catch (SecurityException ignored) { /* permission withdrawn */ }
     }
 }

@@ -10,7 +10,11 @@
     check: [[620, 0, 0.09, 0.35, 'triangle'], [830, 0.08, 0.12, 0.35, 'triangle']],
     end: [[523, 0, 0.14, 0.3, 'sine'], [392, 0.13, 0.14, 0.3, 'sine'], [262, 0.26, 0.3, 0.3, 'sine']],
     good: [[523, 0, 0.1, 0.3, 'sine'], [784, 0.09, 0.18, 0.3, 'sine']],
-    bad: [[220, 0, 0.12, 0.3, 'sawtooth'], [160, 0.11, 0.2, 0.3, 'sawtooth']]
+    bad: [[220, 0, 0.12, 0.3, 'sawtooth'], [160, 0.11, 0.2, 0.3, 'sawtooth']],
+    join: [[523, 0, 0.1, 0.35, 'sine'], [784, 0.12, 0.2, 0.35, 'sine']],               // your friend is here, or back
+    gone: [[523, 0, 0.14, 0.35, 'sine'], [349, 0.16, 0.24, 0.35, 'sine']],               // your friend's connection dropped
+    ask: [[440, 0, 0.12, 0.35, 'sine'], [659, 0.14, 0.2, 0.35, 'sine']],                  // a friend offers a draw or a rematch
+    low: [[988, 0, 0.09, 0.3, 'square'], [988, 0.18, 0.09, 0.3, 'square']]                // 20 seconds left
   };
   function play(name) {
     const notes = SOUNDS[name];

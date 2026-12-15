@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     private long lastBack = 0;
 
     static volatile String openCode = null;   // daily game whose notification was tapped
+    static volatile boolean openPuzzle = false; // the puzzle reminder was tapped
     static volatile boolean visible = false;
     // something another app shared with us, or a tapped invite link, until the page asks for it
     static volatile Uri sharedUri = null;
@@ -79,5 +80,6 @@ public class MainActivity extends BridgeActivity {
         rememberShared(intent);
         String code = intent == null ? null : intent.getStringExtra("daily");
         if (code != null && code.matches("[A-Z2-9]{6}")) openCode = code;
+        if (intent != null && intent.getBooleanExtra("puzzle", false) && (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) openPuzzle = true;
     }
 }

@@ -23,7 +23,7 @@
   };
 
   function init(api) {
-    const { $, esc, host, makeBoard, prefs, LS, sheet, choosePromotion, closeSheet, pieceText, scroller, extra, openExtra, wireExtra } = api;
+    const { $, esc, host, makeBoard, prefs, LS, sheet, choosePromotion, closeSheet, pieceText, scroller, extra, openExtra, solved, wireExtra } = api;
     const L = () => T[prefs.lang] || T.en;
     const st = Object.assign({ rating: 1200, tried: 0, solved: 0, streak: 0, theme: 'all', done: [], cur: null }, LS.get('gmc2.puz', {}));
     const save = () => LS.set('gmc2.puz', st);
@@ -114,7 +114,7 @@
         return;
       }
       if (mode === 'daily') {
-        if (how !== 'shown') { st.daily = today(); save(); setTimeout(() => Extras.play('good'), 200); }
+        if (how !== 'shown') { st.daily = today(); save(); if (solved) solved(); setTimeout(() => Extras.play('good'), 200); }
         draw(); return;
       }
       if (how === 'done') count(true);
@@ -214,6 +214,8 @@
         if (!P) resume(); else draw();
       },
       hide() { visible = false; },
+      openDaily() { if (mode) leaveMode(); startDaily(); },
+      solvedToday: () => (st.daily === today() ? st.daily : ''),
       /* Android back: leave the daily puzzle or the run first */
       back() { if (!mode) return false; leaveMode(); return true; },
       redraw() { if (visible && P) draw(); },

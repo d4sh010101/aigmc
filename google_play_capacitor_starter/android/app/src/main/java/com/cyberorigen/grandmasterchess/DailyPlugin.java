@@ -65,7 +65,11 @@ public class DailyPlugin extends Plugin {
                 for (int k = 0; before != null && k < before.length(); k++) {
                     JSONObject o = before.getJSONObject(k);
                     // never go back to an older move count than the check has already seen
-                    if (o.optString("code").equals(g.optString("code"))) g.put("seen", Math.max(g.optInt("seen"), o.optInt("seen")));
+                    if (!o.optString("code").equals(g.optString("code"))) continue;
+                    g.put("seen", Math.max(g.optInt("seen"), o.optInt("seen")));
+                    g.put("joined", g.optBoolean("joined") || o.optBoolean("joined"));
+                    g.put("drawSeen", g.optBoolean("drawSeen") || o.optBoolean("drawSeen"));
+                    if (o.has("warned")) g.put("warned", o.optLong("warned"));
                 }
             }
             p.edit().putString("cfg", next.toString()).apply();
@@ -76,12 +80,26 @@ public class DailyPlugin extends Plugin {
         }
     }
 
+    /** Keeps the screen from sleeping while a live game is on. { on } Needs no permission. */
+    @PluginMethod
+    public void keepAwake(PluginCall call) {
+        boolean on = call.getBoolean("on", false);
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+        call.resolve();
+    }
+
     /** Android's share panel: the WebView has no navigator.share. { title, text } */
     @PluginMethod
     public void share(PluginCall call) {
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, call.getString("text", ""));
         try {
-            getActivity().startActivity(Intent.createChooser(send, call.getString("title", "")));
+            // leave this app out of the list: it takes shared text, but not its own
+            Intent chooser = Intent.createChooser(send, call.getString("title", ""))
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new android.content.ComponentName[] { new android.content.ComponentName(getContext(), MainActivity.class) });
+            getActivity().startActivity(chooser);
             call.resolve();
         } catch (Exception e) {
             call.reject("share failed");
@@ -189,12 +207,28 @@ public class DailyPlugin extends Plugin {
         call.resolve();
     }
 
-    /** The code of the game whose notification was tapped, once. */
+    /** The daily puzzle reminder. { on, time "HH:MM", done: the date it was last solved, title, text } */
+    @PluginMethod
+    public void reminder(PluginCall call) {
+        Context c = getContext();
+        String[] time = call.getString("time", "19:00").split(":");
+        int hour = 19, minute = 0;
+        try { hour = Integer.parseInt(time[0]); minute = Integer.parseInt(time[1]); } catch (Exception ignored) { /* keep 19:00 */ }
+        c.getSharedPreferences(PuzzleReminder.PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("on", call.getBoolean("on", false)).putInt("hour", hour).putInt("minute", minute)
+            .putString("done", call.getString("done", "")).putString("title", call.getString("title", "")).putString("text", call.getString("text", "")).apply();
+        PuzzleReminder.schedule(c);
+        call.resolve();
+    }
+
+    /** What a tapped notification asks to open, once. */
     @PluginMethod
     public void consumeOpen(PluginCall call) {
         JSObject r = new JSObject();
         r.put("code", MainActivity.openCode == null ? "" : MainActivity.openCode);
+        r.put("puzzle", MainActivity.openPuzzle);
         MainActivity.openCode = null;
+        MainActivity.openPuzzle = false;
         call.resolve(r);
     }
 }

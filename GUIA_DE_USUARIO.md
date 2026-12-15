@@ -43,6 +43,7 @@ En **Nueva partida** elige color, rival y control de tiempo, y toca **Empezar**.
 - **Niveles de la computadora:** del 1 (principiante) al 5 (maestro).
 - **Personajes:** Nico Chispa, la abuela Rosa, Don Ramiro y la profesora Brandt tienen puntuación, puntos fuertes y débiles y aperturas favoritas. Hablan mientras juegas.
 - **Tiempo:** bala, relámpago, rápida, clásica o sin reloj. Los relojes arrancan cuando los dos han movido.
+- **Poco tiempo:** dos pitidos cortos y una vibración cuando tu reloj llega a 20 segundos, una vez por partida. Dependen de **Sonidos** y **Vibrar** en **Ajustes**.
 
 Puedes apagar los personajes en **Ajustes**, con **Rivales con personalidad**.
 
@@ -93,16 +94,22 @@ Los dos necesitáis la app y conexión a internet.
 
 Se puede ofrecer tablas, rendirse o pedir revancha. Las partidas en línea no puntúan. Toca el nombre de tu amigo para bloquear o denunciar.
 
+Una oferta de tablas o de revancha suena y vibra, y también cuando tu amigo llega, pierde la conexión o vuelve, si eso está activado en **Ajustes**.
+
+La pantalla se queda encendida mientras se juega, y hasta diez minutos mientras esperas a tu amigo.
+
 ## Partidas diarias
 
 Una jugada cada 1, 3 o 7 días, así que no hace falta estar conectados a la vez. Se abren con el botón **Partidas diarias** de **Nueva partida**.
 
 Puedes llevar varias partidas diarias a la vez, cada una con su amigo y su código. Un número en la pestaña **Jugar** muestra cuántas esperan tu jugada.
 
-- Los **avisos del teléfono** se eligen en cada partida con **🔔 Avisarme cuando me toque**: al crearla o al unirte, o después abriendo la partida. La lista de partidas muestra 🔔 o 🔕.
-- Recibes una notificación cuando tu amigo ha jugado o la partida terminó. Al tocarla se abre esa partida.
+**Avisar a un amigo:** tu jugada le llega sola. Si además quieres decírselo, marca **Recordarme avisar a** (su nombre) en la partida. Después de tu jugada, el botón **Avisar** abre el menú de compartir del teléfono (WhatsApp, mensaje, correo, etc.) con la jugada ya escrita; elige allí a tu amigo y envía. Está apagado hasta que lo marques, vale para todas tus partidas diarias con esa persona y no existe contra la computadora.
+
+- Los **avisos del teléfono** se eligen en cada partida con **🔔 Avisos de esta partida**: al crearla o al unirte, o después abriendo la partida. La lista de partidas muestra 🔔 o 🔕.
+- Recibes una notificación cuando tu amigo ha jugado, se une y juegas con blancas, ofrece tablas o la partida terminó, y una vez cuando quedan menos de 6 horas para mover. Al tocarla se abre esa partida.
 - Hacen falta las notificaciones permitidas para la app, conexión a internet y que la app no esté en pantalla. El teléfono revisa aproximadamente cada 30 minutos, y Android puede retrasarlo para ahorrar batería.
-- No hay notificación cuando un amigo solo se une, ni en las partidas en vivo de **Jugar con un amigo**.
+- En la app, el tiempo restante se pone en rojo con menos de 6 horas, y una oferta de tablas se cuenta en la pestaña **Jugar**. Las partidas en vivo de **Jugar con un amigo** no tienen notificaciones del teléfono.
 
 ## Historial y revisión
 
@@ -118,11 +125,15 @@ Cada partida terminada contra la computadora aparece en el **Historial** y cuent
 
 En **Analizar**, coloca las piezas o copia tu partida actual y toca **Analizar posición**. Verás las tres mejores líneas y una explicación, y podrás **Jugar desde aquí** (no puntúa).
 
+Mientras juegas contra otra persona (en vivo, diaria o dos en un teléfono), las posiciones de esa partida no se analizan, tampoco las jugadas siguientes inmediatas. Todo lo demás se analiza como siempre, y la partida en cuanto termine.
+
 ## Ejercicios
 
 En **Ejercicios**, encuentra la mejor jugada. Elige un tema, como tenedor, clavada o mate en 2. Pedir pista o solución baja tu puntuación de ejercicios.
 
 **Ejercicio del día:** uno para cada día. **Contrarreloj (3 min):** resuelve todos los que puedas; con tres fallos termina. Ninguno cambia tu puntuación de ejercicios.
+
+**Recordatorio del ejercicio del día:** en **Ajustes**, activa **Recordármelo** y elige la hora. Recibes una notificación los días en que no lo hayas resuelto; al tocarla se abre el ejercicio. Está apagado hasta que lo actives, funciona sin internet y Android puede retrasarlo para ahorrar batería.
 
 ## Lecciones, finales y aperturas
 

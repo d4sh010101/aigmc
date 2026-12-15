@@ -558,6 +558,9 @@
     if (dt > 2500 || dt < 0) return;
     const side = G.turn === WHITE ? 'w' : 'b';
     c[side] -= dt;
+    if (c[side] > 0 && c[side] <= 20000 && (S.two || G.turn === S.human) && !c['warned' + side]) {
+      c['warned' + side] = true; Extras.play('low'); buzz([120, 80, 120]);
+    }
     if (c[side] <= 0) {
       c[side] = 0;
       const loser = G.turn, other = loser ^ 1;
@@ -954,7 +957,7 @@
   function hostStart() {
     const O = S.online; if (!O || !O.host) return;
     onlineSend({ t: 'cfg', hc: O.myColor, tc: O.tc });
-    if (!O.started) startOnlineGame();
+    if (!O.started) { startOnlineGame(); Extras.play('join'); buzz([60, 80, 60]); }      // the friend has arrived
   }
   function startOnlineGame() {
     const O = S.online; if (!O) return;
@@ -1003,6 +1006,7 @@
         updateWait(); if (G) renderStatus();
         break;
       case 'peer':
+        if (O.started && G && !G.over() && !!m.on !== !!O.peerOn) { Extras.play(m.on ? 'join' : 'gone'); buzz(m.on ? [60, 80, 60] : [250]); }
         O.peerOn = !!m.on;
         if (m.on) sendProfile();
         if (m.on) { if (O.host) onlineSend({ t: 'cfg', hc: O.myColor, tc: O.tc }); if (O.started) sendSync(); else if (O.host) hostStart(); }
@@ -1041,6 +1045,7 @@
       case 'drawNo': toast(t('drawDeclinedFriend')); break;
       case 'draw':
         if (!G || G.over()) break;
+        Extras.play('ask'); buzz([60, 80, 60]);
         sheet(`<h2>${t('draw')}</h2><p class="muted">${t('drawAsk')}</p><div class="row"><button id="no">${t('decline')}</button><button class="primary" id="yes">${t('accept')}</button></div>`, (el) => {
           $('#no', el).onclick = () => { closeSheet(); onlineSend({ t: 'drawNo' }); };
           $('#yes', el).onclick = () => { closeSheet(); onlineSend({ t: 'drawYes' }); endOnline('1/2-1/2', 'agreed'); };
@@ -1049,6 +1054,7 @@
       case 'rem':
         O.remTheirs = true;
         if (O.remMine) { doRematch(); break; }
+        Extras.play('ask'); buzz([60, 80, 60]);
         sheet(`<h2>${t('rematch')}</h2><p class="muted">${t('rematchAsk')}</p><div class="row"><button id="no">${t('decline')}</button><button class="primary" id="yes">${t('accept')}</button></div>`, (el) => {
           $('#no', el).onclick = () => { closeSheet(); O.remTheirs = false; };
           $('#yes', el).onclick = () => { closeSheet(); O.remMine = true; onlineSend({ t: 'rem' }); doRematch(); };
@@ -1390,7 +1396,6 @@
     R.board.render({ b: sn.b, last: sn.last, check: sn.check, flipped: e.human === 1, hint: hintSq });
     $('#rvBack', el).onclick = leaveReview;
     $('#rvAna', el).onclick = () => {
-      if (S.online && S.game && !S.game.over()) { showTab('analyze'); return; }   // the tab explains why it is off
       analysis.openGame({ startFen: e.startFen, moves: e.moves, sans: e.sans, idx: R.idx, flip: e.human === 1, vs: oppName(e) });
       showTab('analyze');
     };
@@ -1444,6 +1449,13 @@
   }
 
   /* ---------- settings ---------- */
+  const REMIND_TIMES = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+  /* the daily puzzle reminder is set by the Android side; it is told the time and whether today's is done */
+  const reminderPlugin = () => (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor.Plugins.Daily : null);
+  function syncReminder() {
+    const p = reminderPlugin(); if (!p || !puzzles) return;
+    p.reminder({ on: !!prefs.pzRemind, time: prefs.pzTime || '19:00', done: puzzles.solvedToday(), title: t('remindNotifyTitle'), text: t('remindNotify') }).catch(() => {});
+  }
   function renderSettings() {
     const el = $('#vSettings');
     const tg = (id, label, on) => `<label class="toggle"><span>${label}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
@@ -1461,6 +1473,8 @@
       <div class="card"><h3 style="margin-top:0">${t('settingsPieces')}</h3><div id="pCar"></div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsCoach')}</h3><div class="row seg">${[t('coachOff'), t('coachHints'), t('coachLive')].map((n, i) => `<button data-c="${i}" class="${prefs.coach === i ? 'on' : ''}">${esc(n)}</button>`).join('')}</div></div>
       <div class="card"><h3 style="margin-top:0">${t('settingsAuto')}</h3><p class="muted" style="margin:0 0 8px">${t('settingsAutoNote')}</p><div class="row seg">${[0.5, 1, 2, 3, 5, 10].map((n) => `<button data-as="${n}" class="${prefs.autoSec === n ? 'on' : ''}" style="min-width:0;padding-left:0;padding-right:0">${prefs.lang === 'es' ? String(n).replace('.', ',') : n}</button>`).join('')}</div></div>
+      <div class="card"><h3 style="margin-top:0">${t('remindTitle')}</h3><p class="muted" style="margin:0 0 8px">${t('remindNote')}</p>${tg('sRemind', t('remindOn'), !!prefs.pzRemind)}
+        <label class="toggle"><span>${t('remindAt')}</span><select id="sRemindAt">${REMIND_TIMES.map((v) => `<option${v === (prefs.pzTime || '19:00') ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
       <div class="card">${tg('sLegal', t('settingsLegal'), prefs.legal)}${tg('sPre', t('settingsPremove'), prefs.premove)}${tg('sSound', t('settingsSound'), prefs.sound)}${tg('sVib', t('settingsVibrate'), prefs.vibrate)}${tg('sFoes', t('settingsPersonas'), prefs.personas)}</div>
       <div class="card"><h3 style="margin-top:0">${t('aboutTitle')}</h3><p class="muted" style="margin-top:0">${t('about')}</p><p class="muted"><b id="engState">${t('engineChecking')}</b></p></div>
       <div class="card lic" id="licCard" role="button" tabindex="0"><h3 style="margin:0">${t('licenseTitle')}</h3></div>
@@ -1480,7 +1494,7 @@
     engineW.warm().then((ok) => { const n = $('#engState'); if (n) n.textContent = ok ? t('engineSF') : t('engineOwn'); });
     $('#sGuide', el).onclick = () => { guideFrom = 'settings'; guide.pick('guide'); showTab('guide'); };
     $('#sRules', el).onclick = () => { guideFrom = 'settings'; guide.pick('rules'); showTab('guide'); };
-    el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { prefs.lang = b.dataset.l; I18N.setLang(prefs.lang); savePrefs(); applyLang(); renderSettings(); });
+    el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { prefs.lang = b.dataset.l; I18N.setLang(prefs.lang); savePrefs(); applyLang(); renderSettings(); syncReminder(); });
     pieceCarousel(el.querySelector('#pCar'));
     el.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { prefs.theme = +b.dataset.th; savePrefs(); applyTheme(); renderSettings(); renderBoardPlay(); });
     el.querySelectorAll('[data-as]').forEach((b) => b.onclick = () => { prefs.autoSec = +b.dataset.as; savePrefs(); renderSettings(); });
@@ -1495,6 +1509,14 @@
     $('#sFoes', el).onchange = (e) => { prefs.personas = e.target.checked; S.foeSay = ''; savePrefs(); renderAll(); };
     $('#sSound', el).onchange = (e) => { prefs.sound = e.target.checked; savePrefs(); Extras.play('move'); };
     $('#sVib', el).onchange = (e) => { prefs.vibrate = e.target.checked; savePrefs(); };
+    $('#sRemind', el).onchange = async (e) => {
+      const box = e.target, p = reminderPlugin();
+      let ok = box.checked;
+      if (ok && !p) { toast(t('remindNoApp')); ok = false; }
+      if (ok) { try { ok = !!(await p.ask()).granted; } catch (x) { ok = false; } if (!ok) toast(t('remindDenied')); }
+      prefs.pzRemind = box.checked = ok; savePrefs(); syncReminder();
+    };
+    $('#sRemindAt', el).onchange = (e) => { prefs.pzTime = e.target.value; savePrefs(); syncReminder(); };
     $('#sReset', el).onclick = () => sheet(`<h2>${t('settingsReset')}</h2><p class="muted">${t('resetConfirm')}</p><div class="row"><button id="no">${t('no')}</button><button class="danger" id="yes">${t('yes')}</button></div>`, (s) => {
       $('#no', s).onclick = closeSheet;
       $('#yes', s).onclick = () => { archive = []; delete prof.base; recalc(); closeSheet(); renderAll(); toast(t('ok')); };
@@ -1531,6 +1553,30 @@
   }
 
   /* ---------- tabs, language, theme, install ---------- */
+  /* No engine help against a person. While a game with another player is going (live, two on one phone, Daily),
+     the analyzer shows no analysis for that game's positions: the last three, and anything up to two moves ahead.
+     Every other position works as usual, and the finished game can be analysed. */
+  const personGame = () => !!((S.online || S.two) && S.game && !S.game.over());
+  const near = new Map();
+  function nearby(game) {
+    const key = game.startFen + ' ' + game.moves.join();
+    let set = near.get(key); if (set) return set;
+    set = new Set();
+    const g = new Game(game.startFen), p = g.pos, add = () => set.add(p.fen().split(' ')[0]);
+    game.moves.forEach((m, i) => { if (i >= game.moves.length - 2) add(); g.play(m); });
+    add();
+    for (const a of p.legalMoves()) { p.make(a); add(); for (const b of p.legalMoves()) { p.make(b); add(); p.unmake(); } p.unmake(); }
+    if (near.size > 30) near.clear();
+    near.set(key, set); return set;
+  }
+  function offLimits(fen) {
+    const want = fen.split(' ')[0];
+    if (want === Chess.START_FEN.split(' ')[0]) return false;          // the untouched board gives nothing away
+    const games = daily ? daily.active() : [];
+    if (personGame()) games.push(S.game);
+    return games.some((g) => nearby(g).has(want));
+  }
+
   function showTab(tab) {
     S.tab = tab;
     if (tab !== 'review') stopAuto();
@@ -1602,7 +1648,7 @@
      Not during a game with a friend: that would be engine help. */
   $('#bAnalyze').onclick = () => {
     const G = S.game; if (!G) return;
-    if (S.online && !G.over()) { toast(t('analyzeOnline')); return; }
+    if (personGame()) { toast(t('analyzeOnline')); return; }
     // the whole game goes over, so Analyze can step through it
     analysis.openGame({ startFen: G.startFen, moves: G.moves.slice(), sans: G.sans.slice(), idx: S.view < 0 ? G.moves.length : S.view, flip: flipped(), fromPlay: true,
       vs: oppName({ two: S.two, online: !!S.online, oppN: S.online ? S.online.peerName : undefined, foe: S.foe, level: S.level }) });
@@ -1617,9 +1663,18 @@
     if (document.hidden) { tick(); S.away = true; saveCur(); } else { S.away = false; if (S.clock) S.clock.last = Date.now(); checkShared(); }
   });
   setInterval(() => { if (S.game && !S.game.over()) { tick(); if (S.tab === 'play') updateClocks(); } }, 250);
+  /* the screen stays on during a live game, and for up to ten minutes while waiting for the friend */
+  let awake = false;
+  setInterval(() => {
+    const O = S.online; if (O && !O.since) O.since = Date.now();
+    const want = !!O && (O.started ? !!S.game && !S.game.over() : Date.now() - O.since < 600000);
+    if (want === awake) return;
+    awake = want;
+    const p = reminderPlugin(); if (p) p.keepAwake({ on: want }).catch(() => {});
+  }, 1000);
 
   if (!isInstalled()) $('#installBtn').hidden = false;
-  window.__gmShared = checkShared;
+  window.__gmShared = () => { checkShared(); daily.checkOpened(); };
   setTimeout(checkShared, 600);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
@@ -1646,7 +1701,7 @@
   const dailyBadge = () => { const n = daily.yourTurns(), b = $('#dailyBadge'); b.textContent = n; b.hidden = !n; };
   daily = Daily.init({
     choosePromotion, $, esc, host: $('#vDaily'), LS, makeBoard, pieceText, prefs, sheet, closeSheet, toast, shareText, cleanName, AV_RE, showTab, invite: inviteLink,
-    scroller: () => $('#views'), url: () => RELAY_URL.replace(/^ws/, 'http'), me: () => me, isBlocked, changed: () => dailyBadge(),
+    scroller: () => $('#views'), url: () => RELAY_URL.replace(/^ws/, 'http'), me: () => me, isBlocked, changed: () => dailyBadge(), openPuzzle: () => { showTab('puzzles'); puzzles.openDaily(); },
     avatar: (name, av) => avatarHTML(name, av),
     playerSheet: (name, pid, av, drop) => sheet(`<h2>${esc(name)}</h2><div class="meline">${avatarHTML(name, av, true)}<p class="muted" style="margin:0">${t('playerNote')}</p></div>
       <div class="row" style="margin-top:10px"><button id="pb">${t('blockPlayer')}</button><button class="danger" id="pr">${t('reportPlayer')}</button></div>
@@ -1669,8 +1724,8 @@
     scroller: () => $('#views'),
     saved: () => { const f = LS.get('gmc2.setup', null); return f && !PosCoach.validate(f) ? f : null; },
     save: (f) => LS.set('gmc2.setup', f),
-    online: () => !!(S.online && S.game && !S.game.over()),
-    gameFen: () => (S.game && S.game.moves.length ? S.game.pos.fen() : null),
+    offLimits,
+    gameFen: () => (S.game && S.game.moves.length && !personGame() ? S.game.pos.fen() : null),
     backToGame: () => { showTab('review'); renderReview(); },
     backToPlay: () => { showTab('play'); renderAll(); },
     play: (fen, human, level) => { showTab('play'); newGame({ human, level, tc: '0+0', startFen: fen }); }
@@ -1698,8 +1753,9 @@
     });
   }
   guide = Guide.init({ $, esc, host: $('#vGuide'), prefs, scroller: () => $('#views'), leave: () => showTab(guideFrom), backLabel: () => (guideFrom === 'masters' ? masters.title() : '') });
-  puzzles = Puzzles.init({ choosePromotion, $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), extra: () => masters.entry() + train.entry(), openExtra: () => showTab('masters'),
+  puzzles = Puzzles.init({ choosePromotion, $, esc, host: $('#vPuzzles'), makeBoard, prefs, LS, sheet, closeSheet, pieceText, scroller: () => $('#views'), solved: () => syncReminder(), extra: () => masters.entry() + train.entry(), openExtra: () => showTab('masters'),
     wireExtra: (el) => el.querySelectorAll('[data-train]').forEach((b) => b.onclick = () => { train.open(b.dataset.train); showTab('train'); }) });
+  syncReminder();
   applyTheme();
   Extras.setEnabled(() => prefs.sound);
   recalc();
